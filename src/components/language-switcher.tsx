@@ -14,7 +14,7 @@ export function LanguageSwitcher() {
   const pathname = usePathname();
   const query = Object.fromEntries(useSearchParams());
   return (
-    <ul aria-label={t("language")} className="flex flex-wrap gap-x-3">
+    <ul aria-label={t("language")} className="-mx-1 flex flex-wrap gap-x-3">
       {routing.locales.map((locale) => (
         <li key={locale}>
           <Link
@@ -23,7 +23,7 @@ export function LanguageSwitcher() {
             lang={locale}
             hrefLang={locale}
             aria-current={locale === current ? "true" : undefined}
-            className="inline-block border-b-2 border-transparent px-1 py-2 hover:border-sand aria-[current]:border-gold aria-[current]:font-semibold"
+            className="inline-block border-b-2 border-transparent px-1 py-2 hover:border-sand aria-[current]:border-bronze aria-[current]:font-semibold"
           >
             {NAMES[locale]}
           </Link>

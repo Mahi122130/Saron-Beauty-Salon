@@ -1,0 +1,25 @@
+const base = {
+  width: 20,
+  height: 20,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": true,
+  className: "shrink-0",
+} as const;
+
+export const PhoneIcon = () => (
+  <svg {...base}>
+    <path d="M5 4h4l1.500 5-2.500 1.500a12 12 0 0 0 5.500 5.500L15 13.500l5 1.500v4a1.500 1.500 0 0 1-1.500 1.500A15.500 15.500 0 0 1 3.500 5.500 1.500 1.500 0 0 1 5 4Z" />
+  </svg>
+);
+
+export const ChatIcon = () => (
+  <svg {...base}>
+    <path d="M4 20l1.300-4A8 8 0 1 1 8.500 19L4 20Z" />
+    <path d="M9 11h6M9 14h4" />
+  </svg>
+);

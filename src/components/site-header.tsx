@@ -5,20 +5,30 @@ import { LanguageSwitcher } from "./language-switcher";
 
 export function SiteHeader() {
   const t = useTranslations("Common");
+  const link = "py-2 underline-offset-8 hover:underline";
   return (
-    <header className="border-b border-sand">
-      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4 sm:px-8">
-        <Link href="/" className="py-1 font-serif text-xl font-semibold">
-          {t("salonName")}
-        </Link>
-        <nav aria-label={t("mainNavigation")} className="flex flex-wrap items-center gap-x-5 gap-y-1">
-          <Link href="/account" className="link">
+    <header className="page flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-4 lg:py-6">
+      <Link href="/" className="py-1 font-serif text-xl lg:text-2xl">
+        {t("salonName")}
+      </Link>
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-1">
+        <nav aria-label={t("mainNavigation")} className="hidden items-center gap-x-7 lg:flex">
+          <Link href="/#services" className={link}>
+            {t("services")}
+          </Link>
+          <Link href="/#visit" className={link}>
+            {t("hours")}
+          </Link>
+          <Link href="/account" className={link}>
             {t("account")}
           </Link>
-          <Suspense>
-            <LanguageSwitcher />
-          </Suspense>
         </nav>
+        <Suspense>
+          <LanguageSwitcher />
+        </Suspense>
+        <Link href="/#visit" className="btn hidden lg:inline-flex">
+          {t("bookNow")}
+        </Link>
       </div>
     </header>
   );

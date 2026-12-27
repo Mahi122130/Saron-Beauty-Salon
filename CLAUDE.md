@@ -16,10 +16,10 @@ Design reference: `docs/architecture.md`. Read it before changing the schema, bo
 ## Phases
 1. Setup, database, authentication, languages
 2. Design system and public pages
-3. Booking engine
-4. Mock payments and notifications
-5. Dashboards
-6. Testing, security review, deployment preparation
+3. Booking engine, including private links
+4. Mock payments, refunds and notifications
+5. Dashboards, including client merging and refund handling
+6. Testing, security review, backups with a tested restore, deployment preparation
 
 ## Stack
 Next.js App Router, TypeScript strict, Tailwind CSS 4, next-intl, PostgreSQL + Prisma, Better Auth, Zod,
@@ -50,6 +50,12 @@ The app runs on port 3100, PostgreSQL on 5433, and the mail catcher inbox is htt
   Never mark it reviewed yourself.
 - Let text wrap. No fixed widths or heights on elements that contain text.
 
+## Design
+- Tokens are in `src/app/globals.css`. Gold text and buttons only on espresso; bronze on cream and sand.
+- Amharic and Afaan Oromo have their own type sizes there. Do not set font sizes for headings elsewhere.
+- Photos come from `src/content/photos.ts` and `PHOTO_CREDITS.md`. Any page with stock photos says that they
+  do not show the salon's work, team or clients.
+
 ## Time and money
 - Store instants as `timestamptz` (UTC). Convert for display only, in `Africa/Addis_Ababa`.
 - `am` and `om` show the Gregorian date and AM/PM time plus the labelled Ethiopian date and local time.
@@ -71,6 +77,10 @@ The app runs on port 3100, PostgreSQL on 5433, and the mail catcher inbox is htt
 - Money for a cancelled booking, or paid twice, becomes `REFUND_DUE`. Never drop or hide it.
 - A webhook only triggers server-side verification; its body never confirms a payment by itself.
 - Payment handling is idempotent: a repeated webhook changes nothing.
+
+## Tests
+- Do not hide an intermittent browser failure with retries or longer timeouts. Traces are kept per run in
+  `test-results/`; use them to find the cause.
 
 ## Security
 - Validate every server input with Zod: actions, route handlers, params, search params, webhooks.

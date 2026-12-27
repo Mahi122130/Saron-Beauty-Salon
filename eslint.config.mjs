@@ -14,7 +14,7 @@ const config = [
         "error",
         {
           selector:
-            "JSXAttribute[name.name=/^(alt|title|placeholder|label|aria-label|aria-description|aria-roledescription)$/] > Literal[value=/\\S/]",
+            "JSXAttribute[name.name=/^(alt|title|placeholder|label|aria-label|aria-description|aria-roledescription)$/] > Literal[value=/\\S/][value!='blur']",
           message: "Translate this text through next-intl.",
         },
       ],

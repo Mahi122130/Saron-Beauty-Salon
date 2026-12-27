@@ -9,7 +9,8 @@
     "Stylist": "needs-review",
     "Admin": "needs-review",
     "Errors": "needs-review",
-    "Emails": "needs-review"
+    "Emails": "needs-review",
+    "Photos": "needs-review"
   },
   "om": {
     "Common": "needs-review",
@@ -21,6 +22,7 @@
     "Stylist": "needs-review",
     "Admin": "needs-review",
     "Errors": "needs-review",
-    "Emails": "needs-review"
+    "Emails": "needs-review",
+    "Photos": "needs-review"
   }
 }

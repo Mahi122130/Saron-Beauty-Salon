@@ -12,7 +12,7 @@ export default async function VerifyEmailPage({ searchParams }: PageProps<"/[loc
   const failed = (await searchParams).error !== undefined;
   return (
     <>
-      <h1 className="text-4xl">{failed ? t("verifyFailedTitle") : t("verifiedTitle")}</h1>
+      <h1 className="text-title">{failed ? t("verifyFailedTitle") : t("verifiedTitle")}</h1>
       <p className="mt-4 max-w-prose">{failed ? t("verifyFailedBody") : t("verifiedBody")}</p>
       <Link href="/sign-in" className="btn mt-8">
         {t("signIn")}

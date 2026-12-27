@@ -43,6 +43,23 @@ for (const locale of ["en", "am", "om"] as const) {
   });
 }
 
+test("Home is honest about photos and booking, and Book now is always in reach", async ({ page }) => {
+  for (const locale of ["en", "am", "om"] as const) {
+    await page.goto(`/${locale}`);
+    const t = messages[locale];
+    await expect(page.getByText(t.Home.photoNote)).toBeVisible();
+    await expect(page.locator("#visit")).toContainText(t.Home.visitBody);
+    await expect(page.locator("main form")).toHaveCount(0);
+    await page.evaluate(() => window.scrollTo({ top: 1500, behavior: "instant" }));
+    if (test.info().project.name === "mobile") {
+      await expect(page.getByRole("link", { name: t.Common.bookNow }).last()).toBeInViewport();
+    }
+    await page.getByRole("link", { name: t.Common.bookNow }).last().click();
+    await expect(page.locator("#visit a[href^='tel:']")).toBeInViewport();
+    await expect(page.locator("#visit a[href^='https://wa.me/']")).toBeInViewport();
+  }
+});
+
 test("the language switcher keeps the page and remembers the choice", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/en$/);

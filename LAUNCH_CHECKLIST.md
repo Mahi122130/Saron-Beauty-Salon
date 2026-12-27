@@ -33,6 +33,11 @@ or replace each one before the site goes live.
 - [ ] Which services each stylist offers
 - [ ] Each stylist's working hours (samples: the same as the salon's opening hours)
 
+## Photos (stock placeholders)
+
+- [ ] Replace the four stock photos with the salon's own, with written consent from anyone recognisable. Sources
+      are in `PHOTO_CREDITS.md`. Keep the note under the photos until every stock photo is gone.
+
 ## Booking rules (samples)
 
 - [ ] Start times every 15 minutes

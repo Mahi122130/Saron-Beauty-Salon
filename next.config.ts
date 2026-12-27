@@ -19,6 +19,7 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: { formats: ["image/avif", "image/webp"] },
   // Another lockfile higher up on the disk must not change what is built.
   turbopack: { root: import.meta.dirname },
   // Private links and tokens must not reach the logs.

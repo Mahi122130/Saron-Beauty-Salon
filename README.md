@@ -2,8 +2,8 @@
 
 Website and online booking in English, Amharic and Afaan Oromo.
 
-**Status:** Phase 1 of 6 is built: setup, database, accounts and languages. Public pages, booking,
-payments and the dashboards come in later phases.
+**Status:** Phase 1 of 6 is built, and Phase 2 is in progress: the design system and Home page are ready. The
+other public pages, booking, payments and the dashboards come later.
 
 ## Set up
 

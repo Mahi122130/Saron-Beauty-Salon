@@ -4,9 +4,12 @@ import { connection } from "next/server";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { BookingBar } from "@/components/booking-bar";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/i18n/routing";
 import { getEnv } from "@/server/env";
+import { fontVariables } from "../fonts";
 import "../globals.css";
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
@@ -33,9 +36,9 @@ export default async function LocaleLayout({ children, params }: Props) {
   // Only what Client Components use: every text sent here is downloaded with each page.
   const { Common, Auth, FormErrors, FormStatus, Errors } = messages;
   return (
-    <html lang={locale}>
+    <html lang={locale} className={fontVariables} data-scroll-behavior="smooth">
       <body className="flex min-h-dvh flex-col">
-        <a href="#content" className="sr-only focus:not-sr-only focus:bg-espresso focus:p-3 focus:text-cream">
+        <a href="#content" className="on-dark sr-only focus:not-sr-only focus:bg-espresso focus:p-3 focus:text-cream">
           {t("skipToContent")}
         </a>
         {getEnv().APP_ENV === "demo" && (
@@ -43,9 +46,11 @@ export default async function LocaleLayout({ children, params }: Props) {
         )}
         <NextIntlClientProvider messages={{ Common, Auth, FormErrors, FormStatus, Errors }}>
           <SiteHeader />
-          <main id="content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-5 py-10 outline-none sm:px-8 sm:py-16">
+          <main id="content" tabIndex={-1} className="flex-1 outline-none">
             {children}
           </main>
+          <SiteFooter />
+          <BookingBar />
         </NextIntlClientProvider>
       </body>
     </html>

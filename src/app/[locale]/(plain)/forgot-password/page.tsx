@@ -11,7 +11,7 @@ export default async function ForgotPasswordPage() {
   const t = await getTranslations("Auth");
   return (
     <>
-      <h1 className="text-4xl">{t("forgotTitle")}</h1>
+      <h1 className="text-title">{t("forgotTitle")}</h1>
       <p className="mt-4 mb-8 max-w-prose">{t("forgotIntro")}</p>
       <ActionForm
         action={forgotPasswordAction}

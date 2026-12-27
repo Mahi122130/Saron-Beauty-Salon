@@ -12,7 +12,7 @@ export default async function SignInPage() {
   const t = await getTranslations("Auth");
   return (
     <>
-      <h1 className="mb-8 text-4xl">{t("signIn")}</h1>
+      <h1 className="mb-8 text-title">{t("signIn")}</h1>
       <ActionForm
         action={signInAction}
         submit={t("signIn")}

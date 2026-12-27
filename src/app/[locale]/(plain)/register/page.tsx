@@ -13,7 +13,7 @@ export default async function RegisterPage() {
   const t = await getTranslations("Auth");
   return (
     <>
-      <h1 className="mb-8 text-4xl">{t("register")}</h1>
+      <h1 className="mb-8 text-title">{t("register")}</h1>
       <ActionForm
         action={registerAction}
         submit={t("register")}

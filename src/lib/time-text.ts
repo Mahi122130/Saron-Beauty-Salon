@@ -1,0 +1,19 @@
+import type { AppLocale } from "@/i18n/routing";
+
+// 4 January 2026 was a Sunday, so weekday 0 lands on Sunday. The date only supplies names and times.
+const sample = (weekday: number, minutes = 0) => new Date(Date.UTC(2026, 0, 4 + weekday, 0, minutes));
+
+/** A time such as "8:30 AM". Takes minutes from midnight. */
+export function clockTime(locale: AppLocale, minutes: number) {
+  // The Afaan Oromo data in browsers uses the little-known "WD" and "WB", so it gets AM and PM.
+  return new Intl.DateTimeFormat(locale === "om" ? "en" : locale, {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "UTC",
+  }).format(sample(0, minutes));
+}
+
+export function weekdayName(locale: AppLocale, weekday: number) {
+  return new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(sample(weekday));
+}

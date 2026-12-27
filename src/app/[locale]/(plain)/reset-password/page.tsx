@@ -15,7 +15,7 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/[l
   if (typeof token !== "string" || !token) {
     return (
       <>
-        <h1 className="text-4xl">{t("verifyFailedTitle")}</h1>
+        <h1 className="text-title">{t("verifyFailedTitle")}</h1>
         <Link href="/forgot-password" className="btn mt-8">
           {t("requestNewLink")}
         </Link>
@@ -24,7 +24,7 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/[l
   }
   return (
     <>
-      <h1 className="mb-8 text-4xl">{t("resetTitle")}</h1>
+      <h1 className="mb-8 text-title">{t("resetTitle")}</h1>
       <ActionForm
         action={resetPasswordAction}
         submit={t("savePassword")}
