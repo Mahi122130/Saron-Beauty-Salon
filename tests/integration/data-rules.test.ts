@@ -84,6 +84,17 @@ test("rate limits hold when requests arrive together, and keys are stored hashed
   expect(JSON.stringify(await db.rateLimit.findMany())).not.toContain("example.com");
 });
 
+test("sample accounts are refused when the database belongs to the live site", async () => {
+  await db.databaseInfo.upsert({ where: { id: 1 }, create: { id: 1, appEnv: "live" }, update: { appEnv: "live" } });
+  const before = await db.user.count();
+  try {
+    await expect(seedSampleUsers("a sample password")).rejects.toThrow(/never created on the live site/);
+    expect(await db.user.count()).toBe(before);
+  } finally {
+    await db.databaseInfo.update({ where: { id: 1 }, data: { appEnv: "test" } });
+  }
+});
+
 test("a database belongs to one environment", async () => {
   await claimDatabase("test");
   await claimDatabase("test");

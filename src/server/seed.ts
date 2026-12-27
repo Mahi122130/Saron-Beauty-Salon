@@ -3,6 +3,7 @@ import * as data from "../../prisma/seed-data";
 import { routing } from "@/i18n/routing";
 import { createUserWithPassword } from "./auth/create-user";
 import { getDb } from "./db";
+import { getEnv } from "./env";
 
 const LOCALES = routing.locales;
 
@@ -63,6 +64,11 @@ export async function seedBusinessData() {
 
 export async function seedSampleUsers(password: string) {
   const db = getDb();
+  // Checked here as well as in the seed script, and against the database itself, not only the settings.
+  const info = await db.databaseInfo.findUnique({ where: { id: 1 } });
+  if (getEnv().APP_ENV === "live" || info?.appEnv === "live") {
+    throw new Error("Sample accounts are never created on the live site.");
+  }
   for (const sample of data.sampleUsers) {
     if (await db.user.findUnique({ where: { email: sample.email } })) continue;
     const user = await createUserWithPassword({ ...sample, password });

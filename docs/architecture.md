@@ -195,7 +195,19 @@ so it has its own environment variable and must be confirmed with a Chapa test a
 - Rate limits cover sign-in, registration, reset, slot search, booking and guest links, plus a cap on
   upcoming bookings per phone number.
 
-## 8. Hosting and backups
+## 8. Where each part is built
+
+| Phase | Includes |
+| --- | --- |
+| 2 | Design system, public pages, SEO, structured data |
+| 3 | Slots, booking, holds, **private links** (create, open, cancel, reschedule, replace), guest and client matching |
+| 4 | Mock and real Chapa providers, webhooks, late and double payments, **refunds** (policy, provider call, status check), email queue, reminders, scheduled jobs |
+| 5 | Dashboards, **client merging** with audit log, **refund list and actions** for the admin, new private link for a client, salon balance payments, reports, upload storage |
+| 6 | **Backups** of database and uploads off the server, **a tested restore**, privacy retention and anonymising, security review, deployment preparation |
+
+A phase is not complete until its items in bold are built and tested.
+
+## 9. Hosting and backups
 
 - One Docker server runs the app, PostgreSQL, a reverse proxy with HTTPS, and the job scheduler. Nothing
   is deployed without the owner's approval.
