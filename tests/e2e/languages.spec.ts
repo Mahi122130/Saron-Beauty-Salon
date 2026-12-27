@@ -17,6 +17,10 @@ for (const locale of ["en", "am", "om"] as const) {
       // next-intl prints the key, such as "Auth.signIn", when a text is missing.
       expect(await page.locator("body").innerText()).not.toMatch(/\b(Common|Home|Auth|Errors|Form\w+)\.\w+/);
 
+      // At the end of the page the booking bar is shown and covers nothing. Elsewhere it can lie over part of a
+      // link that is about to scroll clear, which axe reports as a target that is too small.
+      await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+      if (test.info().project.name === "mobile") await expect(page.locator(".booking-bar")).toBeVisible();
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
       expect(violations.map((v) => `${path} ${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
 
@@ -35,7 +39,11 @@ for (const locale of ["en", "am", "om"] as const) {
     for (const l of ["en", "am", "om"]) {
       await expect(page.locator(`link[rel=alternate][hreflang=${l}]`)).toHaveAttribute("href", new RegExp(`/${l}$`));
     }
-    await expect(page.locator("main li")).toHaveCount(6);
+    await expect(page.locator("#services li")).toHaveCount(6);
+    await expect(page.locator("#services li:visible")).toHaveCount(4);
+    await page.locator("#services summary").click();
+    await expect(page.locator("#services li:visible")).toHaveCount(6);
+    await expect(page.locator("#stylists").getByText(messages[locale].Home.sample, { exact: true })).toHaveCount(3);
     await page.goto(`/${locale}/register`);
     await page.locator("main form button").click();
     await expect(page.locator("#name-error")).toHaveText(messages[locale].FormErrors.nameRequired);
@@ -60,11 +68,30 @@ test("Home is honest about photos and booking, and Book now is always in reach",
   }
 });
 
+test("the mobile menu covers the screen, holds the focus and leads to a section", async ({ page }) => {
+  test.skip(test.info().project.name !== "mobile", "the menu is for small screens");
+  await page.goto("/en");
+  const open = page.getByRole("button", { name: en.Common.menu, exact: true });
+  await open.click();
+  const menu = page.getByRole("dialog");
+  expect(await menu.boundingBox()).toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(open).toBeFocused();
+  await open.click();
+  await menu.getByRole("link", { name: en.Common.stylists }).click();
+  await expect(menu).toBeHidden();
+  await expect(page.locator("#stylists h2")).toBeInViewport();
+});
+
 test("the language switcher keeps the page and remembers the choice", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/en$/);
   await page.goto("/en/register");
-  await page.getByRole("link", { name: "አማርኛ" }).click();
+  await page.locator("header summary").click();
+  await page.locator("header details").getByRole("link", { name: "አማርኛ" }).click();
   await expect(page).toHaveURL(/\/am\/register$/);
   await expect(page.locator("h1")).toHaveText(am.Auth.register);
   await page.goto("/");

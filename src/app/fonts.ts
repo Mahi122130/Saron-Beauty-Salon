@@ -1,7 +1,7 @@
-import { Instrument_Sans, Young_Serif } from "next/font/google";
+import { Instrument_Sans, Prata } from "next/font/google";
 import localFont from "next/font/local";
 
-const serif = Young_Serif({ weight: "400", subsets: ["latin"], variable: "--font-latin-serif" });
+const serif = Prata({ weight: "400", subsets: ["latin"], variable: "--font-latin-serif" });
 const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-latin-sans" });
 
 /*
@@ -11,7 +11,7 @@ const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-latin-sans"
  */
 const serifEthiopic = localFont({
   src: "../assets/fonts/NotoSerifEthiopic-amharic.woff2",
-  weight: "600",
+  weight: "500",
   variable: "--font-ethiopic-serif",
   preload: false,
   adjustFontFallback: false,

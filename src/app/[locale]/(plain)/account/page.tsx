@@ -25,7 +25,7 @@ export default async function AccountPage() {
   return (
     <>
       <h1 className="text-title">{t("title")}</h1>
-      <p className="mt-4 text-cocoa">{t("signedInAs", { email: user.email })}</p>
+      <p className="mt-4 text-mauve">{t("signedInAs", { email: user.email })}</p>
       <h2 className="mt-12 text-2xl">{t("detailsTitle")}</h2>
       <p className="mt-2 mb-6">{t("detailsIntro")}</p>
       <ActionForm

@@ -1,17 +1,13 @@
 @import "tailwindcss";
 
-/*
- * Gold is too light to read on cream (2.3:1). Use it as text or a button only on espresso, and use bronze
- * on cream and sand. tests/unit/contrast.test.ts checks every pair in use.
- */
+/* tests/unit/contrast.test.ts checks every text and background pair in use. */
 @theme {
-  --color-espresso: #241610;
-  --color-cocoa: #5a4034;
-  --color-cream: #f7f0e4;
-  --color-sand: #e6d8c2;
-  --color-gold: #c79a4b;
-  --color-bronze: #7a581d;
-  --color-danger: #9b2c1f;
+  --color-blush: #fff7f6;
+  --color-rose: #f8dfdf;
+  --color-plum: #7a2e4b;
+  --color-deep: #4a1d30;
+  --color-mauve: #7d5566;
+  --color-danger: #a3231b;
   --color-success: #2f5d3a;
 
   --font-serif: var(--serif);
@@ -25,73 +21,76 @@
   --text-item--line-height: var(--leading-item);
   --text-lead: var(--size-lead);
   --text-lead--line-height: var(--leading-body);
+
+  --shadow-soft: 0 1px 2px rgb(74 29 48 / 0.04), 0 14px 36px -14px rgb(74 29 48 / 0.16);
 }
 
 @layer base {
   html {
     --serif: var(--font-latin-serif), Georgia, serif;
     --sans: var(--font-latin-sans), system-ui, sans-serif;
-    --size-display: clamp(2.5rem, 1.55rem + 4.2vw, 5rem);
-    --leading-display: 1.04;
-    --size-title: clamp(2rem, 1.5rem + 2vw, 3.25rem);
-    --leading-title: 1.12;
-    --size-item: clamp(1.375rem, 1.25rem + 0.55vw, 1.75rem);
-    --leading-item: 1.25;
-    --size-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
-    --leading-body: 1.6;
-    --tracking-display: -0.02em;
+    --size-display: clamp(2.5rem, 1.76rem + 3.05vw, 4.5rem);
+    --leading-display: 1.12;
+    --size-title: clamp(2rem, 1.62rem + 1.55vw, 3.125rem);
+    --leading-title: 1.2;
+    --size-item: clamp(1.375rem, 1.32rem + 0.25vw, 1.5625rem);
+    --leading-item: 1.3;
+    --size-lead: clamp(1.125rem, 1.07rem + 0.22vw, 1.25rem);
+    --leading-body: 1.65;
     scroll-behavior: smooth;
     scroll-padding-bottom: 6rem; /* keeps focused items above the mobile booking bar */
   }
 
   /* Afaan Oromo has longer words, so its largest text is a step smaller. */
   html:lang(om) {
-    --size-display: clamp(2.25rem, 1.45rem + 3.5vw, 4.375rem);
-    --leading-display: 1.08;
+    --size-display: clamp(2.25rem, 1.6rem + 2.65vw, 4rem);
+    --size-title: clamp(1.875rem, 1.55rem + 1.35vw, 2.875rem);
   }
 
   /*
-   * Ethiopic letters are taller and denser than Latin ones: smaller headings, more space between lines,
-   * slightly larger body text, and no negative letter spacing.
+   * Ethiopic letters are taller and denser than Latin ones: smaller headings, more space between lines and
+   * slightly larger body text.
    */
   html:lang(am) {
     --serif: var(--font-ethiopic-serif), var(--font-latin-serif), serif;
     --sans: var(--font-latin-sans), var(--font-ethiopic-sans), sans-serif;
-    --size-display: clamp(2.125rem, 1.35rem + 3.3vw, 4rem);
-    --leading-display: 1.3;
-    --size-title: clamp(1.75rem, 1.35rem + 1.6vw, 2.75rem);
-    --leading-title: 1.35;
-    --size-item: clamp(1.25rem, 1.15rem + 0.45vw, 1.5625rem);
-    --leading-item: 1.45;
-    --size-lead: clamp(1.125rem, 1.08rem + 0.25vw, 1.25rem);
+    --size-display: clamp(2.25rem, 1.6rem + 2.5vw, 3.875rem);
+    --leading-display: 1.35;
+    --size-title: clamp(1.8125rem, 1.5rem + 1.2vw, 2.6875rem);
+    --leading-title: 1.4;
+    --size-item: clamp(1.25rem, 1.2rem + 0.22vw, 1.4375rem);
+    --leading-item: 1.5;
     --leading-body: 1.8;
-    --tracking-display: 0;
     font-size: 104%;
   }
 
   body {
-    background: var(--color-cream);
-    color: var(--color-espresso);
+    background: #fff;
+    color: var(--color-deep);
     font-family: var(--sans);
     line-height: var(--leading-body);
     overflow-wrap: break-word;
   }
   h1,
-  h2 {
+  h2,
+  h3 {
     font-family: var(--serif);
-    letter-spacing: var(--tracking-display);
     text-wrap: balance;
   }
   p {
     text-wrap: pretty;
   }
   :focus-visible {
-    outline: 3px solid var(--color-bronze);
+    outline: 3px solid var(--color-plum);
     outline-offset: 3px;
   }
   .on-dark :focus-visible,
   .on-dark:focus-visible {
-    outline-color: var(--color-gold);
+    outline-color: var(--color-rose);
+  }
+  /* The page behind the open menu stays still. */
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 }
 
@@ -99,62 +98,82 @@
   .page {
     @apply mx-auto w-full max-w-[84rem] px-5 sm:px-10 lg:px-16;
   }
-  .btn {
-    @apply inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-espresso px-7 py-3 text-center font-semibold text-cream transition-colors hover:bg-cocoa disabled:opacity-70;
+  .section {
+    @apply py-16 lg:py-28;
   }
-  .btn-gold {
-    @apply bg-gold text-espresso hover:bg-sand;
+  .btn {
+    @apply inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-plum px-7 py-3 text-center font-semibold text-white transition-colors hover:bg-deep disabled:opacity-70;
   }
   .btn-line {
-    @apply border border-current bg-transparent text-inherit hover:bg-espresso hover:text-cream;
+    @apply border border-plum bg-transparent text-plum hover:bg-plum hover:text-white;
+  }
+  .on-dark .btn {
+    @apply bg-white text-deep hover:bg-rose;
   }
   .on-dark .btn-line {
-    @apply hover:bg-cream hover:text-espresso;
+    @apply border-rose bg-transparent text-white hover:bg-rose hover:text-deep;
   }
   .link {
-    @apply inline-block py-1 underline decoration-bronze decoration-2 underline-offset-[0.35em] hover:decoration-espresso;
-  }
-  .on-dark .link {
-    @apply decoration-gold hover:decoration-cream;
+    @apply inline-flex min-h-11 items-center gap-2 font-semibold text-plum underline decoration-1 underline-offset-[0.35em] hover:decoration-2;
   }
   .field {
-    @apply min-h-13 w-full rounded-lg border border-cocoa bg-white px-4 py-2 aria-invalid:border-danger;
+    @apply min-h-13 w-full rounded-2xl border border-mauve bg-white px-4 py-2 aria-invalid:border-danger;
   }
 
-  /* A braid drawn as long as the service takes: the full width is the longest service. */
-  .braid {
-    height: 14px;
-    width: var(--braid-length);
-    background: var(--color-bronze);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cellipse cx='7' cy='4.300' rx='6.400' ry='2.700' transform='rotate(30 7 4.300)'/%3E%3Cellipse cy='9.700' rx='6.400' ry='2.700' transform='rotate(-30 0 9.700)'/%3E%3Cellipse cx='14' cy='9.700' rx='6.400' ry='2.700' transform='rotate(-30 14 9.700)'/%3E%3C/svg%3E")
-      repeat-x left center / 14px 14px;
+  /* The signature: an arched photo frame. The height of the curve follows from the 4:5 shape. */
+  .arch {
+    aspect-ratio: 4 / 5;
+    border-radius: 50% 50% 1.75rem 1.75rem / 40% 40% 1.75rem 1.75rem;
   }
-  /* Ends every braid on a whole plait, where the browser can. */
-  @supports (width: round(down, 10%, 1px)) {
-    .braid {
-      width: round(down, var(--braid-length), 14px);
-    }
+  .frame {
+    @apply relative overflow-hidden bg-rose;
+  }
+  .frame img {
+    transition: scale 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .frame:hover img,
+  .group:hover > .frame img {
+    scale: 1.04;
   }
 }
 
-/* The braids are drawn as they scroll into view, in browsers that can do it without JavaScript. */
 @media (prefers-reduced-motion: no-preference) {
+  /* Photos fade in as they scroll into view, in browsers that can do it without JavaScript. Text never does. */
   @supports (animation-timeline: view()) {
-    .braid {
-      animation: braid linear both;
+    .fade img {
+      animation: fade linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 30%;
+      animation-range: entry 0% entry 45%;
     }
-    @keyframes braid {
-      from {
-        clip-path: inset(0 85% 0 0);
-      }
-      to {
-        clip-path: inset(0);
-      }
+  }
+  dialog[open] {
+    animation: fade 200ms ease-out;
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
     }
   }
 }
+
+/* Home has its own "Book now" at the top, so the mobile bar joins once that has scrolled away. */
+@supports (animation-timeline: scroll()) {
+  main:has(#hero) ~ .booking-bar {
+    animation: arrive linear both;
+    animation-timeline: scroll();
+    animation-range: 0 28rem;
+  }
+  @keyframes arrive {
+    0%,
+    99% {
+      visibility: hidden;
+    }
+    100% {
+      visibility: visible;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -163,5 +182,9 @@
   ::before,
   ::after {
     transition-duration: 0s !important;
+  }
+  .frame:hover img,
+  .group:hover > .frame img {
+    scale: none;
   }
 }

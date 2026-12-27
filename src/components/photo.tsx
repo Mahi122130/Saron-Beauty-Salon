@@ -11,7 +11,6 @@ export function Photo({ name, sizes, priority, className = "" }: { name: PhotoNa
       alt={t(name)}
       fill
       sizes={sizes}
-      placeholder="blur"
       preload={priority}
       fetchPriority={priority ? "high" : undefined}
       className={`object-cover ${className}`}

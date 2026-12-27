@@ -109,7 +109,8 @@ export const services: { slug: string; priceEtb: number; durationMin: number; te
   },
 ];
 
-const sampleBio: Texts<string> = {
+/** Home marks a stylist as a sample for as long as the profile still has this text. */
+export const sampleBio: Texts<string> = {
   en: "Sample profile. The salon will add details before launch.",
   am: "የናሙና መግለጫ። ሳሎኑ ከመክፈቱ በፊት ዝርዝሩን ይጨምራል።",
   om: "Ibsa fakkeenyaa. Saaloonichi osoo hin eegalin bal'ina isaa ni dabala.",

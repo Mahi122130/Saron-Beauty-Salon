@@ -1,0 +1,22 @@
+<!-- Design of the booking card for the Home hero. A preview only: it is not part of the website.
+     Phase 3 builds the real one. Texts in double braces are filled per language. -->
+<style>
+  .bc { background: #fff; border-radius: 2rem; padding: 1.25rem; box-shadow: var(--shadow-soft); display: grid; gap: 0.75rem; }
+  .bc h2 { font-size: var(--size-item); line-height: var(--leading-item); padding: 0.25rem 0.75rem; }
+  .bc-field { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 4rem; padding: 0.6rem 1.1rem;
+    background: var(--color-blush); border: 1px solid var(--color-mauve); border-radius: 1.25rem; text-align: left; }
+  .bc-field small { display: block; font-size: 0.875rem; line-height: 1.5; color: var(--color-mauve); }
+  .bc-field b { font-weight: 600; line-height: 1.4; display: block; }
+  .bc-field svg { flex: none; }
+  .bc .btn { min-height: 4rem; }
+  @media (min-width: 40rem) { .bc { grid-template-columns: 1fr 1fr; } .bc h2, .bc .btn { grid-column: 1 / -1; } }
+  @media (min-width: 64rem) { .bc { grid-template-columns: 1.3fr 1.1fr 1.1fr 0.9fr auto; padding: 1.5rem; } .bc .btn { grid-column: auto; } }
+</style>
+<div class="bc">
+  <h2>{{title}}</h2>
+  <button class="bc-field"><span><small>{{service}}</small><b>{{serviceValue}}</b></span>{{chevron}}</button>
+  <button class="bc-field"><span><small>{{stylist}}</small><b>{{stylistValue}}</b></span>{{chevron}}</button>
+  <button class="bc-field"><span><small>{{date}}</small><b>{{dateValue}}</b></span>{{chevron}}</button>
+  <button class="bc-field"><span><small>{{time}}</small><b>{{timeValue}}</b></span>{{chevron}}</button>
+  <button class="btn">{{submit}}</button>
+</div>

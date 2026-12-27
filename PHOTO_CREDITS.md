@@ -8,10 +8,21 @@ also forbids implying that people in a photo endorse the business.
 
 | File | Photographer | Source | License |
 | --- | --- | --- | --- |
+| `curls.jpg` | Jessica Felicio | [Unsplash _cvwXhGqG-o](https://unsplash.com/photos/_cvwXhGqG-o) | [Unsplash](https://unsplash.com/license) |
 | `cornrows.jpg` | Charles Awelewa | [Pexels 33664383](https://www.pexels.com/photo/top-view-of-stylish-braided-hairstyle-on-woman-33664383/) | [Pexels](https://www.pexels.com/license/) |
-| `parting.jpg` | Mohamed B. | [Unsplash IQSE1PF18Qo](https://unsplash.com/photos/IQSE1PF18Qo) | [Unsplash](https://unsplash.com/license) |
+| `blonde.jpg` | Gustavo Fring | [Pexels 7156329](https://www.pexels.com/photo/a-woman-sitting-on-a-chair-7156329/) | [Pexels](https://www.pexels.com/license/) |
+| `portrait.jpg` | Ivan S | [Pexels 8499384](https://www.pexels.com/photo/a-beautiful-woman-in-pink-long-sleeves-8499384/) | [Pexels](https://www.pexels.com/license/) |
+| `bridal.jpg` | Clint Studios | [Pexels 35129507](https://www.pexels.com/photo/elegant-bridal-profile-with-lace-dress-35129507/) | [Pexels](https://www.pexels.com/license/) |
+| `brush.jpg` | Xavier Messina | [Pexels 12275469](https://www.pexels.com/photo/person-using-brush-on-afro-hair-12275469/) | [Pexels](https://www.pexels.com/license/) |
+| `short.jpg` | Darina Belonogova | [Pexels 7886229](https://www.pexels.com/photo/woman-with-afro-hair-7886229/) | [Pexels](https://www.pexels.com/license/) |
 | `beads.jpg` | Hannah Bickmore | [Pexels 11268995](https://www.pexels.com/photo/close-up-shot-of-a-braided-hair-with-wooden-beads-11268995/) | [Pexels](https://www.pexels.com/license/) |
 | `twists.jpg` | Malama Mushitu | [Pexels 34191088](https://www.pexels.com/photo/close-up-of-textured-braids-on-a-woman-34191088/) | [Pexels](https://www.pexels.com/license/) |
+| `smile.jpg` | Mateus Oliveira | [Pexels 31744963](https://www.pexels.com/photo/smiling-woman-with-curly-hair-on-pink-background-31744963/) | [Pexels](https://www.pexels.com/license/) |
+| `styled.jpg` | Grace Gyebi | [Pexels 41416791](https://www.pexels.com/photo/woman-with-glamorous-curly-hairstyle-41416791/) | [Pexels](https://www.pexels.com/license/) |
+| `pin.jpg` | Chidi Young | [Pexels 31141639](https://www.pexels.com/photo/elegant-bride-getting-ready-for-wedding-ceremony-31141639/) | [Pexels](https://www.pexels.com/license/) |
+| `profile.jpg` | Mikhail Nilov | [Pexels 6932096](https://www.pexels.com/photo/close-up-photo-of-a-woman-with-afro-hair-6932096/) | [Pexels](https://www.pexels.com/license/) |
+| `colour.jpg` | Gabriela Brasiliano | [Pexels 33202157](https://www.pexels.com/photo/smiling-woman-with-curly-hair-in-soft-lighting-33202157/) | [Pexels](https://www.pexels.com/license/) |
 
-Files are in `src/assets/photos/`, resized and compressed. Location is not known for the Pexels photos; the
-Unsplash photo was taken in Germany.
+Files are in `src/assets/photos/`, resized and compressed, otherwise unedited. Where the source page names a
+place: `curls.jpg` was taken in Berrien Springs, United States, `pin.jpg` in Jos, Nigeria, and
+`smile.jpg` in São Paulo, Brazil.

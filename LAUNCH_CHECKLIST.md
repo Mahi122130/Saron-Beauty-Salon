@@ -9,7 +9,7 @@ or replace each one before the site goes live.
 - [ ] WhatsApp number: +251 900 000 000
 - [ ] Opening hours: Monday to Saturday 8:30 AM to 7:30 PM, Sunday 10:00 AM to 5:00 PM
 - [ ] Address wording: "Legetafo, around Abakirose, Ethiopia"
-- [ ] Map location: not set yet, exact position needed
+- [ ] Map location: exact position needed. The map link only searches for "Abakirose, Legetafo" (`src/content/home.ts`)
 - [ ] Contact email: not set yet
 - [ ] Salon name in Amharic (ሳሮን የፀጉር ሳሎን) and Afaan Oromo (Saaloonii Rifeensaa Saaroon)
 - [ ] "About" text
@@ -26,16 +26,18 @@ or replace each one before the site goes live.
 | [ ] | Bridal styling | 6,000 ETB | 180 min |
 
 - [ ] Service descriptions
+- [ ] Popular services on Home (sample choice): braids, hair colouring, hair treatment, bridal styling
 
 ## Stylists (samples, not real people)
 
-- [ ] Replace Hanna, Meron and Chaltu with the real stylists, their profiles and photos
+- [ ] Replace Hanna, Meron and Chaltu with the real stylists, their profiles and photos. The "Sample" label on Home
+      disappears for each stylist when the profile text is changed
 - [ ] Which services each stylist offers
 - [ ] Each stylist's working hours (samples: the same as the salon's opening hours)
 
 ## Photos (stock placeholders)
 
-- [ ] Replace the four stock photos with the salon's own, with written consent from anyone recognisable. Sources
+- [ ] Replace the 14 stock photos with the salon's own, with written consent from anyone recognisable. Sources
       are in `PHOTO_CREDITS.md`. Keep the note under the photos until every stock photo is gone.
 
 ## Booking rules (samples)

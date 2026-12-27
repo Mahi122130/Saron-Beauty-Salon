@@ -21,7 +21,7 @@ export default async function AdminPage() {
       <h1 className="text-title">{t("title")}</h1>
       <p className="mt-4">{t("greeting", { name: user.name })}</p>
       <h2 className="mt-12 text-2xl">{t("summary")}</h2>
-      <dl className="mt-4 max-w-xl divide-y divide-sand border-y border-sand">
+      <dl className="mt-4 max-w-xl divide-y divide-rose border-y border-rose">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-6 py-3">
             <dt>{label}</dt>

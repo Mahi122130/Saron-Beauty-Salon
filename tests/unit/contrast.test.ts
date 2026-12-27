@@ -20,11 +20,10 @@ const ratio = (a: string, b: string) => {
 };
 
 test.each([
-  ["espresso", "cream"], ["cocoa", "cream"], ["bronze", "cream"], ["bronze", "sand"], ["cocoa", "sand"],
-  ["cream", "espresso"], ["sand", "espresso"], ["gold", "espresso"], ["espresso", "gold"], ["cream", "cocoa"],
-  ["danger", "cream"], ["danger", "white"], ["espresso", "white"], ["espresso", "sand"],
+  ["deep", "white"], ["deep", "blush"], ["deep", "rose"],
+  ["plum", "white"], ["plum", "blush"], ["plum", "rose"],
+  ["mauve", "white"], ["mauve", "blush"],
+  ["white", "plum"], ["white", "deep"], ["rose", "deep"],
+  ["danger", "white"], ["danger", "blush"], ["success", "white"],
 ])("%s text on %s has enough contrast (4.5:1)", (text, background) =>
   expect(ratio(text, background)).toBeGreaterThanOrEqual(4.5));
-
-test("gold on cream is too weak for text, which is why the design never uses it", () =>
-  expect(ratio("gold", "cream")).toBeLessThan(3));

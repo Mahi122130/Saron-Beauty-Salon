@@ -24,7 +24,7 @@ export default async function StylistPage() {
       {hours ? (
         <>
           <h2 className="mt-12 text-2xl">{t("workingHours")}</h2>
-          <dl className="mt-4 max-w-md divide-y divide-sand border-y border-sand">
+          <dl className="mt-4 max-w-md divide-y divide-rose border-y border-rose">
             {[1, 2, 3, 4, 5, 6, 0].map((weekday) => {
               const ranges = hours.filter((h) => h.weekday === weekday);
               return (
@@ -37,7 +37,7 @@ export default async function StylistPage() {
                           <span key={r.startMin} className="block">
                             {t("timeRange", { start: clockTime(locale, r.startMin), end: clockTime(locale, r.endMin) })}
                             {locale !== "en" && (
-                              <span className="block text-sm text-cocoa">
+                              <span className="block text-sm text-mauve">
                                 {t("localTimeRange", { start: ethiopianClock(r.startMin), end: ethiopianClock(r.endMin) })}
                               </span>
                             )}

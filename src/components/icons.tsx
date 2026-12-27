@@ -23,3 +23,28 @@ export const ChatIcon = () => (
     <path d="M9 11h6M9 14h4" />
   </svg>
 );
+
+export const PinIcon = () => (
+  <svg {...base}>
+    <path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21Z" />
+    <circle cx="12" cy="9.500" r="2.500" />
+  </svg>
+);
+
+export const MenuIcon = () => (
+  <svg {...base} width={26} height={26}>
+    <path d="M4 8.500h16M4 15.500h16" />
+  </svg>
+);
+
+export const CloseIcon = () => (
+  <svg {...base} width={26} height={26}>
+    <path d="m6 6 12 12M18 6 6 18" />
+  </svg>
+);
+
+export const ChevronIcon = () => (
+  <svg {...base} width={16} height={16}>
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);

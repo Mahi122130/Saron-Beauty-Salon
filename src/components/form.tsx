@@ -42,10 +42,10 @@ export function ActionForm({
   return (
     <div className="max-w-md">
       <div role="status">
-        {state.status && <p className="mb-6 border-l-4 border-success bg-white p-4">{status(state.status)}</p>}
+        {state.status && <p className="mb-6 border-l-4 border-success bg-blush p-4">{status(state.status)}</p>}
       </div>
       <div role="alert">
-        {state.error && <p className="mb-6 border-l-4 border-danger bg-white p-4">{errors(state.error)}</p>}
+        {state.error && <p className="mb-6 border-l-4 border-danger bg-blush p-4">{errors(state.error)}</p>}
       </div>
       {!(done && hideWhenDone) && (
         <form ref={formRef} action={formAction} noValidate className="grid gap-5">
@@ -81,7 +81,7 @@ export function ActionForm({
                   <input {...shared} {...input} required defaultValue={value} />
                 )}
                 {hint && (
-                  <p id={`${name}-hint`} className="text-sm text-cocoa">
+                  <p id={`${name}-hint`} className="text-sm text-mauve">
                     {hint}
                   </p>
                 )}
