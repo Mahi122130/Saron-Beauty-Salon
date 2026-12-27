@@ -19,6 +19,9 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // CLAUDE.md is the only instructions file; without this the dev server writes an AGENTS.md as well.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   images: { formats: ["image/avif", "image/webp"] },
   // Another lockfile higher up on the disk must not change what is built.
   turbopack: { root: import.meta.dirname },

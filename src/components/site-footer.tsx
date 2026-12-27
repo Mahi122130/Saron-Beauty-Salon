@@ -5,11 +5,12 @@ import { Link } from "@/i18n/navigation";
 import { displayPhone, whatsappUrl } from "@/lib/phone";
 import { getSiteInfo } from "@/server/content";
 import { LanguageLinks } from "./language-switcher";
+import { NavLink } from "./nav-link";
 import { MENU } from "./site-header";
 
 export async function SiteFooter() {
   const [t, site] = await Promise.all([getTranslations("Common"), getSiteInfo(await getLocale())]);
-  const link = "flex min-h-11 items-center underline-offset-8 hover:underline";
+  const link = "flex min-h-11 min-w-11 items-center underline-offset-8 hover:underline";
   const heading = "mb-2 font-sans text-base font-semibold text-rose";
   return (
     <footer className="on-dark bg-deep text-white">
@@ -23,9 +24,9 @@ export async function SiteFooter() {
           <ul>
             {MENU.map(([key, href]) => (
               <li key={key}>
-                <Link href={href} className={link}>
+                <NavLink href={href} className={link}>
                   {t(key)}
-                </Link>
+                </NavLink>
               </li>
             ))}
           </ul>
@@ -55,9 +56,17 @@ export async function SiteFooter() {
             <LanguageLinks />
           </Suspense>
         </div>
-        <p className="border-t border-mauve pt-6 text-sm text-rose sm:col-span-full">
-          {t("rights", { year: String(new Date().getFullYear()), name: t("salonName") })}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-8 border-t border-mauve pt-4 text-rose sm:col-span-full">
+          <p className="py-2 text-sm">{t("rights", { year: String(new Date().getFullYear()), name: t("salonName") })}</p>
+          <div className="flex gap-x-8">
+            <NavLink href="/privacy" className={link}>
+              {t("privacy")}
+            </NavLink>
+            <NavLink href="/terms" className={link}>
+              {t("terms")}
+            </NavLink>
+          </div>
+        </div>
       </div>
     </footer>
   );

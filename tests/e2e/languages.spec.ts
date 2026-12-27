@@ -5,30 +5,37 @@ import en from "../../messages/en.json" with { type: "json" };
 import om from "../../messages/om.json" with { type: "json" };
 
 const messages = { en, am, om };
-const PAGES = ["", "/sign-in", "/register", "/forgot-password", "/reset-password?token=x", "/verify-email", "/nothing-here"];
+const PUBLIC = ["", "/services", "/stylists", "/gallery", "/about", "/contact", "/book", "/privacy", "/terms"];
+const PAGES = [...PUBLIC, "/sign-in", "/register", "/forgot-password", "/reset-password?token=x", "/verify-email", "/nothing-here"];
 
+// Four pages to a test, so that no single test comes near the time limit.
+const GROUPS = [0, 4, 8, 12].map((i) => PAGES.slice(i, i + 4));
 for (const locale of ["en", "am", "om"] as const) {
-  test(`${locale}: every page fits, is accessible and is fully translated`, async ({ page }) => {
-    for (const path of PAGES) {
+  for (const [group, paths] of GROUPS.entries()) test(`${locale}: every page fits, is accessible and is fully translated (${group + 1})`, async ({ page }) => {
+    for (const path of paths) {
       const response = await page.goto(`/${locale}${path}`);
       expect(response?.status(), path).toBe(path === "/nothing-here" ? 404 : 200);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
       await expect(page.locator("h1")).toHaveCount(1);
       // next-intl prints the key, such as "Auth.signIn", when a text is missing.
-      expect(await page.locator("body").innerText()).not.toMatch(/\b(Common|Home|Auth|Errors|Form\w+)\.\w+/);
+      expect(await page.locator("body").innerText()).not.toMatch(/\b(Common|Home|Salon|Services|Stylists|Gallery|About|Contact|Book|Legal|Privacy|Terms|Auth|Errors|Form\w+)\.\w+/);
 
-      // At the end of the page the booking bar is shown and covers nothing. Elsewhere it can lie over part of a
-      // link that is about to scroll clear, which axe reports as a target that is too small.
+      // Nothing lies over a link when a page opens, nor at its end, where the booking bar is shown. In between, the
+      // bar can cover part of a link that is about to scroll clear, which axe reports as a target that is too small.
+      const opened = await new AxeBuilder({ page }).withRules(["target-size"]).analyze();
+      expect(opened.violations.map((v) => `${path} ${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
       await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
-      if (test.info().project.name === "mobile") await expect(page.locator(".booking-bar")).toBeVisible();
+      if (test.info().project.name === "mobile" && path !== "/book") await expect(page.locator(".booking-bar")).toBeVisible();
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
       expect(violations.map((v) => `${path} ${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
 
       const width = page.viewportSize()!.width;
-      for (const w of width < 500 ? [360, width] : [width]) {
+      for (const w of width < 500 ? [360, width] : [768, width, 1536, 1920]) {
         await page.setViewportSize({ width: w, height: 844 });
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         expect(overflow, `${path} at ${w}px`).toBeLessThanOrEqual(0);
+        const flat = await page.locator(".frame:visible").evaluateAll((all) => all.filter((e) => e.clientHeight < 100).length);
+        expect(flat, `collapsed photos on ${path} at ${w}px`).toBe(0);
       }
     }
   });
@@ -39,11 +46,8 @@ for (const locale of ["en", "am", "om"] as const) {
     for (const l of ["en", "am", "om"]) {
       await expect(page.locator(`link[rel=alternate][hreflang=${l}]`)).toHaveAttribute("href", new RegExp(`/${l}$`));
     }
-    await expect(page.locator("#services li")).toHaveCount(6);
-    await expect(page.locator("#services li:visible")).toHaveCount(4);
-    await page.locator("#services summary").click();
-    await expect(page.locator("#services li:visible")).toHaveCount(6);
-    await expect(page.locator("#stylists").getByText(messages[locale].Home.sample, { exact: true })).toHaveCount(3);
+    await expect(page.locator("#services li")).toHaveCount(4);
+    await expect(page.locator("#stylists").getByText(messages[locale].Salon.sample, { exact: true })).toHaveCount(3);
     await page.goto(`/${locale}/register`);
     await page.locator("main form button").click();
     await expect(page.locator("#name-error")).toHaveText(messages[locale].FormErrors.nameRequired);
@@ -51,24 +55,64 @@ for (const locale of ["en", "am", "om"] as const) {
   });
 }
 
-test("Home is honest about photos and booking, and Book now is always in reach", async ({ page }) => {
+test("Home is honest about photos, and Book now is always in reach and leads to an honest page", async ({ page }) => {
   for (const locale of ["en", "am", "om"] as const) {
     await page.goto(`/${locale}`);
     const t = messages[locale];
-    await expect(page.getByText(t.Home.photoNote)).toBeVisible();
-    await expect(page.locator("#visit")).toContainText(t.Home.visitBody);
+    await expect(page.getByText(t.Salon.photoNote)).toBeVisible();
     await expect(page.locator("main form")).toHaveCount(0);
     await page.evaluate(() => window.scrollTo({ top: 1500, behavior: "instant" }));
     if (test.info().project.name === "mobile") {
       await expect(page.getByRole("link", { name: t.Common.bookNow }).last()).toBeInViewport();
     }
     await page.getByRole("link", { name: t.Common.bookNow }).last().click();
-    await expect(page.locator("#visit a[href^='tel:']")).toBeInViewport();
-    await expect(page.locator("#visit a[href^='https://wa.me/']")).toBeInViewport();
+    await expect(page).toHaveURL(new RegExp(`/${locale}/book$`));
+    await expect(page.locator("main")).toContainText(t.Book.notOpen);
+    await expect(page.locator("main a[href^='tel:']")).toBeInViewport();
+    await expect(page.locator("main a[href^='https://wa.me/']")).toBeInViewport();
+    await expect(page.locator("main").locator("form, input, select, textarea, button")).toHaveCount(0);
+    await expect(page.locator(".booking-bar")).toBeHidden();
   }
 });
 
-test("the mobile menu covers the screen, holds the focus and leads to a section", async ({ page }) => {
+test("See all services opens the Services page with every service", async ({ page }) => {
+  await page.goto("/en");
+  await page.getByRole("link", { name: en.Home.allServices }).click();
+  await expect(page).toHaveURL(/\/en\/services$/);
+  await expect(page.locator("main article")).toHaveCount(6);
+  await expect(page.locator("main article").first()).toContainText("500 ETB");
+});
+
+test("Privacy and Terms are marked as drafts, and photo pages say what the photos are", async ({ page }) => {
+  for (const locale of ["en", "am", "om"] as const) {
+    for (const path of ["privacy", "terms"]) {
+      await page.goto(`/${locale}/${path}`);
+      await expect(page.getByText(messages[locale].Legal.draftBody)).toBeVisible();
+    }
+    await expect(page.locator("#changes")).toContainText("4");
+    for (const [path, note] of [["gallery", "photoNote"], ["services", "stockShort"], ["about", "stockShort"]] as const) {
+      await page.goto(`/${locale}/${path}`);
+      await expect(page.getByText(messages[locale].Salon[note])).toBeVisible();
+    }
+  }
+});
+
+test("every link inside the site leads somewhere", async ({ page, request }) => {
+  const links = new Set<string>();
+  for (const path of PUBLIC) {
+    await page.goto(`/en${path}`);
+    for (const href of await page.locator("a[href^='/']").evaluateAll((all) => all.map((a) => a.getAttribute("href")!))) links.add(href);
+  }
+  expect(links.size).toBeGreaterThan(30);
+  for (const href of links) {
+    const response = await request.get(href);
+    expect(response.status(), href).toBe(200);
+    const id = href.split("#")[1];
+    if (id) expect(await response.text(), href).toContain(`id="${id}"`);
+  }
+});
+
+test("the mobile menu covers the screen, holds the focus and leads to a page", async ({ page }) => {
   test.skip(test.info().project.name !== "mobile", "the menu is for small screens");
   await page.goto("/en");
   const open = page.getByRole("button", { name: en.Common.menu, exact: true });
@@ -83,7 +127,7 @@ test("the mobile menu covers the screen, holds the focus and leads to a section"
   await open.click();
   await menu.getByRole("link", { name: en.Common.stylists }).click();
   await expect(menu).toBeHidden();
-  await expect(page.locator("#stylists h2")).toBeInViewport();
+  await expect(page.locator("h1")).toHaveText(en.Stylists.title);
 });
 
 test("the language switcher keeps the page and remembers the choice", async ({ page }) => {
@@ -113,6 +157,14 @@ test("security headers are present and test sites stay out of search results", a
   expect(response.headers()).toMatchObject({ "x-frame-options": "DENY", "x-content-type-options": "nosniff" });
   expect(response.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(response.headers()["x-powered-by"]).toBeUndefined();
-  expect(await response.text()).toContain('name="robots" content="noindex');
+  // The language links are in the page. A second list in the headers would contradict them.
+  expect(response.headers().link ?? "").not.toContain("hreflang");
+  const html = await response.text();
+  expect(html).toContain('name="robots" content="noindex');
+  const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)![1]!);
+  expect(data).toMatchObject({ "@type": "HairSalon", name: en.Common.salonName });
+  expect(JSON.stringify(data)).not.toMatch(/251|telephone|openingHours|price/i);
+  expect(await (await request.get("/robots.txt")).text()).not.toContain("Sitemap");
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain("<url>");
   expect((await request.get("/en/reset-password?token=x")).headers()["referrer-policy"]).toBe("no-referrer");
 });

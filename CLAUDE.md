@@ -64,6 +64,8 @@ The app runs on port 3100, PostgreSQL on 5433, and the mail catcher inbox is htt
 - Amharic and Afaan Oromo have their own type sizes there. Do not set font sizes for headings elsewhere.
 - Photos come from `src/content/photos.ts` and `PHOTO_CREDITS.md`. Any page with stock photos says that they
   do not show the salon's work, team or clients.
+- Search engines are let in only by `isIndexable` (`src/server/indexing.ts`): the live site, with real phone numbers.
+- Privacy and Terms stay marked as drafts until the owner and a local legal adviser have approved them.
 
 ## Time and money
 - Store instants as `timestamptz` (UTC). Convert for display only, in `Africa/Addis_Ababa`.

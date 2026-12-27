@@ -7,12 +7,16 @@ or replace each one before the site goes live.
 
 - [ ] Phone number: +251 900 000 000
 - [ ] WhatsApp number: +251 900 000 000
+
+The live site hides itself from search engines until both numbers are replaced.
+
 - [ ] Opening hours: Monday to Saturday 8:30 AM to 7:30 PM, Sunday 10:00 AM to 5:00 PM
 - [ ] Address wording: "Legetafo, around Abakirose, Ethiopia"
 - [ ] Map location: exact position needed. The map link only searches for "Abakirose, Legetafo" (`src/content/home.ts`)
 - [ ] Contact email: not set yet
 - [ ] Salon name in Amharic (ሳሮን የፀጉር ሳሎን) and Afaan Oromo (Saaloonii Rifeensaa Saaroon)
-- [ ] "About" text
+- [ ] "About" text, and the three points under it ("Easy to plan")
+- [ ] Salon closures and holidays: none are entered yet
 
 ## Services (sample prices and durations)
 
@@ -37,8 +41,9 @@ or replace each one before the site goes live.
 
 ## Photos (stock placeholders)
 
-- [ ] Replace the 14 stock photos with the salon's own, with written consent from anyone recognisable. Sources
-      are in `PHOTO_CREDITS.md`. Keep the note under the photos until every stock photo is gone.
+- [ ] Replace the 14 stock photos with the salon's own, with written consent from anyone recognisable. They are on
+      Home, Services, Gallery and About. Sources are in `PHOTO_CREDITS.md`. Keep the notes about stock photos on
+      those pages, and in the terms, until every stock photo is gone.
 
 ## Booking rules (samples)
 
@@ -55,10 +60,23 @@ or replace each one before the site goes live.
 - [ ] Not refunded if the client does not come
 - [ ] Always refunded if the salon cancels (fixed rule)
 
+## Privacy and Terms (drafts)
+
+Both pages say at the top that they are drafts. Remove that notice only after the review.
+
+- [ ] The owner has reviewed both pages
+- [ ] A local legal adviser has reviewed both pages, including Ethiopian data protection rules, the law and the
+      court that apply
+- [ ] Privacy: how long accounts and visit details are kept (not decided)
+- [ ] Privacy: names of the hosting and email companies
+- [ ] Terms: how long a visit is held for someone who is late (not decided)
+- [ ] Terms: the price paid is the one shown when booking, and long or thick hair may take longer
+- [ ] Both pages again, when online booking or deposits open
+
 ## Languages
 
-- [ ] A native Amharic speaker has reviewed the interface text, service text and emails
-- [ ] A native Afaan Oromo speaker has reviewed the interface text, service text and emails
+- [ ] A native Amharic speaker has reviewed the interface text, all public pages, service text and emails
+- [ ] A native Afaan Oromo speaker has reviewed the interface text, all public pages, service text and emails
 
 Interface text is in `messages/am.json` and `messages/om.json`. Record who reviewed each section in
 `messages/review-status.json`. Service and profile text is marked in the database.

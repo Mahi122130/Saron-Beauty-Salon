@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/i18n/routing";
 import { getEnv } from "@/server/env";
+import { isIndexable } from "@/server/indexing";
 import { fontVariables } from "../fonts";
 import "../globals.css";
 
@@ -23,8 +24,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     metadataBase: new URL(env.APP_URL),
     title: { default: t("salonName"), template: `%s | ${t("salonName")}` },
-    // Only the live site belongs in search results.
-    ...(env.APP_ENV === "live" ? {} : { robots: { index: false, follow: false } }),
+    // See isIndexable: only the live site, and only with real contact details.
+    ...((await isIndexable()) ? {} : { robots: { index: false, follow: false } }),
   };
 }
 

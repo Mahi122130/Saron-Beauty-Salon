@@ -1,0 +1,89 @@
+import { getTranslations } from "next-intl/server";
+import { ClosingCall } from "@/components/closing-call";
+import { Photo } from "@/components/photo";
+import { photos, type PhotoName } from "@/content/photos";
+import { pageMetadata } from "@/server/seo";
+
+export const generateMetadata = () => pageMetadata("Gallery", "/gallery");
+
+type Item = { name: PhotoName; className: string; position?: string; wide?: boolean };
+const GROUPS = [
+  {
+    key: "braids",
+    items: [
+      { name: "cornrows", className: "col-span-2 aspect-5/4 md:aspect-3/2", position: "object-[50%_30%]", wide: true },
+      { name: "beads", className: "aspect-4/5", position: "object-[50%_45%]" },
+      { name: "twists", className: "aspect-4/5" },
+    ],
+  },
+  {
+    key: "natural",
+    items: [
+      { name: "curls", className: "aspect-square" },
+      { name: "short", className: "aspect-square", position: "object-[70%_40%]" },
+      { name: "profile", className: "col-span-2 aspect-3/2", wide: true },
+      { name: "portrait", className: "aspect-4/5", position: "object-[50%_20%]" },
+      { name: "smile", className: "aspect-4/5", position: "object-[50%_90%]" },
+    ],
+  },
+  {
+    key: "colour",
+    items: [
+      { name: "blonde", className: "aspect-3/4 max-md:col-span-2 max-md:aspect-square", position: "object-[50%_15%]", wide: true },
+      { name: "colour", className: "col-span-2 aspect-3/2 md:col-span-1 md:aspect-auto", position: "object-[55%_50%]", wide: true },
+    ],
+  },
+  {
+    key: "bridal",
+    items: [
+      { name: "pin", className: "col-span-2 aspect-3/2", wide: true },
+      { name: "bridal", className: "aspect-4/5", position: "object-[50%_30%]" },
+      { name: "styled", className: "aspect-4/5", position: "object-[50%_30%]" },
+    ],
+  },
+] as const satisfies readonly { key: string; items: readonly Item[] }[];
+
+export default async function GalleryPage() {
+  const [t, salon] = await Promise.all([getTranslations("Gallery"), getTranslations("Salon")]);
+  return (
+    <>
+      <div className="page pt-10 pb-4 text-center lg:pt-20">
+        <h1 className="mx-auto max-w-[52rem] text-display">{t("title")}</h1>
+        <p className="mx-auto mt-5 max-w-[36rem] text-lead text-mauve">{t("intro")}</p>
+        <p className="mx-auto mt-8 w-fit max-w-[44rem] rounded-3xl bg-rose px-6 py-4">{salon("photoNote")}</p>
+      </div>
+      {GROUPS.map(({ key, items }, group) => (
+        <section key={key} className={group % 2 ? "bg-blush" : ""}>
+          <div className="page grid gap-x-12 gap-y-6 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)] lg:py-20">
+            <h2 className="text-title lg:sticky lg:top-10 lg:self-start">{t(key)}</h2>
+            <div className="grid grid-cols-2 gap-3 sm:gap-5">
+              {(items as readonly Item[]).map(({ name, className, position = "", wide }) => (
+                <div key={name} className={`frame fade rounded-3xl ${className}`}>
+                  <Photo
+                    name={name}
+                    priority={group === 0 && wide}
+                    sizes={wide ? "(min-width: 96rem) 62rem, (min-width: 64rem) 64vw, 92vw" : "(min-width: 96rem) 31rem, (min-width: 64rem) 32vw, 46vw"}
+                    className={position}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      ))}
+      <section className="page py-12 lg:py-16">
+        <h2 className="font-sans text-lg font-semibold">{t("credits")}</h2>
+        <ul className="mt-2 flex flex-wrap gap-x-6">
+          {Object.values(photos).map(({ photographer, source }) => (
+            <li key={source}>
+              <a href={source} className="flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline">
+                {photographer}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <ClosingCall />
+    </>
+  );
+}

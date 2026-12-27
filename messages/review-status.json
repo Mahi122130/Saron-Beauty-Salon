@@ -10,7 +10,17 @@
     "Admin": "needs-review",
     "Errors": "needs-review",
     "Emails": "needs-review",
-    "Photos": "needs-review"
+    "Photos": "needs-review",
+    "Salon": "needs-review",
+    "Services": "needs-review",
+    "Stylists": "needs-review",
+    "Gallery": "needs-review",
+    "About": "needs-review",
+    "Contact": "needs-review",
+    "Book": "needs-review",
+    "Legal": "needs-review",
+    "Privacy": "needs-review",
+    "Terms": "needs-review"
   },
   "om": {
     "Common": "needs-review",
@@ -23,6 +33,16 @@
     "Admin": "needs-review",
     "Errors": "needs-review",
     "Emails": "needs-review",
-    "Photos": "needs-review"
+    "Photos": "needs-review",
+    "Salon": "needs-review",
+    "Services": "needs-review",
+    "Stylists": "needs-review",
+    "Gallery": "needs-review",
+    "About": "needs-review",
+    "Contact": "needs-review",
+    "Book": "needs-review",
+    "Legal": "needs-review",
+    "Privacy": "needs-review",
+    "Terms": "needs-review"
   }
 }

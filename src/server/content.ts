@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { AppLocale } from "@/i18n/routing";
+import { addisNow, openingStatus, openPeriods } from "@/lib/opening";
 import { sampleBio } from "../../prisma/seed-data";
 import { getDb } from "./db";
 
@@ -26,15 +27,22 @@ export async function getActiveServices(locale: AppLocale) {
   return rows.map(({ service, name, description }) => ({ ...service, name, description }));
 }
 
+/** The weekly hours, today's hours after closures, and whether the salon is open now. */
 export async function getOpening(now: Date) {
-  const [hours, closure] = await Promise.all([
+  const [hours, closures] = await Promise.all([
     getDb().businessHours.findMany(),
-    getDb().timeOff.findFirst({
-      where: { stylistId: null, startsAt: { lte: now }, endsAt: { gt: now } },
-      select: { id: true },
-    }),
+    getDb().timeOff.findMany({ where: { stylistId: null, endsAt: { gt: now } }, select: { startsAt: true, endsAt: true } }),
   ]);
-  return { hours, closedForNow: closure !== null };
+  return {
+    hours,
+    today: { weekday: addisNow(now).weekday, periods: openPeriods(hours, closures, now).periods },
+    status: openingStatus(hours, closures, now),
+  };
+}
+
+/** The booking rule shown in the terms. */
+export async function getBookingRules() {
+  return getDb().siteSettings.findUnique({ where: { id: 1 }, select: { changeCutoffMin: true } });
 }
 
 export async function getActiveStylists(locale: AppLocale) {
@@ -50,7 +58,7 @@ export async function getActiveStylists(locale: AppLocale) {
           services: {
             where: { service: { isActive: true } },
             orderBy: { service: { sortOrder: "asc" } },
-            select: { service: { select: { translations: { where: { locale }, select: { name: true } } } } },
+            select: { service: { select: { slug: true, translations: { where: { locale }, select: { name: true } } } } },
           },
         },
       },
@@ -61,6 +69,6 @@ export async function getActiveStylists(locale: AppLocale) {
     name,
     bio,
     isSample: bio === sampleBio[locale],
-    services: stylist.services.flatMap((s) => s.service.translations.map((text) => text.name)),
+    services: stylist.services.flatMap((s) => s.service.translations.map((text) => ({ slug: s.service.slug, name: text.name }))),
   }));
 }

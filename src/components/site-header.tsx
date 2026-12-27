@@ -3,14 +3,14 @@ import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
 import { LanguageLinks, LanguageSwitcher } from "./language-switcher";
 import { MobileMenu } from "./mobile-menu";
+import { NavLink } from "./nav-link";
 
-/** The sections of Home. Each becomes its own page later in Phase 2. */
 export const MENU = [
-  ["services", "/#services"],
-  ["gallery", "/#gallery"],
-  ["stylists", "/#stylists"],
-  ["about", "/#about"],
-  ["visit", "/#visit"],
+  ["services", "/services"],
+  ["gallery", "/gallery"],
+  ["stylists", "/stylists"],
+  ["about", "/about"],
+  ["contact", "/contact"],
 ] as const;
 
 export function SiteHeader() {
@@ -23,27 +23,27 @@ export function SiteHeader() {
         </Link>
         <nav aria-label={t("mainNavigation")} className="hidden shrink-0 items-center gap-x-7 xl:flex">
           {MENU.map(([key, href]) => (
-            <Link key={key} href={href} className="flex min-h-11 min-w-11 items-center justify-center underline-offset-8 hover:text-plum hover:underline">
+            <NavLink key={key} href={href} className="flex min-h-11 min-w-11 items-center justify-center hover:text-plum">
               {t(key)}
-            </Link>
+            </NavLink>
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1 lg:gap-4">
           <Suspense>
             <LanguageSwitcher />
           </Suspense>
-          <Link href="/#visit" className="btn hidden lg:inline-flex">
+          <Link href="/book" className="btn hidden lg:inline-flex">
             {t("bookNow")}
           </Link>
           <MobileMenu>
             <nav aria-label={t("mainNavigation")} className="my-auto grid py-8">
               {MENU.map(([key, href]) => (
-                <Link key={key} href={href} className="py-3 font-serif text-title">
+                <NavLink key={key} href={href} className="py-3 font-serif text-title decoration-1">
                   {t(key)}
-                </Link>
+                </NavLink>
               ))}
             </nav>
-            <Link href="/#visit" className="btn">
+            <Link href="/book" className="btn">
               {t("bookNow")}
             </Link>
             <div className="mt-6 flex flex-wrap justify-between gap-x-6 border-t border-rose pt-4">

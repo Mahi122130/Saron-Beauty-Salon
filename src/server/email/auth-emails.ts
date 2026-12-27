@@ -18,7 +18,7 @@ export async function buildAuthEmail(kind: AuthEmailKind, locale: AppLocale, nam
   return {
     subject,
     text: [greeting, body, `${action}: ${url}`, note, t("signature")].join("\n\n"),
-    html: `<!doctype html><html lang="${locale}"><body style="margin:0;padding:24px;background:#faf5ec;color:#2b1b14;font:16px/1.6 sans-serif"><div style="max-width:520px;margin:0 auto">${p(greeting)}${p(body)}<p style="margin:0 0 16px"><a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 20px;background:#2b1b14;color:#faf5ec;text-decoration:none">${escapeHtml(action)}</a></p>${p(note)}${p(t("signature"))}</div></body></html>`,
+    html: `<!doctype html><html lang="${locale}"><body style="margin:0;padding:24px;background:#fff7f6;color:#4a1d30;font:16px/1.6 sans-serif"><div style="max-width:520px;margin:0 auto;padding:32px 24px;background:#ffffff;border:1px solid #f8dfdf;border-radius:24px">${p(greeting)}${p(body)}<p style="margin:0 0 16px"><a href="${escapeHtml(url)}" style="display:inline-block;padding:14px 28px;background:#7a2e4b;color:#ffffff;font-weight:600;border-radius:999px;text-decoration:none">${escapeHtml(action)}</a></p>${p(note)}${p(t("signature"))}</div></body></html>`,
   };
 }
 

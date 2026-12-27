@@ -1,6 +1,6 @@
 # Architecture
 
-Status: approved with changes on 27 December 2026. Phase 1 is built; later phases are design only.
+Status: approved with changes on 27 December 2026. Phases 1 and 2 are built; later phases are design only.
 
 ## 1. Overview
 

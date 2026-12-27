@@ -13,6 +13,5 @@ export function displayPhone(phone: string): string {
   return phone.replace(/^(\+251)(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3 $4");
 }
 
-export function whatsappUrl(phone: string): string {
-  return `https://wa.me/${phone.replace(/\D/g, "")}`;
-}
+export const whatsappUrl = (phone: string, message?: string) =>
+  `https://wa.me/${phone.replace(/\D/g, "")}${message ? `?text=${encodeURIComponent(message)}` : ""}`;

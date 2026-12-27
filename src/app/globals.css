@@ -37,6 +37,8 @@
     --leading-item: 1.3;
     --size-lead: clamp(1.125rem, 1.07rem + 0.22vw, 1.25rem);
     --leading-body: 1.65;
+    --page: 1344px; /* 1216px of content between the side margins */
+    --hero-photo: 30rem;
     scroll-behavior: smooth;
     scroll-padding-bottom: 6rem; /* keeps focused items above the mobile booking bar */
   }
@@ -62,6 +64,21 @@
     --leading-item: 1.5;
     --leading-body: 1.8;
     font-size: 104%;
+  }
+
+  /* Large screens: 1360px of content, with the hero scaled to match. */
+  @media (min-width: 1536px) {
+    html {
+      --page: 1488px;
+      --hero-photo: 34rem;
+      --size-display: 5rem;
+    }
+    html:lang(om) {
+      --size-display: 4.5rem;
+    }
+    html:lang(am) {
+      --size-display: 4.25rem;
+    }
   }
 
   body {
@@ -96,7 +113,7 @@
 
 @layer components {
   .page {
-    @apply mx-auto w-full max-w-[84rem] px-5 sm:px-10 lg:px-16;
+    @apply mx-auto w-full max-w-(--page) px-5 sm:px-10 lg:px-16;
   }
   .section {
     @apply py-16 lg:py-28;
@@ -156,11 +173,22 @@
   }
 }
 
-/* Home has its own "Book now" at the top, so the mobile bar joins once that has scrolled away. */
+/* The "Book now" page needs no bar that leads to itself. */
+main:has(#book) ~ .booking-bar {
+  display: none;
+}
+
+/*
+ * The mobile bar joins after a short scroll, so it never lies over a link on a page that has just opened.
+ * Home has its own "Book now" at the top, so there the bar waits until that has scrolled away.
+ */
 @supports (animation-timeline: scroll()) {
-  main:has(#hero) ~ .booking-bar {
+  .booking-bar {
     animation: arrive linear both;
     animation-timeline: scroll();
+    animation-range: 0 min(8rem, 50%);
+  }
+  main:has(#hero) ~ .booking-bar {
     animation-range: 0 28rem;
   }
   @keyframes arrive {

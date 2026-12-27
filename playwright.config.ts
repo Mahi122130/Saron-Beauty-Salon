@@ -11,7 +11,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0, // a flaky test is a problem to investigate
-  workers: 4,
+  workers: 3, // with four, a full run can make password checks take longer than a test waits
   reporter: [["list"], ["html", { open: "never" }]],
   use: { baseURL: `http://localhost:${PORT}`, locale: "en-US", trace: "retain-on-failure" },
   projects: [

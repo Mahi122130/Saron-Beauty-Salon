@@ -17,3 +17,12 @@ export function clockTime(locale: AppLocale, minutes: number) {
 export function weekdayName(locale: AppLocale, weekday: number) {
   return new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(sample(weekday));
 }
+
+/** A day such as "Saturday, January 9", and the same day in the Ethiopian calendar. */
+export function dayAndMonth(locale: AppLocale, date: Date) {
+  const options = { day: "numeric", month: "long", timeZone: "Africa/Addis_Ababa" } as const;
+  return {
+    gregorian: new Intl.DateTimeFormat(locale, { ...options, weekday: "long" }).format(date),
+    ethiopian: new Intl.DateTimeFormat(`${locale}-u-ca-ethiopic`, options).format(date),
+  };
+}
