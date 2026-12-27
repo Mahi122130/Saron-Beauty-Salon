@@ -12,6 +12,9 @@ Object.assign(process.env, {
   DATABASE_URL: testDatabaseUrl("E2E_DATABASE_URL", "_e2e"),
   BETTER_AUTH_SECRET: "end-to-end-test-secret-end-to-end-test",
   PAYMENT_MODE: "disabled",
+  // An IP address, because the mail library asks the network DNS server even for "localhost". A short loss of
+  // the internet connection then stopped the emails these tests wait for.
+  SMTP_HOST: "127.0.0.1",
 });
 
 await resetDatabase(process.env.DATABASE_URL!);
