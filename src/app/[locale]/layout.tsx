@@ -1,0 +1,53 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
+import { SiteHeader } from "@/components/site-header";
+import { routing } from "@/i18n/routing";
+import { getEnv } from "@/server/env";
+import "../globals.css";
+
+type Props = { children: ReactNode; params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  await connection();
+  const env = getEnv();
+  const t = await getTranslations({ locale, namespace: "Common" });
+  return {
+    metadataBase: new URL(env.APP_URL),
+    title: { default: t("salonName"), template: `%s | ${t("salonName")}` },
+    // Only the live site belongs in search results.
+    ...(env.APP_ENV === "live" ? {} : { robots: { index: false, follow: false } }),
+  };
+}
+
+export default async function LocaleLayout({ children, params }: Props) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  await connection(); // settings are read when the server runs, not when the app is built
+  const [t, messages] = await Promise.all([getTranslations("Common"), getMessages()]);
+  // Only what Client Components use: every text sent here is downloaded with each page.
+  const { Common, Auth, FormErrors, FormStatus, Errors } = messages;
+  return (
+    <html lang={locale}>
+      <body className="flex min-h-dvh flex-col">
+        <a href="#content" className="sr-only focus:not-sr-only focus:bg-espresso focus:p-3 focus:text-cream">
+          {t("skipToContent")}
+        </a>
+        {getEnv().APP_ENV === "demo" && (
+          <p className="bg-gold px-5 py-2 text-center font-semibold text-espresso">{t("demoLabel")}</p>
+        )}
+        <NextIntlClientProvider messages={{ Common, Auth, FormErrors, FormStatus, Errors }}>
+          <SiteHeader />
+          <main id="content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-5 py-10 outline-none sm:px-8 sm:py-16">
+            {children}
+          </main>
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,122 @@
+{
+  "Common": {
+    "salonName": "Saaloonii Rifeensaa Saaroon",
+    "skipToContent": "Gara qabiyyee ijootti darbi",
+    "language": "Afaan",
+    "home": "Fuula duraa",
+    "account": "Herrega",
+    "mainNavigation": "Baafata ijoo",
+    "demoLabel": "Weebsaayitii agarsiisaa. Beellamoonni fi kaffaltiiwwan asii dhugaa miti.",
+    "loading": "Fe'aa jira"
+  },
+  "Home": {
+    "metaTitle": "Saaloonii Rifeensaa Saaroon, Laga Xaafoo",
+    "metaDescription": "Saaloonii rifeensaa Laga Xaafoo, naannoo Abbaa Kiiroos. Rifeensa muruu, shurrubbaa, halluu, kunuunsa fi miidhagina misirroo.",
+    "services": "Tajaajilaa fi gatii",
+    "price": "Qarshii {amount}",
+    "duration": "Daqiiqaa {minutes}",
+    "call": "Bilbilaa {phone}",
+    "noServices": "Tajaajilli tarreeffame hanga ammaatti hin jiru. Maaloo nuuf bilbilaa."
+  },
+  "Auth": {
+    "signIn": "Seenaa",
+    "signOut": "Ba'aa",
+    "register": "Herrega uumaa",
+    "name": "Maqaa guutuu",
+    "email": "Imeelii",
+    "password": "Jecha darbii",
+    "newPassword": "Jecha darbii haaraa",
+    "passwordHint": "Yoo xiqqaate arfii {min}",
+    "forgotPassword": "Jecha darbii dagattanii?",
+    "noAccount": "Herrega hin qabdanii?",
+    "haveAccount": "Herrega qabduu?",
+    "pending": "Maaloo eegaa",
+    "forgotTitle": "Jecha darbii keessan jijjiiraa",
+    "forgotIntro": "Imeelii keessan galchaa; liinkii jecha darbii haaraa ittiin filattan isinii ergina.",
+    "sendLink": "Liinkii ergi",
+    "resetTitle": "Jecha darbii haaraa filadhaa",
+    "savePassword": "Jecha darbii olkaa'i",
+    "requestNewLink": "Liinkii haaraa gaafadhaa",
+    "verifiedTitle": "Imeeliin mirkanaa'eera",
+    "verifiedBody": "Teessoon imeelii keessanii mirkanaa'eera. Amma seenuu dandeessu.",
+    "verifyFailedTitle": "Liinkiin kun hin hojjenne",
+    "verifyFailedBody": "Yeroon liinkii kanaa darbeera yookaan duraan hojiirra ooleera. Seenaa, liinkii haaraa isinii ergina."
+  },
+  "FormStatus": {
+    "registered": "Imeelii keessan ilaalaa. Teessoo galchitanitti ergaa ergineerra.",
+    "resetRequested": "Teessoon kun herrega yoo qabaate, liinkiin isin gaha.",
+    "passwordChanged": "Jechi darbii keessan jijjiirameera. Isa haaraadhaan seenaa.",
+    "saved": "Odeeffannoon keessan olkaa'ameera."
+  },
+  "FormErrors": {
+    "nameRequired": "Maqaa keessan galchaa.",
+    "emailInvalid": "Teessoo imeelii sirrii galchaa.",
+    "passwordRequired": "Jecha darbii keessan galchaa.",
+    "passwordShort": "Jechi darbii baay'ee gabaabaa dha.",
+    "passwordLong": "Jechi darbii baay'ee dheeraa dha.",
+    "phoneInvalid": "Lakkoofsa bilbila harkaa Itoophiyaa galchaa, fakkeenyaaf 0911 234 567 yookaan +251 911 234 567.",
+    "tooLong": "Kun baay'ee dheeraa dha.",
+    "invalidChoice": "Filannoowwan keessaa tokko filadhaa.",
+    "credentials": "Imeeliin yookaan jechi darbii sirrii miti.",
+    "emailNotVerified": "Dura imeelii keessan mirkaneessaa. Liinkii haaraa isinii ergineerra.",
+    "linkInvalid": "Yeroon liinkii kanaa darbeera yookaan duraan hojiirra ooleera. Kan haaraa gaafadhaa.",
+    "tooManyAttempts": "Yeroo baay'ee yaaltaniittu. Maaloo xiqqoo turaatii irra deebi'aa yaalaa.",
+    "unexpected": "Rakkoon uumameera. Maaloo irra deebi'aa yaalaa."
+  },
+  "Account": {
+    "title": "Herrega keessan",
+    "signedInAs": "Kan seentan {email} dhaan",
+    "detailsTitle": "Odeeffannoo quunnamtii",
+    "detailsIntro": "Yeroo beellama qabattan kanneen fayyadamna.",
+    "phone": "Bilbila harkaa",
+    "emailLanguage": "Afaan imeelii",
+    "save": "Odeeffannoo olkaa'i"
+  },
+  "Stylist": {
+    "title": "Sagantaa hojii keessan",
+    "greeting": "Akkam, {name}",
+    "workingHours": "Sa'aatii hojii torbanii",
+    "dayOff": "Guyyaa boqonnaa",
+    "notLinked": "Herregni keessan ammallee fuula ogeessaa waliin wal hin qabanne. Maaloo bulchaa saaloonichaa gaafadhaa.",
+    "timeRange": "{start} hanga {end}",
+    "localTimeRange": "Akka sa'aatii Itoophiyaatti: {start} hanga {end}"
+  },
+  "Admin": {
+    "title": "Bulchiinsa saaloonii",
+    "greeting": "Akkam, {name}",
+    "summary": "Gabaabinaan",
+    "activeServices": "Tajaajiloota hojiirra jiran",
+    "activeStylists": "Ogeeyyii hojiirra jiran",
+    "textsToReview": "Barreeffamoota tajaajilaa fi ogeessaa dubbataa afaanichaan ilaalamuu qaban"
+  },
+  "Errors": {
+    "notFoundTitle": "Fuulli hin argamne",
+    "notFoundBody": "Fuulli kun bakka jijjiirrateera yookaan teessoon dogoggora ta'uu danda'a.",
+    "errorTitle": "Rakkoon uumameera",
+    "errorBody": "Maaloo irra deebi'aa yaalaa. Yoo itti fufe, saaloonichatti bilbilaa.",
+    "retry": "Irra deebi'aa yaalaa",
+    "backHome": "Gara fuula duraatti deebi'aa"
+  },
+  "Emails": {
+    "greeting": "Akkam {name},",
+    "signature": "Saaloonii Rifeensaa Saaroon",
+    "verify": {
+      "subject": "Teessoo imeelii keessan mirkaneessaa",
+      "body": "Herrega keessan uumuu xumuruuf, maaloo teessoo imeelii keessan mirkaneessaa.",
+      "action": "Imeelii mirkaneessaa",
+      "note": "Liinkiin kun sa'aatii tokkoof hojjeta. Herrega yoo hin uumne ta'e, ergaa kana dhiisaa."
+    },
+    "reset": {
+      "subject": "Jecha darbii keessan jijjiiraa",
+      "body": "Gaaffiin jecha darbii keessan jijjiiruu nu gaheera.",
+      "action": "Jecha darbii haaraa filadhaa",
+      "note": "Liinkiin kun yeroo tokko qofa, sa'aatii tokkoof hojjeta. Yoo isin hin gaafanne ta'e, ergaa kana dhiisaa."
+    },
+    "existing": {
+      "subject": "Duraanuu herrega qabdu",
+      "body": "Teessoo imeelii kanaan herrega uumuun yaalameera, garuu duraanuu herrega qabdu.",
+      "action": "Seenaa",
+      "note": "Jecha darbii yoo dagattan, fuula seensaa irraa jijjiiruu dandeessu. Yoo isin hin taane, ergaa kana dhiisaa."
+    }
+  }
+}

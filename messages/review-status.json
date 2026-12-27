@@ -1,0 +1,26 @@
+{
+  "am": {
+    "Common": "needs-review",
+    "Home": "needs-review",
+    "Auth": "needs-review",
+    "FormStatus": "needs-review",
+    "FormErrors": "needs-review",
+    "Account": "needs-review",
+    "Stylist": "needs-review",
+    "Admin": "needs-review",
+    "Errors": "needs-review",
+    "Emails": "needs-review"
+  },
+  "om": {
+    "Common": "needs-review",
+    "Home": "needs-review",
+    "Auth": "needs-review",
+    "FormStatus": "needs-review",
+    "FormErrors": "needs-review",
+    "Account": "needs-review",
+    "Stylist": "needs-review",
+    "Admin": "needs-review",
+    "Errors": "needs-review",
+    "Emails": "needs-review"
+  }
+}

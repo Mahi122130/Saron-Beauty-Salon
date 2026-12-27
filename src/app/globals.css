@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --color-espresso: #2b1b14;
+  --color-cocoa: #5c4337;
+  --color-cream: #faf5ec;
+  --color-sand: #ece0cd;
+  --color-gold: #b88a3b;
+  --color-danger: #9b2c1f;
+  --color-success: #2f5d3a;
+  --font-serif: Georgia, "Noto Serif Ethiopic", Nyala, serif;
+  --font-sans: "Segoe UI", system-ui, "Noto Sans Ethiopic", Ebrima, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-cream);
+    color: var(--color-espresso);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-espresso);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center bg-espresso px-6 py-3 text-center font-semibold text-cream hover:bg-cocoa disabled:opacity-70;
+  }
+  .link {
+    @apply inline-block py-1 underline decoration-gold decoration-2 underline-offset-4 hover:decoration-espresso;
+  }
+  .field {
+    @apply min-h-12 w-full border border-cocoa bg-white px-3 py-2 aria-invalid:border-danger;
+  }
+}

@@ -1,0 +1,104 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useActionState, useEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import type { FormState } from "@/server/auth/actions";
+
+type Action = (state: FormState, form: FormData) => Promise<FormState>;
+type FieldConfig = {
+  name: string;
+  label: string;
+  hint?: string;
+  defaultValue?: string;
+  options?: { value: string; label: string }[];
+} & Pick<ComponentProps<"input">, "type" | "autoComplete" | "inputMode">;
+
+export function ActionForm({
+  action,
+  fields,
+  submit,
+  hidden = {},
+  hideWhenDone = false,
+  children,
+}: {
+  action: Action;
+  fields: FieldConfig[];
+  submit: string;
+  hidden?: Record<string, string>;
+  hideWhenDone?: boolean;
+  children?: ReactNode;
+}) {
+  const [state, formAction, pending] = useActionState(action, {});
+  const errors = useTranslations("FormErrors");
+  const status = useTranslations("FormStatus");
+  const auth = useTranslations("Auth");
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+  }, [state]);
+
+  const done = Boolean(state.status);
+  return (
+    <div className="max-w-md">
+      <div role="status">
+        {state.status && <p className="mb-6 border-l-4 border-success bg-white p-4">{status(state.status)}</p>}
+      </div>
+      <div role="alert">
+        {state.error && <p className="mb-6 border-l-4 border-danger bg-white p-4">{errors(state.error)}</p>}
+      </div>
+      {!(done && hideWhenDone) && (
+        <form ref={formRef} action={formAction} noValidate className="grid gap-5">
+          {Object.entries(hidden).map(([name, value]) => (
+            <input key={name} type="hidden" name={name} value={value} />
+          ))}
+          {fields.map(({ name, label, hint, options, defaultValue, ...input }) => {
+            const error = state.fieldErrors?.[name];
+            const value = state.values?.[name] ?? defaultValue;
+            const describedBy = [error && `${name}-error`, hint && `${name}-hint`].filter(Boolean).join(" ");
+            const shared = {
+              id: name,
+              name,
+              className: "field",
+              "aria-invalid": error ? true : undefined,
+              "aria-describedby": describedBy || undefined,
+            } as const;
+            return (
+              <div key={name} className="grid gap-1.5">
+                <label htmlFor={name} className="font-semibold">
+                  {label}
+                </label>
+                {options ? (
+                  // The key resets the list after each submit; React would otherwise show the old choice.
+                  <select key={value} {...shared} defaultValue={value}>
+                    {options.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input {...shared} {...input} required defaultValue={value} />
+                )}
+                {hint && (
+                  <p id={`${name}-hint`} className="text-sm text-cocoa">
+                    {hint}
+                  </p>
+                )}
+                {error && (
+                  <p id={`${name}-error`} className="text-danger">
+                    {errors(error)}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+          <button type="submit" className="btn" disabled={pending}>
+            {pending ? auth("pending") : submit}
+          </button>
+        </form>
+      )}
+      {children}
+    </div>
+  );
+}

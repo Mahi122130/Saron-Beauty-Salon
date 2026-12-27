@@ -1,0 +1,122 @@
+{
+  "Common": {
+    "salonName": "ሳሮን የፀጉር ሳሎን",
+    "skipToContent": "ወደ ዋናው ይዘት ይሂዱ",
+    "language": "ቋንቋ",
+    "home": "መነሻ",
+    "account": "መለያ",
+    "mainNavigation": "ዋና ማውጫ",
+    "demoLabel": "የማሳያ ድረ ገጽ። እዚህ ያሉ ቀጠሮዎችና ክፍያዎች እውነተኛ አይደሉም።",
+    "loading": "በመጫን ላይ"
+  },
+  "Home": {
+    "metaTitle": "ሳሮን የፀጉር ሳሎን በለገጣፎ",
+    "metaDescription": "በለገጣፎ አባኪሮስ አካባቢ የሚገኝ የፀጉር ሳሎን። የፀጉር ቁረጥ፣ ሹሩባ፣ ቀለም፣ እንክብካቤ እና የሙሽራ ፀጉር ሥራ።",
+    "services": "አገልግሎቶች እና ዋጋዎች",
+    "price": "{amount} ብር",
+    "duration": "{minutes} ደቂቃ",
+    "call": "ይደውሉ {phone}",
+    "noServices": "እስካሁን የተዘረዘረ አገልግሎት የለም። እባክዎ ይደውሉልን።"
+  },
+  "Auth": {
+    "signIn": "ይግቡ",
+    "signOut": "ይውጡ",
+    "register": "መለያ ይፍጠሩ",
+    "name": "ሙሉ ስም",
+    "email": "ኢሜይል",
+    "password": "የይለፍ ቃል",
+    "newPassword": "አዲስ የይለፍ ቃል",
+    "passwordHint": "ቢያንስ {min} ቁምፊዎች",
+    "forgotPassword": "የይለፍ ቃልዎን ረሱ?",
+    "noAccount": "መለያ የለዎትም?",
+    "haveAccount": "መለያ አለዎት?",
+    "pending": "እባክዎ ይጠብቁ",
+    "forgotTitle": "የይለፍ ቃልዎን ይቀይሩ",
+    "forgotIntro": "ኢሜይልዎን ያስገቡ፤ አዲስ የይለፍ ቃል ለመምረጥ የሚያስችል ሊንክ እንልክልዎታለን።",
+    "sendLink": "ሊንክ ላክ",
+    "resetTitle": "አዲስ የይለፍ ቃል ይምረጡ",
+    "savePassword": "የይለፍ ቃል አስቀምጥ",
+    "requestNewLink": "አዲስ ሊንክ ይጠይቁ",
+    "verifiedTitle": "ኢሜይልዎ ተረጋግጧል",
+    "verifiedBody": "የኢሜይል አድራሻዎ ተረጋግጧል። አሁን መግባት ይችላሉ።",
+    "verifyFailedTitle": "ይህ ሊንክ አልሠራም",
+    "verifyFailedBody": "ሊንኩ ጊዜው አልፎበታል ወይም ከዚህ በፊት ጥቅም ላይ ውሏል። ይግቡና አዲስ እንልክልዎታለን።"
+  },
+  "FormStatus": {
+    "registered": "ኢሜይልዎን ይመልከቱ። ባስገቡት አድራሻ መልእክት ልከናል።",
+    "resetRequested": "ይህ አድራሻ መለያ ካለው ሊንክ ይደርስዎታል።",
+    "passwordChanged": "የይለፍ ቃልዎ ተቀይሯል። በአዲሱ ይግቡ።",
+    "saved": "መረጃዎ ተቀምጧል።"
+  },
+  "FormErrors": {
+    "nameRequired": "ስምዎን ያስገቡ።",
+    "emailInvalid": "ትክክለኛ የኢሜይል አድራሻ ያስገቡ።",
+    "passwordRequired": "የይለፍ ቃልዎን ያስገቡ።",
+    "passwordShort": "የይለፍ ቃሉ በጣም አጭር ነው።",
+    "passwordLong": "የይለፍ ቃሉ በጣም ረጅም ነው።",
+    "phoneInvalid": "የኢትዮጵያ የሞባይል ቁጥር ያስገቡ፤ ለምሳሌ 0911 234 567 ወይም +251 911 234 567።",
+    "tooLong": "ይህ በጣም ረጅም ነው።",
+    "invalidChoice": "ከአማራጮቹ አንዱን ይምረጡ።",
+    "credentials": "ኢሜይሉ ወይም የይለፍ ቃሉ ትክክል አይደለም።",
+    "emailNotVerified": "መጀመሪያ ኢሜይልዎን ያረጋግጡ። አዲስ ሊንክ ልከንልዎታል።",
+    "linkInvalid": "ይህ ሊንክ ጊዜው አልፎበታል ወይም ከዚህ በፊት ጥቅም ላይ ውሏል። አዲስ ይጠይቁ።",
+    "tooManyAttempts": "ብዙ ጊዜ ሞክረዋል። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ።",
+    "unexpected": "ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።"
+  },
+  "Account": {
+    "title": "የእርስዎ መለያ",
+    "signedInAs": "የገቡት በ {email} ነው",
+    "detailsTitle": "የመገኛ መረጃ",
+    "detailsIntro": "ቀጠሮ ሲይዙ እነዚህን እንጠቀማለን።",
+    "phone": "የሞባይል ስልክ",
+    "emailLanguage": "የኢሜይል ቋንቋ",
+    "save": "መረጃ አስቀምጥ"
+  },
+  "Stylist": {
+    "title": "የእርስዎ የሥራ ሰሌዳ",
+    "greeting": "ሰላም {name}",
+    "workingHours": "ሳምንታዊ የሥራ ሰዓት",
+    "dayOff": "የዕረፍት ቀን",
+    "notLinked": "መለያዎ ገና ከባለሙያ ገጽ ጋር አልተገናኘም። እባክዎ የሳሎኑን አስተዳዳሪ ይጠይቁ።",
+    "timeRange": "ከ{start} እስከ {end}",
+    "localTimeRange": "በኢትዮጵያ ሰዓት አቆጣጠር፦ ከ{start} እስከ {end}"
+  },
+  "Admin": {
+    "title": "የሳሎን አስተዳደር",
+    "greeting": "ሰላም {name}",
+    "summary": "ባጭሩ",
+    "activeServices": "ንቁ አገልግሎቶች",
+    "activeStylists": "ንቁ ባለሙያዎች",
+    "textsToReview": "በአፍ መፍቻ ተናጋሪ መገምገም ያለባቸው የአገልግሎትና የባለሙያ ጽሑፎች"
+  },
+  "Errors": {
+    "notFoundTitle": "ገጹ አልተገኘም",
+    "notFoundBody": "ገጹ ተዛውሮ ወይም አድራሻው ተሳስቶ ሊሆን ይችላል።",
+    "errorTitle": "ችግር ተፈጥሯል",
+    "errorBody": "እባክዎ እንደገና ይሞክሩ። ችግሩ ከቀጠለ ወደ ሳሎኑ ይደውሉ።",
+    "retry": "እንደገና ይሞክሩ",
+    "backHome": "ወደ መነሻ ይመለሱ"
+  },
+  "Emails": {
+    "greeting": "ሰላም {name}፣",
+    "signature": "ሳሮን የፀጉር ሳሎን",
+    "verify": {
+      "subject": "የኢሜይል አድራሻዎን ያረጋግጡ",
+      "body": "መለያዎን ፈጥረው ለመጨረስ እባክዎ የኢሜይል አድራሻዎን ያረጋግጡ።",
+      "action": "ኢሜይል አረጋግጥ",
+      "note": "ሊንኩ ለአንድ ሰዓት ይሠራል። መለያ ካልፈጠሩ ይህን መልእክት ችላ ይበሉ።"
+    },
+    "reset": {
+      "subject": "የይለፍ ቃልዎን ይቀይሩ",
+      "body": "የይለፍ ቃልዎን ለመቀየር ጥያቄ ደርሶናል።",
+      "action": "አዲስ የይለፍ ቃል ይምረጡ",
+      "note": "ሊንኩ አንድ ጊዜ ብቻ፣ ለአንድ ሰዓት ይሠራል። እርስዎ ካልጠየቁ ይህን መልእክት ችላ ይበሉ።"
+    },
+    "existing": {
+      "subject": "አስቀድሞ መለያ አለዎት",
+      "body": "በዚህ የኢሜይል አድራሻ መለያ ለመፍጠር ተሞክሯል፤ ነገር ግን አስቀድሞ መለያ አለዎት።",
+      "action": "ይግቡ",
+      "note": "የይለፍ ቃልዎን ከረሱ ከመግቢያ ገጹ መቀየር ይችላሉ። እርስዎ ካልሆኑ ይህን መልእክት ችላ ይበሉ።"
+    }
+  }
+}

@@ -1,0 +1,206 @@
+# Architecture
+
+Status: approved with changes on 27 December 2026. Phase 1 is built; later phases are design only.
+
+## 1. Overview
+
+```
+ Browser (/en, /am, /om)
+        |
+        v
+ Next.js app
+   Public pages ......... static, refreshed when the admin edits content
+   Booking + manage ..... server actions, Zod, rate limits
+   Dashboards ........... /admin (ADMIN), /stylist (STYLIST)
+   Route handlers ....... webhooks, scheduled jobs, health
+        |
+        v
+ Server modules (src/server)
+   booking   payments   notifications   auth   content   audit
+        |        |            |
+        |        |            +--> EmailAdapter (SMTP), SmsAdapter (off until connected)
+        |        +---------------> disabled | MockChapaProvider | ChapaProvider
+        v
+ PostgreSQL (bookings, content, notification queue, rate limits, audit log)
+```
+
+One application and one database, with no Redis or external queue. A scheduler calls a
+secret-protected job endpoint every minute to release expired holds, reconcile pending payments,
+send queued messages and send reminders.
+
+```
+messages/{en,am,om}.json     interface text
+prisma/                      schema, migrations, seed.ts, seed-data.ts
+src/app/[locale]/            (public), book, manage, account, admin, stylist
+src/app/api/                 auth, webhooks, jobs, health
+src/components/              ui, site, booking, dashboard
+src/lib/                     pure logic: slots, ethiopian calendar, phone, money
+src/server/                  server-only modules listed above
+tests/                       unit, integration, e2e
+```
+
+## 2. Versions (npm, checked 27 December 2026)
+
+| Package | Use | Newest | Reason if different |
+| --- | --- | --- | --- |
+| next / react | 16.5.3 / 19.3.1 | same | |
+| tailwindcss, next-intl, zod | 4.3.5, 4.17.5, 4.6.7 | same | |
+| vitest, @playwright/test | 5.1.2, 1.66.1 | same | |
+| prisma + @prisma/client | 7.10.1 | 8.0.1 (CLI only) | `@prisma/client` latest is still 7.10.1; 8.0.1 was published on 22 December |
+| typescript | 6.0.3 | 7.1.2 | the Next.js lint tooling requires below 6.1 |
+| eslint | 9.39.5 | 10.17.0 | `eslint-plugin-react` supports up to 9 |
+| better-auth | 1.7.32 | same | supports Prisma 5 to 7, not 8 |
+| nodemailer | 11.4.1 | same | |
+
+ESLint 9 no longer receives updates. It is only a development tool; move to 10 when the Next.js lint
+plugins support it. npm overrides lift `effect` and `mysql2`, pulled in by the Prisma CLI, to versions
+without known vulnerabilities.
+
+## 3. Database
+
+The schema is [`prisma/schema.prisma`](../prisma/schema.prisma). Prisma cannot express these rules, so
+the first migration adds them in SQL:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+ALTER TABLE "Booking" ADD CONSTRAINT booking_time_order CHECK ("endsAt" > "startsAt");
+ALTER TABLE "Booking" ADD CONSTRAINT booking_no_overlap EXCLUDE USING gist (
+  "stylistId" WITH =, tstzrange("startsAt", "endsAt", '[)') WITH &&
+) WHERE (status IN ('HELD', 'CONFIRMED', 'COMPLETED'));
+
+CREATE UNIQUE INDEX payment_one_paid_deposit ON "Payment" ("bookingId")
+  WHERE purpose = 'DEPOSIT' AND status = 'PAID';
+```
+
+Without a lock, many simultaneous inserts are still refused correctly, but PostgreSQL ends some of them as
+deadlocks after a one-second wait. Locking the stylist first (section 5) keeps refusals fast and clear.
+
+It also adds checks on phone format, amounts, opening hours and single-row tables.
+
+| Group | Tables |
+| --- | --- |
+| Better Auth | User, Session, Account (password hash), Verification (hashed reset tokens) |
+| Clients | Client: phone is indexed, not unique; `mergedIntoId` records a merge |
+| Services | Service, Stylist, StylistService, and translations with a `needsReview` flag |
+| Availability | BusinessHours, StylistHours, TimeOff |
+| Bookings | Booking: saves contact details, service names, price, duration and refund terms |
+| Payments | Payment (one row per attempt), WebhookEvent |
+| Content | MediaAsset, GalleryItem, SiteSettings, and translations |
+| Operations | Message, AuditLog, RateLimit, DatabaseInfo |
+
+### Clients and guests
+
+- A guest booking never edits a client. It joins an existing client only if that client has no account
+  and has exactly the same phone and name. Otherwise it creates a new client.
+- A guest booking is never attached to a client who has an account, even if the phone matches, so
+  neither side sees the other's bookings.
+- An admin merge moves bookings to the kept client, sets `mergedIntoId` on the other, and is audited.
+  Contact details saved on past bookings do not change.
+
+## 4. Page map
+
+Every path is prefixed with `/en`, `/am` or `/om`. `/` redirects to the saved language, then the
+browser language, then English.
+
+| Area | Paths |
+| --- | --- |
+| Public | `/`, `/services`, `/stylists`, `/gallery`, `/about`, `/contact`, `/privacy`, `/terms` |
+| Booking | `/book` (service, stylist, date and time, details, payment), `/book/confirmation/[reference]` (details need the private cookie or link, see section 7) |
+| Test only | `/test-checkout/[txRef]` (404 unless payment mode is mock) |
+| Guest link | `/manage/[token]` (view, reschedule, cancel) |
+| Sign-in | `/sign-in`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email` |
+| Client | `/account` (own bookings and contact details) |
+| Stylist | `/stylist` (own schedule, day and week) |
+| Admin | `/admin` (calendar), `/admin/bookings`, `services`, `stylists`, `hours`, `time-off`, `gallery`, `clients`, `payments`, `reports`, `settings`, `audit-log` |
+| No language | `/api/auth/*`, `/api/webhooks/chapa`, `/api/webhooks/mock-chapa` (404 unless payment mode is mock), `/api/jobs`, `/api/health`, `/sitemap.xml`, `/robots.txt` |
+
+## 5. Booking flow
+
+1. Available slots = business hours, within stylist hours, minus time off and existing bookings,
+   where the full duration fits. "Any available" merges qualified stylists and assigns the one with
+   the fewest bookings that day.
+2. Creating a booking runs in one transaction: lock the stylist, mark that stylist's expired holds
+   `EXPIRED`, recheck availability, insert. The constraint rejects anything that still overlaps, and
+   the client is offered other times. For "any available", the next free stylist is tried first.
+3. Pay at salon creates a `CONFIRMED` booking. A deposit creates a `HELD` booking for 10 minutes.
+4. Adding time off takes the same lock and lists any bookings it conflicts with.
+5. Rescheduling updates the row in one step, so the old time is not lost if the new one is taken. When
+   the stylist changes, both stylists are locked in ID order, so two reschedules cannot deadlock.
+6. Changing hours or deactivating a stylist first shows the admin the upcoming bookings affected.
+
+### Messages
+
+- Cancelling or rescheduling sets that booking's queued reminders to `CANCELLED` in the same transaction.
+- Reminder dedupe keys include the start time: `reminder:<bookingId>:<startsAt>:<channel>`.
+- Just before sending, the job rechecks that the booking is confirmed and the time is unchanged.
+- Email is optional. Without it, the confirmation page shows the private link with copy and WhatsApp
+  share buttons, and says that no email will arrive.
+
+## 6. Payments
+
+`PaymentProvider`: `initialize`, `verify`, `parseWebhook`, `cancel`, `refund`.
+
+| Environment (`APP_ENV`) | Allowed payment modes | Default |
+| --- | --- | --- |
+| `development`, `test` | disabled, mock, chapa | disabled |
+| `demo` | disabled, mock | disabled |
+| `live`, missing or unknown | disabled, chapa | disabled |
+
+- With `disabled`, the site starts normally and offers only "pay at salon". A mode that is not allowed
+  stops the server from starting.
+- The demo site has its own database and shows a demo label on every page. `DatabaseInfo` records which
+  environment a database belongs to, and the server refuses to start against another one's database.
+- Deposits appear only when the mode is mock or chapa and the admin has enabled them.
+- Confirming requires server-side verification that status, amount, currency and reference match.
+- Money becomes `REFUND_DUE`, and the admin is alerted, when it arrives for a cancelled booking, for an
+  expired hold whose time is taken, or as a second payment of the same deposit.
+- The admin records the balance paid at the salon as a `BALANCE` payment. Reports use payments that are
+  `PAID` and not `isTest`.
+
+### Deposit policy (mock, editable)
+
+| Case | Deposit |
+| --- | --- |
+| Client cancels before the change cutoff | refundable |
+| Client cancels after the cutoff | not refundable |
+| No-show | not refundable |
+| Salon cancels | always refundable (fixed, not a setting) |
+
+The policy is shown before payment and saved on the booking, so later edits do not change what the
+client accepted.
+
+### Chapa
+
+From developer.chapa.co: `POST /v1/transaction/initialize`, `GET /v1/transaction/verify/<tx_ref>`,
+`PUT /v1/transaction/cancel/<tx_ref>`, `POST /v1/refund/<tx_ref>`. Phone format is `09...` or `07...`.
+Webhooks use HMAC-SHA256 in `x-chapa-signature` and `chapa-signature` and are retried up to 10 times.
+The docs do not make clear whether the signing secret is the API key or the dashboard "secret hash",
+so it has its own environment variable and must be confirmed with a Chapa test account before launch.
+
+## 7. Privacy and security
+
+- Collected: name, phone, optional email, optional note.
+- Private links are `/manage/<bookingId>.<version>.<HMAC>`, signed with a server secret. The link is not
+  stored; it is rebuilt when a message is sent. Raising `manageTokenVersion` cancels old links, and is
+  how the admin issues a new one after confirming the client's identity.
+- The confirmation page needs a signed, http-only cookie set at booking, or the private link. With only
+  the short reference it shows no details, not even whether the booking exists.
+- Password reset tokens are stored hashed. Reset and verification emails are sent directly and never
+  enter the message queue. Private pages send no referrer and are not indexed.
+- Saving a phone number on an account gives the same response whether or not it was used before, and
+  links nothing. Only an admin merge joins earlier guest bookings to an account.
+- Registering with an email that already has an account shows the normal "check your email" page; only
+  the address owner is told.
+- Every protected request reads the user from the database, so deactivation takes effect at once.
+- Rate limits cover sign-in, registration, reset, slot search, booking and guest links, plus a cap on
+  upcoming bookings per phone number.
+
+## 8. Hosting and backups
+
+- One Docker server runs the app, PostgreSQL, a reverse proxy with HTTPS, and the job scheduler. Nothing
+  is deployed without the owner's approval.
+- Uploads go through a `FileStorage` interface. The first version uses a disk volume; another provider
+  can replace it without changing the features that use it.
+- The database and uploads are encrypted and copied off the server daily. A restore into a clean
+  environment is tested before launch and then on a schedule. Built in Phase 6.
+- The proxy must replace `X-Forwarded-For` (rate limits rely on it) and must not log private link URLs.

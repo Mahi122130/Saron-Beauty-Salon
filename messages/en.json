@@ -1,0 +1,122 @@
+{
+  "Common": {
+    "salonName": "Saron Hair Salon",
+    "skipToContent": "Skip to content",
+    "language": "Language",
+    "home": "Home",
+    "account": "Account",
+    "mainNavigation": "Main navigation",
+    "demoLabel": "Demo site. Bookings and payments here are not real.",
+    "loading": "Loading"
+  },
+  "Home": {
+    "metaTitle": "Saron Hair Salon in Legetafo",
+    "metaDescription": "Hair salon in Legetafo, around Abakirose. Haircuts, braids, colouring, treatments and bridal styling.",
+    "services": "Services and prices",
+    "price": "{amount} ETB",
+    "duration": "{minutes} min",
+    "call": "Call {phone}",
+    "noServices": "No services are listed yet. Please call us."
+  },
+  "Auth": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "register": "Create account",
+    "name": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordHint": "At least {min} characters",
+    "forgotPassword": "Forgot your password?",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?",
+    "pending": "Please wait",
+    "forgotTitle": "Reset your password",
+    "forgotIntro": "Enter your email and we will send you a link to choose a new password.",
+    "sendLink": "Send link",
+    "resetTitle": "Choose a new password",
+    "savePassword": "Save password",
+    "requestNewLink": "Request a new link",
+    "verifiedTitle": "Email confirmed",
+    "verifiedBody": "Your email address is confirmed. You can sign in now.",
+    "verifyFailedTitle": "This link did not work",
+    "verifyFailedBody": "The link has expired or was already used. Sign in and we will send you a new one."
+  },
+  "FormStatus": {
+    "registered": "Check your email. We sent a message to the address you entered.",
+    "resetRequested": "If this address has an account, a link is on its way.",
+    "passwordChanged": "Your password was changed. Sign in with the new one.",
+    "saved": "Your details are saved."
+  },
+  "FormErrors": {
+    "nameRequired": "Enter your name.",
+    "emailInvalid": "Enter a valid email address.",
+    "passwordRequired": "Enter your password.",
+    "passwordShort": "The password is too short.",
+    "passwordLong": "The password is too long.",
+    "phoneInvalid": "Enter an Ethiopian mobile number, such as 0911 234 567 or +251 911 234 567.",
+    "tooLong": "This is too long.",
+    "invalidChoice": "Choose one of the options.",
+    "credentials": "The email or password is not correct.",
+    "emailNotVerified": "Confirm your email first. We sent you a new link.",
+    "linkInvalid": "This link has expired or was already used. Request a new one.",
+    "tooManyAttempts": "Too many attempts. Please wait a while and try again.",
+    "unexpected": "Something went wrong. Please try again."
+  },
+  "Account": {
+    "title": "Your account",
+    "signedInAs": "Signed in as {email}",
+    "detailsTitle": "Contact details",
+    "detailsIntro": "We use these when you book.",
+    "phone": "Mobile phone",
+    "emailLanguage": "Language for emails",
+    "save": "Save details"
+  },
+  "Stylist": {
+    "title": "Your schedule",
+    "greeting": "Hello, {name}",
+    "workingHours": "Weekly working hours",
+    "dayOff": "Day off",
+    "notLinked": "Your account is not linked to a stylist profile yet. Please ask the salon admin.",
+    "timeRange": "{start} to {end}",
+    "localTimeRange": "Ethiopian time: {start} to {end}"
+  },
+  "Admin": {
+    "title": "Salon admin",
+    "greeting": "Hello, {name}",
+    "summary": "At a glance",
+    "activeServices": "Active services",
+    "activeStylists": "Active stylists",
+    "textsToReview": "Service and profile texts awaiting native-speaker review"
+  },
+  "Errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page may have moved, or the address may be wrong.",
+    "errorTitle": "Something went wrong",
+    "errorBody": "Please try again. If it keeps happening, call the salon.",
+    "retry": "Try again",
+    "backHome": "Back to home"
+  },
+  "Emails": {
+    "greeting": "Hello {name},",
+    "signature": "Saron Hair Salon",
+    "verify": {
+      "subject": "Confirm your email address",
+      "body": "Please confirm your email address to finish creating your account.",
+      "action": "Confirm email",
+      "note": "The link works for one hour. If you did not create an account, ignore this message."
+    },
+    "reset": {
+      "subject": "Reset your password",
+      "body": "We received a request to reset your password.",
+      "action": "Choose a new password",
+      "note": "The link works once, for one hour. If you did not ask for this, ignore this message."
+    },
+    "existing": {
+      "subject": "You already have an account",
+      "body": "Someone tried to create an account with this email address, but you already have one.",
+      "action": "Sign in",
+      "note": "If you forgot your password, you can reset it from the sign-in page. If this was not you, ignore this message."
+    }
+  }
+}

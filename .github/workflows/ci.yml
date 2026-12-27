@@ -1,0 +1,56 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  TEST_DATABASE_URL: postgresql://saron:saron_local@localhost:5433/saron_test
+  E2E_DATABASE_URL: postgresql://saron:saron_local@localhost:5433/saron_e2e
+  SMTP_HOST: localhost
+  SMTP_PORT: "11025"
+  MAIL_FROM: Saron Hair Salon <no-reply@example.com>
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx concurrently --group "npm:i18n:check" "npm:lint" "npm:typecheck" "npm:test:unit"
+      - run: npm audit --audit-level=high
+
+  database:
+    name: Database tests, including double booking
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: docker compose up -d --wait db
+      - run: npm run test:integration -- --reporter=verbose
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: docker compose up -d --wait
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: playwright-report, path: playwright-report, retention-days: 7 }

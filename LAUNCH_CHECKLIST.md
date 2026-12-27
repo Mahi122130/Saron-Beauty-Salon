@@ -1,0 +1,72 @@
+# Launch checklist
+
+For the owner of Saron Hair Salon. Every item below is sample information or an open decision. Confirm
+or replace each one before the site goes live.
+
+## Salon details (samples)
+
+- [ ] Phone number: +251 900 000 000
+- [ ] WhatsApp number: +251 900 000 000
+- [ ] Opening hours: Monday to Saturday 8:30 AM to 7:30 PM, Sunday 10:00 AM to 5:00 PM
+- [ ] Address wording: "Legetafo, around Abakirose, Ethiopia"
+- [ ] Map location: not set yet, exact position needed
+- [ ] Contact email: not set yet
+- [ ] Salon name in Amharic (ሳሮን የፀጉር ሳሎን) and Afaan Oromo (Saaloonii Rifeensaa Saaroon)
+- [ ] "About" text
+
+## Services (sample prices and durations)
+
+| Confirm | Service | Price | Duration |
+| --- | --- | --- | --- |
+| [ ] | Wash and blow-dry | 500 ETB | 45 min |
+| [ ] | Haircut and styling | 600 ETB | 60 min |
+| [ ] | Braids | 1,500 ETB | 180 min |
+| [ ] | Hair colouring | 2,500 ETB | 120 min |
+| [ ] | Hair treatment | 1,200 ETB | 60 min |
+| [ ] | Bridal styling | 6,000 ETB | 180 min |
+
+- [ ] Service descriptions
+
+## Stylists (samples, not real people)
+
+- [ ] Replace Hanna, Meron and Chaltu with the real stylists, their profiles and photos
+- [ ] Which services each stylist offers
+- [ ] Each stylist's working hours (samples: the same as the salon's opening hours)
+
+## Booking rules (samples)
+
+- [ ] Start times every 15 minutes
+- [ ] Book at least 2 hours ahead
+- [ ] Book up to 60 days ahead
+- [ ] Clients can change or cancel until 4 hours before
+
+## Deposits (samples, switched off)
+
+- [ ] Deposit of 20% of the price
+- [ ] Refunded if the client cancels before the 4-hour limit
+- [ ] Not refunded if the client cancels later than that
+- [ ] Not refunded if the client does not come
+- [ ] Always refunded if the salon cancels (fixed rule)
+
+## Languages
+
+- [ ] A native Amharic speaker has reviewed the interface text, service text and emails
+- [ ] A native Afaan Oromo speaker has reviewed the interface text, service text and emails
+
+Interface text is in `messages/am.json` and `messages/om.json`. Record who reviewed each section in
+`messages/review-status.json`. Service and profile text is marked in the database.
+
+## Accounts and services needed
+
+- [ ] Domain name
+- [ ] Server for the website
+- [ ] Email sending service and sender address (sample: no-reply@example.com)
+- [ ] Chapa merchant account, if deposits are wanted. Ask Chapa which secret signs webhooks: the API key
+      or the "secret hash". Their documentation is not clear.
+- [ ] SMS provider, if text messages are wanted
+
+## Safety checks on the live site
+
+- [ ] `APP_ENV=live`, with its own database and its own new secrets
+- [ ] `PAYMENT_MODE=disabled` until Chapa is ready
+- [ ] No sample accounts (`admin@example.com`, `hanna@example.com`, `client@example.com`)

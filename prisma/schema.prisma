@@ -1,0 +1,445 @@
+// Rules Prisma cannot express (booking overlap, single paid deposit, value checks)
+// are added in SQL in prisma/migrations.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CLIENT
+  STYLIST
+  ADMIN
+}
+
+enum Locale {
+  en
+  am
+  om
+}
+
+enum BookingStatus {
+  HELD
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  EXPIRED
+}
+
+enum CancelledBy {
+  CLIENT
+  SALON
+}
+
+enum PaymentPurpose {
+  DEPOSIT
+  BALANCE
+}
+
+enum SalonPaymentMethod {
+  CASH
+  MOBILE_MONEY
+  BANK_TRANSFER
+  OTHER
+}
+
+enum PaymentProviderName {
+  SALON
+  MOCK_CHAPA
+  CHAPA
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+  EXPIRED
+  REFUND_DUE
+  REFUNDED
+}
+
+enum MessageChannel {
+  EMAIL
+  SMS
+}
+
+enum MessageStatus {
+  QUEUED
+  SENT
+  FAILED
+  CANCELLED
+}
+
+// People and access. User, Session, Account and Verification belong to Better Auth.
+
+model User {
+  id               String     @id
+  name             String
+  email            String     @unique
+  emailVerified    Boolean    @default(false)
+  image            String?
+  role             Role       @default(CLIENT)
+  locale           Locale     @default(en)
+  isActive         Boolean    @default(true)
+  createdAt        DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime   @updatedAt @db.Timestamptz(3)
+  sessions         Session[]
+  accounts         Account[]
+  stylist          Stylist?
+  client           Client?
+  auditLogs        AuditLog[]
+  recordedPayments Payment[]
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique // unusable alone: the cookie must also carry a signature
+  userId    String
+  expiresAt DateTime @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+}
+
+model Client {
+  id           String    @id @default(cuid())
+  userId       String?   @unique
+  name         String
+  phone        String? // +251XXXXXXXXX, null only after anonymising
+  email        String?
+  locale       Locale    @default(en)
+  notes        String?
+  mergedIntoId String?
+  mergedAt     DateTime? @db.Timestamptz(3)
+  anonymizedAt DateTime? @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+  user         User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  mergedInto   Client?   @relation("ClientMerge", fields: [mergedIntoId], references: [id])
+  mergedFrom   Client[]  @relation("ClientMerge")
+  bookings     Booking[]
+
+  @@index([phone])
+}
+
+// Services and stylists
+
+model Service {
+  id           String               @id @default(cuid())
+  slug         String               @unique
+  priceSantim  Int
+  durationMin  Int
+  imageId      String?
+  isActive     Boolean              @default(true)
+  sortOrder    Int                  @default(0)
+  image        MediaAsset?          @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  translations ServiceTranslation[]
+  stylists     StylistService[]
+  bookings     Booking[]
+}
+
+model ServiceTranslation {
+  serviceId   String
+  locale      Locale
+  name        String
+  description String
+  needsReview Boolean @default(true)
+  service     Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([serviceId, locale])
+}
+
+model Stylist {
+  id           String               @id @default(cuid())
+  userId       String?              @unique
+  slug         String               @unique
+  photoId      String?
+  isActive     Boolean              @default(true)
+  sortOrder    Int                  @default(0)
+  user         User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  photo        MediaAsset?          @relation(fields: [photoId], references: [id], onDelete: SetNull)
+  translations StylistTranslation[]
+  services     StylistService[]
+  hours        StylistHours[]
+  timeOff      TimeOff[]
+  bookings     Booking[]
+}
+
+model StylistTranslation {
+  stylistId   String
+  locale      Locale
+  name        String
+  bio         String
+  needsReview Boolean @default(true)
+  stylist     Stylist @relation(fields: [stylistId], references: [id], onDelete: Cascade)
+
+  @@id([stylistId, locale])
+}
+
+model StylistService {
+  stylistId String
+  serviceId String
+  stylist   Stylist @relation(fields: [stylistId], references: [id], onDelete: Cascade)
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([stylistId, serviceId])
+}
+
+// Availability. Minutes are counted from midnight in Addis Ababa. No row means closed.
+
+model BusinessHours {
+  weekday  Int @id // 0 = Sunday
+  openMin  Int
+  closeMin Int
+}
+
+model StylistHours {
+  id        String  @id @default(cuid())
+  stylistId String
+  weekday   Int
+  startMin  Int
+  endMin    Int
+  stylist   Stylist @relation(fields: [stylistId], references: [id], onDelete: Cascade)
+
+  @@index([stylistId, weekday])
+}
+
+model TimeOff {
+  id        String   @id @default(cuid())
+  stylistId String?
+  startsAt  DateTime @db.Timestamptz(3)
+  endsAt    DateTime @db.Timestamptz(3)
+  reason    String?
+  stylist   Stylist? @relation(fields: [stylistId], references: [id], onDelete: Cascade)
+
+  @@index([stylistId, startsAt])
+}
+
+// Bookings and payments
+
+model Booking {
+  id                 String        @id @default(cuid())
+  reference          String        @unique // short code shown to the client
+  clientId           String
+  serviceId          String
+  stylistId          String
+  anyStylist         Boolean       @default(false)
+  startsAt           DateTime      @db.Timestamptz(3)
+  endsAt             DateTime      @db.Timestamptz(3)
+  status             BookingStatus
+  holdExpiresAt      DateTime?     @db.Timestamptz(3)
+  contactName        String // contact details as given for this booking
+  contactPhone       String? // null only after anonymising
+  contactEmail       String?
+  serviceNames       Json // service name when booked: { en, am, om }
+  priceSantim        Int
+  depositSantim      Int           @default(0)
+  depositTerms       Json? // refund terms the client accepted
+  durationMin        Int
+  locale             Locale
+  clientNote         String?
+  manageTokenVersion Int           @default(1) // raise it to cancel old private links
+  cancelledAt        DateTime?     @db.Timestamptz(3)
+  cancelledBy        CancelledBy?
+  createdAt          DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime      @updatedAt @db.Timestamptz(3)
+  client             Client        @relation(fields: [clientId], references: [id])
+  service            Service       @relation(fields: [serviceId], references: [id])
+  stylist            Stylist       @relation(fields: [stylistId], references: [id])
+  payments           Payment[]
+  messages           Message[]
+
+  @@index([stylistId, startsAt])
+  @@index([clientId])
+  @@index([contactPhone])
+  @@index([status, holdExpiresAt])
+}
+
+model Payment {
+  id           String              @id @default(cuid())
+  bookingId    String
+  purpose      PaymentPurpose
+  provider     PaymentProviderName
+  salonMethod  SalonPaymentMethod? // only when provider is SALON
+  txRef        String              @unique
+  providerRef  String?
+  amountSantim Int
+  currency     String              @default("ETB")
+  status       PaymentStatus       @default(PENDING)
+  isTest       Boolean             @default(false) // left out of reports
+  recordedById String?
+  paidAt       DateTime?           @db.Timestamptz(3)
+  refundReason String?
+  refundedAt   DateTime?           @db.Timestamptz(3)
+  createdAt    DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime            @updatedAt @db.Timestamptz(3)
+  booking      Booking             @relation(fields: [bookingId], references: [id])
+  recordedBy   User?               @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([bookingId])
+  @@index([status, createdAt])
+}
+
+model WebhookEvent {
+  id          String              @id @default(cuid())
+  provider    PaymentProviderName
+  dedupeKey   String
+  txRef       String?
+  event       String
+  receivedAt  DateTime            @default(now()) @db.Timestamptz(3)
+  processedAt DateTime?           @db.Timestamptz(3)
+  error       String?
+
+  @@unique([provider, dedupeKey])
+}
+
+// Content and operations
+
+model MediaAsset {
+  id           String             @id @default(cuid())
+  path         String             @unique
+  width        Int
+  height       Int
+  credit       String?
+  sourceUrl    String?
+  license      String?
+  isMock       Boolean            @default(false)
+  createdAt    DateTime           @default(now()) @db.Timestamptz(3)
+  translations MediaTranslation[]
+  galleryItem  GalleryItem?
+  services     Service[]
+  stylists     Stylist[]
+}
+
+model MediaTranslation {
+  mediaId     String
+  locale      Locale
+  alt         String
+  needsReview Boolean    @default(true)
+  media       MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@id([mediaId, locale])
+}
+
+model GalleryItem {
+  id        String     @id @default(cuid())
+  mediaId   String     @unique
+  isVisible Boolean    @default(true)
+  sortOrder Int        @default(0)
+  media     MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+}
+
+model SiteSettings {
+  id                 Int      @id @default(1)
+  phone              String
+  whatsapp           String
+  email              String?
+  latitude           Decimal? @db.Decimal(9, 6)
+  longitude          Decimal? @db.Decimal(9, 6)
+  depositsEnabled    Boolean  @default(false)
+  depositPercent     Int
+  slotStepMin        Int
+  minNoticeMin       Int
+  maxAdvanceDays     Int
+  changeCutoffMin    Int
+  refundBeforeCutoff Boolean  @default(true)
+  refundAfterCutoff  Boolean  @default(false)
+  refundNoShow       Boolean  @default(false)
+  updatedAt          DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model SiteSettingsTranslation {
+  locale      Locale  @id
+  address     String
+  aboutText   String
+  needsReview Boolean @default(true)
+}
+
+model Message {
+  id            String         @id @default(cuid())
+  bookingId     String?
+  channel       MessageChannel
+  template      String
+  locale        Locale
+  recipient     String
+  payload       Json
+  status        MessageStatus  @default(QUEUED)
+  attempts      Int            @default(0)
+  nextAttemptAt DateTime       @default(now()) @db.Timestamptz(3)
+  dedupeKey     String         @unique
+  lastError     String?
+  cancelledAt   DateTime?      @db.Timestamptz(3)
+  sentAt        DateTime?      @db.Timestamptz(3)
+  booking       Booking?       @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  @@index([status, nextAttemptAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  changes   Json?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}
+
+model DatabaseInfo {
+  id        Int      @id @default(1)
+  appEnv    String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model RateLimit {
+  key       String   @id // hashed, never a raw IP or phone number
+  count     Int
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([expiresAt])
+}
