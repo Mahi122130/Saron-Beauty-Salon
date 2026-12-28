@@ -20,7 +20,8 @@
     "Book": "needs-review",
     "Legal": "needs-review",
     "Privacy": "needs-review",
-    "Terms": "needs-review"
+    "Terms": "needs-review",
+    "Visit": "needs-review"
   },
   "om": {
     "Common": "needs-review",
@@ -43,6 +44,7 @@
     "Book": "needs-review",
     "Legal": "needs-review",
     "Privacy": "needs-review",
-    "Terms": "needs-review"
+    "Terms": "needs-review",
+    "Visit": "needs-review"
   }
 }

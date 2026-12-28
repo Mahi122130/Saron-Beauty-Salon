@@ -60,7 +60,7 @@ export default async function ServicesPage() {
                       <dd className="font-serif text-item">{salon("duration", { minutes: String(s.durationMin) })}</dd>
                     </div>
                   </dl>
-                  <Link href="/book" aria-label={`${t("book")}: ${s.name}`} className="btn btn-line mt-7">
+                  <Link href={`/book?service=${s.slug}`} aria-label={`${t("book")}: ${s.name}`} className="btn btn-line mt-7">
                     {t("book")}
                   </Link>
                 </div>

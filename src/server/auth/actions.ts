@@ -1,33 +1,19 @@
 "use server";
 
 import { isAPIError } from "better-auth/api";
-import type messages from "../../../messages/en.json";
 import { getLocale } from "next-intl/server";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/password";
-import { normalizePhone } from "@/lib/phone";
 import { saveOwnContactDetails } from "../clients";
+import { key, name, parse, phone, withinLimit, type FormState } from "../forms";
 import { logError } from "../log";
-import { clientIp, consumeRateLimit } from "../rate-limit";
 import { getAuth } from "./auth";
 import { requireRole } from "./session";
 
-export type FormErrorKey = keyof typeof messages.FormErrors;
-export type FormStatusKey = keyof typeof messages.FormStatus;
-export type FormState = {
-  status?: FormStatusKey;
-  error?: FormErrorKey;
-  fieldErrors?: Record<string, FormErrorKey>;
-  /** What was typed, without passwords, so that the form can be shown again. */
-  values?: Record<string, string>;
-};
-
-const key = (k: FormErrorKey) => k;
 const email = z.string().trim().max(254, key("tooLong")).pipe(z.email(key("emailInvalid")));
-const name = z.string().trim().min(1, key("nameRequired")).max(100, key("tooLong"));
 const newPassword = z.string().min(PASSWORD_MIN, key("passwordShort")).max(PASSWORD_MAX, key("passwordLong"));
 
 const signInSchema = z.object({ email, password: z.string().min(1, key("passwordRequired")).max(PASSWORD_MAX, key("passwordLong")) });
@@ -36,35 +22,9 @@ const forgotSchema = z.object({ email });
 const resetSchema = z.object({ token: z.string().min(1).max(200), password: newPassword });
 const detailsSchema = z.object({
   name,
-  phone: z.string().transform((value, ctx) => {
-    const phone = normalizePhone(value);
-    if (phone) return phone;
-    ctx.addIssue({ code: "custom", message: key("phoneInvalid") });
-    return z.NEVER;
-  }),
+  phone,
   locale: z.enum(routing.locales, key("invalidChoice")),
 });
-
-function parse<T extends z.ZodType>(schema: T, form: FormData) {
-  const raw = Object.fromEntries([...form].filter((e): e is [string, string] => typeof e[1] === "string"));
-  const values = Object.fromEntries(Object.entries(raw).filter(([k]) => ["name", "email", "phone", "locale"].includes(k)));
-  const result = schema.safeParse(raw);
-  if (result.success) return { data: result.data, values };
-  const fieldErrors: Record<string, FormErrorKey> = {};
-  for (const issue of result.error.issues) {
-    // Messages come from the schemas above, which only use translation keys.
-    fieldErrors[String(issue.path[0])] ??= issue.message as FormErrorKey;
-  }
-  return { failure: { fieldErrors, values } satisfies FormState };
-}
-
-/** Counts attempts per address and per visitor, because server actions bypass Better Auth's own limits. */
-async function withinLimit(action: string, subject: string | null, window: number, max: number) {
-  const ip = clientIp(await headers());
-  const checks = [consumeRateLimit(`${action}:ip:${ip}`, { window, max: max * 4 })];
-  if (subject) checks.push(consumeRateLimit(`${action}:to:${subject.toLowerCase()}`, { window, max }));
-  return (await Promise.all(checks)).every((c) => c.allowed);
-}
 
 export async function signInAction(_: FormState, form: FormData): Promise<FormState> {
   const { data, values, failure } = parse(signInSchema, form);

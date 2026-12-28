@@ -169,8 +169,8 @@
   }
 }
 
-/* The "Book now" page needs no bar that leads to itself. */
-main:has(#book) ~ .booking-bar {
+/* Pages about booking need no bar that leads to booking. */
+main:has(#book, #visit-page) ~ .booking-bar {
   display: none;
 }
 

@@ -1,33 +1,162 @@
-import { getTranslations } from "next-intl/server";
+import { randomUUID } from "node:crypto";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { Notice } from "@/components/booking/notice";
+import { StepHeading } from "@/components/booking/step-heading";
+import { choiceClass, StylistChoice } from "@/components/booking/stylist-choice";
+import { Summary, type SummaryRow } from "@/components/booking/summary";
+import { TimePicker } from "@/components/booking/time-picker";
 import { ContactButtons } from "@/components/contact-buttons";
-import { OpeningNow } from "@/components/opening";
-import { getOpening } from "@/server/content";
+import { ActionForm } from "@/components/form";
+import { Link } from "@/i18n/navigation";
+import { toClock } from "@/lib/slots";
+import { dateText, timeText } from "@/lib/time-text";
+import { getCurrentUser } from "@/server/auth/session";
+import { bookAction } from "@/server/booking/actions";
+import { ANY_STYLIST, choices, visitorWithin, withChoices } from "@/server/booking/params";
+import { bookableStylists, findSlots } from "@/server/booking/slots";
+import { getActiveServices, getActiveStylists, getBookingRules } from "@/server/content";
+import { getDb } from "@/server/db";
 import { pageMetadata } from "@/server/seo";
 
 export const generateMetadata = () => pageMetadata("Book", "/book");
 
-/** Until online booking works (Phase 3), this page says so and offers only a call or a message. */
-export default async function BookPage() {
-  const [t, opening] = await Promise.all([getTranslations("Book"), getOpening(new Date())]);
-  const ready = [t("ready1"), t("ready2"), t("ready3"), t("ready4")];
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+/** One question at a time. The choices are kept in the address, so "back" works and nothing is stored early. */
+export default async function BookPage({ searchParams }: Props) {
+  const made = choices.parse(await searchParams);
+  const locale = await getLocale();
+  const [t, salon, common, format, services, stylists] = await Promise.all([
+    getTranslations("Book"),
+    getTranslations("Salon"),
+    getTranslations("Common"),
+    getFormatter(),
+    getActiveServices(locale),
+    getActiveStylists(locale),
+  ]);
+  const price = (santim: number) => salon("price", { amount: format.number(santim / 100) });
+  const duration = (minutes: number) => salon("duration", { minutes: String(minutes) });
+
+  const service = services.find((s) => s.slug === made.service);
+  const offering = service ? stylists.filter((s) => s.services.some((o) => o.slug === service.slug)) : stylists;
+  const stylist = offering.find((s) => s.slug === made.stylist);
+  const stylistSlug = stylist?.slug ?? (made.stylist === ANY_STYLIST ? ANY_STYLIST : undefined);
+
+  const allowed = !(service && stylistSlug) || (await visitorWithin("slots"));
+  const slots =
+    service && stylistSlug && allowed
+      ? await findSlots(getDb(), {
+          stylistIds: await bookableStylists(getDb(), service.id, stylist?.id),
+          durationMin: service.durationMin,
+          now: new Date(),
+        })
+      : [];
+  const slot = slots.find((s) => s.date === made.date && s.minutes === made.time);
+  const missed = made.notice === "taken" || (made.time !== undefined && !slot && allowed && Boolean(service && stylistSlug));
+
+  const step = !service ? 1 : !stylistSlug ? 2 : !slot ? 3 : 4;
+  const kept = { service: service?.slug, stylist: stylistSlug, date: made.date, part: made.part };
+  const rows: SummaryRow[] = [
+    ...(service ? [{ label: t("service"), value: service.name, more: `${duration(service.durationMin)}, ${price(service.priceSantim)}`, change: withChoices("/book", { ...kept, service: undefined }) }] : []),
+    ...(stylistSlug
+      ? [{ label: t("stylist"), value: stylist?.name ?? t("anyStylist"), change: withChoices("/book", { ...kept, stylist: undefined }) }]
+      : []),
+    ...(slot
+      ? [{
+          label: t("when"),
+          value: `${dateText(locale, slot.startsAt, salon)}, ${timeText(locale, slot.minutes, salon)}`,
+          change: withChoices("/book", kept),
+        }]
+      : []),
+  ];
+  const question = { 1: t("chooseService"), 2: t("chooseStylist"), 3: t("chooseTime"), 4: t("yourDetails") }[step];
+
   return (
-    <div id="book" className="bg-rose pt-8 lg:pt-14">
-      <div className="mx-auto max-w-[50rem] rounded-t-[min(50vw,25rem)] bg-white px-8 pt-28 pb-16 text-center sm:px-16 sm:pt-40 lg:pb-24">
-        <h1 className="mx-auto max-w-[36rem] text-title">{t("title")}</h1>
-        <p className="mx-auto mt-5 max-w-[32rem] text-lead">{t("notOpen")}</p>
-        <ContactButtons message={t("prefill")} className="mt-8 justify-center" />
-        <OpeningNow opening={opening} className="mt-6 justify-center text-left" />
-        <section className="mt-12 rounded-4xl bg-blush p-6 text-left sm:p-10">
-          <h2 className="text-item">{t("readyTitle")}</h2>
-          <ul className="mt-3">
-            {ready.map((item) => (
-              <li key={item} className="border-t border-rose py-3 first:border-t-0">
-                {item}
-              </li>
+    <div id="book" className="bg-blush">
+      <div className="page grid items-start gap-6 py-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-8 lg:py-14">
+        {rows.length > 0 && (
+          <Summary title={t("yourVisit")} rows={rows} changeLabel={t("change")} compact className="lg:sticky lg:top-8 lg:col-start-2 lg:row-start-1" />
+        )}
+        <div className="min-w-0 rounded-4xl bg-white p-5 shadow-soft sm:p-10 lg:col-start-1 lg:row-start-1">
+          <p className="mb-2 text-sm text-mauve">{t("step", { step: String(step), total: "4" })}</p>
+          {missed && <Notice>{t("taken")}</Notice>}
+          {made.notice === "changed" && slot && <Notice>{t("changed")}</Notice>}
+          <StepHeading step={String(step)}>{question}</StepHeading>
+
+          {step === 1 && (
+            <ul className="mt-6 grid gap-3">
+              {services.length === 0 && <li>{salon("noServices")}</li>}
+              {services
+                .filter((s) => !stylist || stylist.services.some((o) => o.slug === s.slug))
+                .map((s) => (
+                  <li key={s.id}>
+                    <Link href={withChoices("/book", { ...kept, service: s.slug })} prefetch={false} className={`${choiceClass} flex-wrap`}>
+                      <span className="min-w-0 basis-60 grow">
+                        <span className="block font-serif text-item">{s.name}</span>
+                        <span className="block">{s.description}</span>
+                      </span>
+                      <span className="flex gap-x-4 tabular-nums sm:flex-col sm:items-end">
+                        <span className="font-semibold text-plum">{price(s.priceSantim)}</span>
+                        <span>{duration(s.durationMin)}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          )}
+
+          {step === 2 &&
+            (offering.length === 0 ? (
+              <p className="mt-6">{t("noStylists")}</p>
+            ) : (
+              <StylistChoice stylists={offering} href={(s) => withChoices("/book", { ...kept, stylist: s })} />
             ))}
-          </ul>
+
+          {step === 3 &&
+            (allowed ? (
+              <TimePicker slots={slots} date={made.date} part={made.part} href={(c) => withChoices("/book", { service: service!.slug, stylist: stylistSlug, ...c })} />
+            ) : (
+              <p className="mt-6">{t("tooMany")}</p>
+            ))}
+
+          {step === 4 && <Details service={service!} stylist={stylistSlug!} date={slot!.date} time={toClock(slot!.minutes)} />}
+        </div>
+
+        <section className="lg:col-start-1">
+          <h2 className="text-item">{t("helpTitle")}</h2>
+          <ContactButtons message={t("prefill")} className="mt-4" />
         </section>
       </div>
     </div>
   );
+
+  async function Details({ service, stylist, date, time }: { service: (typeof services)[number]; stylist: string; date: string; time: string }) {
+    const [auth, user, rules] = await Promise.all([getTranslations("Auth"), getCurrentUser(), getBookingRules()]);
+    const own = user?.role === "CLIENT" ? user : null;
+    const client = own && (await getDb().client.findUnique({ where: { userId: own.id }, select: { name: true, phone: true } }));
+    const hours = String(Math.round(((rules?.changeCutoffMin ?? 0) / 60) * 10) / 10);
+    return (
+      <>
+        <p className="mt-3 mb-7">
+          {t("payAtSalon")} {t("changeRule", { hours })}
+        </p>
+        <ActionForm
+          action={bookAction}
+          submit={t("confirm")}
+          hidden={{ requestId: randomUUID(), service: service.slug, stylist, date, time, price: String(service.priceSantim) }}
+          fields={[
+            { name: "name", label: auth("name"), autoComplete: "name", defaultValue: client?.name ?? own?.name },
+            { name: "phone", label: t("phone"), hint: t("phoneHint"), type: "tel", inputMode: "tel", autoComplete: "tel", defaultValue: client?.phone ?? "" },
+            { name: "note", label: t("note"), hint: t("noteHint"), optional: true, multiline: true },
+          ]}
+        >
+          <p className="mt-5 text-sm text-mauve">{t("agree")}</p>
+          <p className="flex gap-x-6">
+            <Link href="/terms" className="link">{common("terms")}</Link>
+            <Link href="/privacy" className="link">{common("privacy")}</Link>
+          </p>
+        </ActionForm>
+      </>
+    );
+  }
 }

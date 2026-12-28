@@ -18,7 +18,7 @@ for (const locale of ["en", "am", "om"] as const) {
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
       await expect(page.locator("h1")).toHaveCount(1);
       // next-intl prints the key, such as "Auth.signIn", when a text is missing.
-      expect(await page.locator("body").innerText()).not.toMatch(/\b(Common|Home|Salon|Services|Stylists|Gallery|About|Contact|Book|Legal|Privacy|Terms|Auth|Errors|Form\w+)\.\w+/);
+      expect(await page.locator("body").innerText()).not.toMatch(/\b(Common|Home|Salon|Services|Stylists|Gallery|About|Contact|Book|Visit|Legal|Privacy|Terms|Auth|Errors|Form\w+)\.\w+/);
 
       // Nothing lies over a link when a page opens, nor at its end, where the booking bar is shown. In between, the
       // bar can cover part of a link that is about to scroll clear, which axe reports as a target that is too small.
@@ -55,22 +55,20 @@ for (const locale of ["en", "am", "om"] as const) {
   });
 }
 
-test("Home is honest about photos, and Book now is always in reach and leads to an honest page", async ({ page }) => {
+test("Home is honest about photos, and Book now is always in reach and leads to the booking page", async ({ page }) => {
   for (const locale of ["en", "am", "om"] as const) {
     await page.goto(`/${locale}`);
     const t = messages[locale];
     await expect(page.getByText(t.Salon.photoNote)).toBeVisible();
-    await expect(page.locator("main form")).toHaveCount(0);
     await page.evaluate(() => window.scrollTo({ top: 1500, behavior: "instant" }));
     if (test.info().project.name === "mobile") {
       await expect(page.getByRole("link", { name: t.Common.bookNow }).last()).toBeInViewport();
     }
     await page.getByRole("link", { name: t.Common.bookNow }).last().click();
     await expect(page).toHaveURL(new RegExp(`/${locale}/book$`));
-    await expect(page.locator("main")).toContainText(t.Book.notOpen);
-    await expect(page.locator("main a[href^='tel:']")).toBeInViewport();
-    await expect(page.locator("main a[href^='https://wa.me/']")).toBeInViewport();
-    await expect(page.locator("main").locator("form, input, select, textarea, button")).toHaveCount(0);
+    await expect(page.locator("h1")).toHaveText(t.Book.chooseService);
+    await expect(page.locator("main a[href^='tel:']")).toBeVisible();
+    await expect(page.locator("main a[href^='https://wa.me/']")).toBeVisible();
     await expect(page.locator(".booking-bar")).toBeHidden();
   }
 });

@@ -2,8 +2,9 @@
 
 Website and online booking in English, Amharic and Afaan Oromo.
 
-**Status:** Phases 1 and 2 of 6 are built: accounts, the design system and the public pages. Online booking,
-payments and the dashboards come later. Until then, "Book now" offers a call or a WhatsApp message.
+**Status:** Phases 1 to 3 of 6 are built: accounts, the public pages and online booking with private links.
+Payments, booking messages and the dashboards come later. Until the dashboards exist, the salon cannot see new
+bookings on the website, so it must not go live yet.
 
 ## Set up
 
@@ -47,7 +48,7 @@ Browser (/en, /am, /om)
    |
 Next.js app: pages, server actions, sign-in
    |
-src/server: accounts, content, email, rate limits
+src/server: booking, accounts, content, email, rate limits
    |                              |
 PostgreSQL                        SMTP server
 ```

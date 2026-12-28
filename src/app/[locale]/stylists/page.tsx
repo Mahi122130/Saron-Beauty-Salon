@@ -47,6 +47,9 @@ export default async function StylistsPage() {
                   </ul>
                 </>
               )}
+              <Link href={`/book?stylist=${s.slug}`} className="btn btn-line mt-6">
+                {t("book", { name: s.name })}
+              </Link>
             </article>
           ))}
         </div>

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, type ComponentProps, type ReactNode } from "react";
-import type { FormState } from "@/server/auth/actions";
+import type { FormState } from "@/server/forms";
 
 type Action = (state: FormState, form: FormData) => Promise<FormState>;
 type FieldConfig = {
@@ -11,6 +11,8 @@ type FieldConfig = {
   hint?: string;
   defaultValue?: string;
   options?: { value: string; label: string }[];
+  optional?: boolean;
+  multiline?: boolean;
 } & Pick<ComponentProps<"input">, "type" | "autoComplete" | "inputMode">;
 
 export function ActionForm({
@@ -52,7 +54,7 @@ export function ActionForm({
           {Object.entries(hidden).map(([name, value]) => (
             <input key={name} type="hidden" name={name} value={value} />
           ))}
-          {fields.map(({ name, label, hint, options, defaultValue, ...input }) => {
+          {fields.map(({ name, label, hint, options, optional, multiline, defaultValue, ...input }) => {
             const error = state.fieldErrors?.[name];
             const value = state.values?.[name] ?? defaultValue;
             const describedBy = [error && `${name}-error`, hint && `${name}-hint`].filter(Boolean).join(" ");
@@ -77,8 +79,10 @@ export function ActionForm({
                       </option>
                     ))}
                   </select>
+                ) : multiline ? (
+                  <textarea {...shared} rows={3} required={!optional} defaultValue={value} />
                 ) : (
-                  <input {...shared} {...input} required defaultValue={value} />
+                  <input {...shared} {...input} required={!optional} defaultValue={value} />
                 )}
                 {hint && (
                   <p id={`${name}-hint`} className="text-sm text-mauve">

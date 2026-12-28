@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { AppLocale } from "@/i18n/routing";
 import { addisNow, openingStatus, openPeriods } from "@/lib/opening";
+import { addDays, addisDate, addisTime } from "@/lib/slots";
 import { sampleBio } from "../../prisma/seed-data";
 import { getDb } from "./db";
 
@@ -40,6 +41,18 @@ export async function getOpening(now: Date) {
   };
 }
 
+/** The days on which the salon is open, as far ahead as it takes bookings. */
+export async function getOpenDays(now: Date) {
+  const [settings, hours, closures] = await Promise.all([
+    getDb().siteSettings.findUnique({ where: { id: 1 }, select: { maxAdvanceDays: true } }),
+    getDb().businessHours.findMany(),
+    getDb().timeOff.findMany({ where: { stylistId: null, endsAt: { gt: now } }, select: { startsAt: true, endsAt: true } }),
+  ]);
+  return Array.from({ length: (settings?.maxAdvanceDays ?? -1) + 1 }, (_, i) => addDays(addisDate(now), i)).filter(
+    (day) => openPeriods(hours, closures, addisTime(day)).periods.length > 0,
+  );
+}
+
 /** The booking rule shown in the terms. */
 export async function getBookingRules() {
   return getDb().siteSettings.findUnique({ where: { id: 1 }, select: { changeCutoffMin: true } });
@@ -55,6 +68,7 @@ export async function getActiveStylists(locale: AppLocale) {
       stylist: {
         select: {
           id: true,
+          slug: true,
           services: {
             where: { service: { isActive: true } },
             orderBy: { service: { sortOrder: "asc" } },
@@ -66,6 +80,7 @@ export async function getActiveStylists(locale: AppLocale) {
   });
   return rows.map(({ stylist, name, bio }) => ({
     id: stylist.id,
+    slug: stylist.slug,
     name,
     bio,
     isSample: bio === sampleBio[locale],

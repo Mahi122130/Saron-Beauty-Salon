@@ -51,6 +51,8 @@ The live site hides itself from search engines until both numbers are replaced.
 - [ ] Book at least 2 hours ahead
 - [ ] Book up to 60 days ahead
 - [ ] Clients can change or cancel until 4 hours before
+- [ ] One phone number can have at most 5 coming visits booked online (`src/server/booking/create.ts`)
+- [ ] A visit waiting for a deposit is held for 10 minutes (same file)
 
 ## Deposits (samples, switched off)
 
@@ -71,7 +73,8 @@ Both pages say at the top that they are drafts. Remove that notice only after th
 - [ ] Privacy: names of the hosting and email companies
 - [ ] Terms: how long a visit is held for someone who is late (not decided)
 - [ ] Terms: the price paid is the one shown when booking, and long or thick hair may take longer
-- [ ] Both pages again, when online booking or deposits open
+- [ ] Both pages again: online booking was added to them on 28 December 2026
+- [ ] Both pages again, when deposits open
 
 ## Languages
 
@@ -92,6 +95,7 @@ Interface text is in `messages/am.json` and `messages/om.json`. Record who revie
 
 ## Safety checks on the live site
 
+- [ ] The salon can see new bookings (dashboards, Phase 5) before the website opens
 - [ ] `APP_ENV=live`, with its own database and its own new secrets
 - [ ] `PAYMENT_MODE=disabled` until Chapa is ready
 - [ ] No sample accounts (`admin@example.com`, `hanna@example.com`, `client@example.com`)

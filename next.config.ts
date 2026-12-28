@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
   // Another lockfile higher up on the disk must not change what is built.
   turbopack: { root: import.meta.dirname },
   // Private links and tokens must not reach the logs.
-  logging: { incomingRequests: { ignore: [/reset-password/, /verify-email/, /\/manage\//] } },
+  logging: { serverFunctions: false, incomingRequests: { ignore: [/reset-password/, /verify-email/, /\/manage\//] } },
   async headers() {
     return [
       {
@@ -41,6 +41,10 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/:locale/:page(reset-password|verify-email)",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+      {
+        source: "/:locale/:page(manage|book/confirmation)/:path*",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
     ];

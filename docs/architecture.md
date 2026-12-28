@@ -1,6 +1,6 @@
 # Architecture
 
-Status: approved with changes on 27 December 2026. Phases 1 and 2 are built; later phases are design only.
+Status: approved with changes on 27 December 2026. Phases 1 to 3 are built; later phases are design only.
 
 ## 1. Overview
 
@@ -119,14 +119,19 @@ browser language, then English.
 1. Available slots = business hours, within stylist hours, minus time off and existing bookings,
    where the full duration fits. "Any available" merges qualified stylists and assigns the one with
    the fewest bookings that day.
-2. Creating a booking runs in one transaction: lock the stylist, mark that stylist's expired holds
-   `EXPIRED`, recheck availability, insert. The constraint rejects anything that still overlaps, and
-   the client is offered other times. For "any available", the next free stylist is tried first.
+2. Creating a booking runs in one transaction: lock the phone number, then every stylist who could take the
+   visit in ID order, mark their expired holds `EXPIRED`, recheck availability, insert. With all of them
+   locked, "any available" falls to the next free stylist by itself. The constraint rejects anything that
+   still overlaps, and the client is offered other times. The form carries an ID that becomes the booking ID,
+   so sending it twice gives one booking.
 3. Pay at salon creates a `CONFIRMED` booking. A deposit creates a `HELD` booking for 10 minutes.
 4. Adding time off takes the same lock and lists any bookings it conflicts with.
 5. Rescheduling updates the row in one step, so the old time is not lost if the new one is taken. When
    the stylist changes, both stylists are locked in ID order, so two reschedules cannot deadlock.
 6. Changing hours or deactivating a stylist first shows the admin the upcoming bookings affected.
+
+The choices made on `/book` are kept in the address (`?service=…&stylist=…&date=…&time=…`), one step at a time.
+Nothing is stored until the client confirms.
 
 ### Messages
 
@@ -183,7 +188,7 @@ so it has its own environment variable and must be confirmed with a Chapa test a
 - Private links are `/manage/<bookingId>.<version>.<HMAC>`, signed with a server secret. The link is not
   stored; it is rebuilt when a message is sent. Raising `manageTokenVersion` cancels old links, and is
   how the admin issues a new one after confirming the client's identity.
-- The confirmation page needs a signed, http-only cookie set at booking, or the private link. With only
+- The confirmation page needs a signed, http-only cookie set at booking (kept for one day), or the private link. With only
   the short reference it shows no details, not even whether the booking exists.
 - Password reset tokens are stored hashed. Reset and verification emails are sent directly and never
   enter the message queue. Private pages send no referrer and are not indexed.

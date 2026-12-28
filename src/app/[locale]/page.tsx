@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { BookingCard } from "@/components/booking/booking-card";
 import { ContactButtons } from "@/components/contact-buttons";
 import { PinIcon } from "@/components/icons";
 import { OpeningHours, OpeningNow } from "@/components/opening";
@@ -72,7 +73,7 @@ export default async function HomePage() {
     <>
       <StructuredData />
       <section id="hero" className="overflow-hidden bg-blush">
-        <div className="page grid items-center gap-x-16 gap-y-10 pt-10 pb-16 md:grid-cols-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:pt-14 lg:pb-24">
+        <div className="page grid items-center gap-x-16 gap-y-10 pt-10 pb-12 md:grid-cols-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:pt-14 lg:pb-16">
           <div>
             <h1 className="text-display">{t("title")}</h1>
             <p className="mt-5 max-w-[32rem] text-lead text-mauve lg:mt-7">{t("intro")}</p>
@@ -95,6 +96,9 @@ export default async function HomePage() {
               {site && <p className="mt-1 ml-8 text-mauve">{site.address}</p>}
             </div>
           </div>
+        </div>
+        <div className="page pb-14 lg:pb-20">
+          <BookingCard services={services} stylists={stylists} />
         </div>
       </section>
 
