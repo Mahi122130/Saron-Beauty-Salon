@@ -30,7 +30,7 @@ for (const locale of ["en", "am", "om"] as const) {
       expect(violations.map((v) => `${path} ${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
 
       const width = page.viewportSize()!.width;
-      for (const w of width < 500 ? [360, width] : [768, width, 1536, 1920]) {
+      for (const w of width < 500 ? [360, width] : [768, 1024, 1274, width, 1536, 1920]) {
         await page.setViewportSize({ width: w, height: 844 });
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         expect(overflow, `${path} at ${w}px`).toBeLessThanOrEqual(0);
@@ -128,6 +128,17 @@ test("the mobile menu covers the screen, holds the focus and leads to a page", a
   await menu.getByRole("link", { name: en.Common.stylists }).click();
   await expect(menu).toBeHidden();
   await expect(page.locator("h1")).toHaveText(en.Stylists.title);
+});
+
+test("a small laptop gets the full menu, on one line, in every language", async ({ page }) => {
+  test.skip(test.info().project.name !== "desktop", "the full menu is for larger screens");
+  await page.setViewportSize({ width: 1274, height: 600 });
+  for (const locale of ["en", "am", "om"] as const) {
+    await page.goto(`/${locale}`);
+    await expect(page.locator("header nav").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: messages[locale].Common.menu, exact: true })).toBeHidden();
+    expect((await page.locator("header").boundingBox())!.height, locale).toBeLessThan(100);
+  }
 });
 
 test("the language switcher keeps the page and remembers the choice", async ({ page }) => {

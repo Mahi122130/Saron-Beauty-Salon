@@ -17,11 +17,11 @@ export function SiteHeader() {
   const t = useTranslations("Common");
   return (
     <header className="relative z-20 bg-white">
-      <div className="page flex items-center justify-between gap-x-3 py-3 lg:gap-x-8 lg:py-5">
-        <Link href="/" className="min-w-0 py-2.5 font-serif text-xl leading-snug xl:text-2xl">
+      <div className="page flex items-center justify-between gap-x-3 py-3 lg:gap-x-6 lg:py-4">
+        <Link href="/" className="min-w-0 py-2.5 font-serif text-xl leading-snug 2xl:text-2xl">
           {t("salonName")}
         </Link>
-        <nav aria-label={t("mainNavigation")} className="hidden shrink-0 items-center gap-x-7 xl:flex">
+        <nav aria-label={t("mainNavigation")} className="hidden shrink-0 items-center gap-x-4 nav:flex 2xl:gap-x-7">
           {MENU.map(([key, href]) => (
             <NavLink key={key} href={href} className="flex min-h-11 min-w-11 items-center justify-center hover:text-plum">
               {t(key)}
@@ -38,12 +38,12 @@ export function SiteHeader() {
           <MobileMenu>
             <nav aria-label={t("mainNavigation")} className="my-auto grid py-8">
               {MENU.map(([key, href]) => (
-                <NavLink key={key} href={href} className="py-3 font-serif text-title decoration-1">
+                <NavLink key={key} href={href} className="py-2.5 font-serif text-item decoration-1">
                   {t(key)}
                 </NavLink>
               ))}
             </nav>
-            <Link href="/book" className="btn">
+            <Link href="/book" className="btn sm:self-start">
               {t("bookNow")}
             </Link>
             <div className="mt-6 flex flex-wrap justify-between gap-x-6 border-t border-rose pt-4">

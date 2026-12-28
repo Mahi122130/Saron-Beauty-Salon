@@ -11,7 +11,7 @@ const GROUPS = [
   {
     key: "braids",
     items: [
-      { name: "cornrows", className: "col-span-2 aspect-5/4 md:aspect-3/2", position: "object-[50%_30%]", wide: true },
+      { name: "cornrows", className: "col-span-2 aspect-5/4 md:aspect-3/2 lg:aspect-auto", position: "object-[50%_30%]", wide: true },
       { name: "beads", className: "aspect-4/5", position: "object-[50%_45%]" },
       { name: "twists", className: "aspect-4/5" },
     ],
@@ -21,22 +21,22 @@ const GROUPS = [
     items: [
       { name: "curls", className: "aspect-square" },
       { name: "short", className: "aspect-square", position: "object-[70%_40%]" },
-      { name: "profile", className: "col-span-2 aspect-3/2", wide: true },
-      { name: "portrait", className: "aspect-4/5", position: "object-[50%_20%]" },
-      { name: "smile", className: "aspect-4/5", position: "object-[50%_90%]" },
+      { name: "profile", className: "col-span-2 aspect-3/2 lg:aspect-auto", wide: true },
+      { name: "portrait", className: "aspect-4/5 lg:col-span-2 lg:aspect-3/2", position: "object-[50%_20%]" },
+      { name: "smile", className: "aspect-4/5 lg:col-span-2 lg:aspect-3/2", position: "object-[50%_90%] lg:object-[50%_65%]" },
     ],
   },
   {
     key: "colour",
     items: [
-      { name: "blonde", className: "aspect-3/4 max-md:col-span-2 max-md:aspect-square", position: "object-[50%_15%]", wide: true },
-      { name: "colour", className: "col-span-2 aspect-3/2 md:col-span-1 md:aspect-auto", position: "object-[55%_50%]", wide: true },
+      { name: "blonde", className: "aspect-3/4 max-md:col-span-2 max-md:aspect-square lg:col-span-2 lg:aspect-3/2", position: "object-[50%_15%]", wide: true },
+      { name: "colour", className: "col-span-2 aspect-3/2 md:col-span-1 md:aspect-auto lg:col-span-2", position: "object-[55%_50%]", wide: true },
     ],
   },
   {
     key: "bridal",
     items: [
-      { name: "pin", className: "col-span-2 aspect-3/2", wide: true },
+      { name: "pin", className: "col-span-2 aspect-3/2 lg:aspect-auto", wide: true },
       { name: "bridal", className: "aspect-4/5", position: "object-[50%_30%]" },
       { name: "styled", className: "aspect-4/5", position: "object-[50%_30%]" },
     ],
@@ -47,22 +47,22 @@ export default async function GalleryPage() {
   const [t, salon] = await Promise.all([getTranslations("Gallery"), getTranslations("Salon")]);
   return (
     <>
-      <div className="page pt-10 pb-4 text-center lg:pt-20">
+      <div className="page pt-10 pb-4 text-center lg:pt-14">
         <h1 className="mx-auto max-w-[52rem] text-display">{t("title")}</h1>
         <p className="mx-auto mt-5 max-w-[36rem] text-lead text-mauve">{t("intro")}</p>
         <p className="mx-auto mt-8 w-fit max-w-[44rem] rounded-3xl bg-rose px-6 py-4">{salon("photoNote")}</p>
       </div>
       {GROUPS.map(({ key, items }, group) => (
         <section key={key} className={group % 2 ? "bg-blush" : ""}>
-          <div className="page grid gap-x-12 gap-y-6 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)] lg:py-20">
-            <h2 className="text-title lg:sticky lg:top-10 lg:self-start">{t(key)}</h2>
-            <div className="grid grid-cols-2 gap-3 sm:gap-5">
+          <div className="page grid gap-y-6 py-12 lg:py-14">
+            <h2 className="text-title">{t(key)}</h2>
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
               {(items as readonly Item[]).map(({ name, className, position = "", wide }) => (
                 <div key={name} className={`frame fade rounded-3xl ${className}`}>
                   <Photo
                     name={name}
                     priority={group === 0 && wide}
-                    sizes={wide ? "(min-width: 96rem) 62rem, (min-width: 64rem) 64vw, 92vw" : "(min-width: 96rem) 31rem, (min-width: 64rem) 32vw, 46vw"}
+                    sizes={wide ? "(min-width: 76rem) 37rem, (min-width: 64rem) 46vw, 92vw" : "(min-width: 76rem) 37rem, 46vw"}
                     className={position}
                   />
                 </div>

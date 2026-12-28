@@ -53,8 +53,8 @@ export default async function HomePage() {
     const photo = servicePhotos[s.slug];
     return (
       <li key={s.id} className="group flex flex-col rounded-4xl bg-blush p-3">
-        <div className="frame fade aspect-5/4 rounded-3xl sm:aspect-4/5">
-          {photo && <Photo name={photo} sizes="(min-width: 80rem) 19rem, (min-width: 40rem) 45vw, 90vw" className="object-[50%_25%]" />}
+        <div className="frame fade aspect-5/4 rounded-3xl sm:aspect-square">
+          {photo && <Photo name={photo} sizes="(min-width: 64rem) 18rem, (min-width: 40rem) 45vw, 90vw" className="object-[50%_25%]" />}
         </div>
         <div className="flex flex-1 flex-col px-3 pt-5 pb-3">
           <h3 className="text-item">{s.name}</h3>
@@ -88,7 +88,7 @@ export default async function HomePage() {
           <div className="relative mx-auto w-full max-w-(--hero-photo) pr-4 lg:pr-6">
             <div aria-hidden className="arch absolute inset-x-0 top-5 ml-4 bg-rose lg:top-7 lg:ml-6" />
             <div className="frame arch">
-              <Photo name="curls" priority sizes="(min-width: 96rem) 33rem, (min-width: 64rem) 29rem, (min-width: 48rem) 40vw, 90vw" />
+              <Photo name="curls" priority sizes="(min-width: 96rem) 24rem, (min-width: 24rem) 21rem, 90vw" />
             </div>
             <div className="relative -mt-12 ml-4 w-fit max-w-[90%] rounded-3xl bg-white px-6 py-4 shadow-soft lg:-mt-16 lg:-ml-10">
               <OpeningNow opening={opening} />
@@ -107,7 +107,7 @@ export default async function HomePage() {
           <p>{salon("noServices")}</p>
         ) : (
           <>
-            <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">{popular.map(serviceCard)}</ul>
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{popular.map(serviceCard)}</ul>
             <Link href="/services" className="btn btn-line mx-auto mt-10 flex w-full sm:w-fit">
               {t("allServices")}
             </Link>
@@ -165,7 +165,7 @@ export default async function HomePage() {
             {stylists.map((s, i) => (
               <li key={s.id} className="flex gap-5 rounded-4xl bg-blush p-3 md:flex-col md:gap-0">
                 <div className="flex w-28 shrink-0 items-end justify-center rounded-3xl bg-rose px-4 pt-6 md:w-auto md:pt-10">
-                  <StylistArch name={s.name} index={i} className="h-32 w-full text-5xl md:h-52 md:w-40 md:text-7xl" />
+                  <StylistArch name={s.name} index={i} className="h-32 w-full text-5xl md:h-40 md:w-32 md:text-6xl" />
                 </div>
                 <div className="py-3 pr-2 md:px-4 md:pt-6 md:pb-4">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -190,8 +190,8 @@ export default async function HomePage() {
 
       <section id="about" className="scroll-mt-0 bg-blush">
         <div className="section page grid items-center gap-x-20 gap-y-10 md:grid-cols-2">
-          <div className="frame fade arch mx-auto w-full max-w-[32rem]">
-            <Photo name="styled" sizes="(min-width: 64rem) 32rem, (min-width: 48rem) 45vw, 90vw" />
+          <div className="frame fade arch mx-auto w-full max-w-[22rem]">
+            <Photo name="styled" sizes="(min-width: 24rem) 22rem, 90vw" />
           </div>
           <div>
             <h2 className="text-title">{t("aboutTitle")}</h2>
@@ -228,10 +228,10 @@ export default async function HomePage() {
       </section>
 
       <section className="bg-rose md:grid md:grid-cols-2">
-        <div className="relative aspect-3/2 md:order-2 md:aspect-auto md:min-h-[30rem]">
+        <div className="relative aspect-3/2 md:order-2 md:aspect-auto md:min-h-[22rem]">
           <Photo name="colour" sizes="(min-width: 48rem) 50vw, 100vw" />
         </div>
-        <div className="flex flex-col items-start justify-center px-5 py-16 sm:px-10 md:py-24 lg:pr-16 lg:pl-[max(4rem,calc((100vw-var(--page))/2+4rem))]">
+        <div className="flex flex-col items-start justify-center px-5 py-16 sm:px-10 md:py-16 lg:pr-16 lg:pl-[max(4rem,calc((100vw-var(--page))/2+4rem))]">
           <h2 className="text-title">{salon("ctaTitle")}</h2>
           <p className="mt-4 max-w-[28rem] text-lead">{salon("ctaBody")}</p>
           <Link href="/book" className="btn mt-8">

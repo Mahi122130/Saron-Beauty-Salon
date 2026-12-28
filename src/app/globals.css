@@ -22,6 +22,9 @@
   --text-lead: var(--size-lead);
   --text-lead--line-height: var(--leading-body);
 
+  /* From here the full menu fits on one line in all three languages. */
+  --breakpoint-nav: 77rem;
+
   --shadow-soft: 0 1px 2px rgb(74 29 48 / 0.04), 0 14px 36px -14px rgb(74 29 48 / 0.16);
 }
 
@@ -29,24 +32,24 @@
   html {
     --serif: var(--font-latin-serif), Georgia, serif;
     --sans: var(--font-latin-sans), system-ui, sans-serif;
-    --size-display: clamp(2.5rem, 1.76rem + 3.05vw, 4.5rem);
+    --size-display: clamp(2.125rem, 1.8rem + 1.4vw, 3.25rem);
     --leading-display: 1.12;
-    --size-title: clamp(2rem, 1.62rem + 1.55vw, 3.125rem);
+    --size-title: clamp(1.625rem, 1.5rem + 0.6vw, 2.125rem);
     --leading-title: 1.2;
-    --size-item: clamp(1.375rem, 1.32rem + 0.25vw, 1.5625rem);
+    --size-item: clamp(1.1875rem, 1.15rem + 0.15vw, 1.3125rem);
     --leading-item: 1.3;
-    --size-lead: clamp(1.125rem, 1.07rem + 0.22vw, 1.25rem);
+    --size-lead: clamp(1.0625rem, 1.04rem + 0.1vw, 1.125rem);
     --leading-body: 1.65;
-    --page: 1344px; /* 1216px of content between the side margins */
-    --hero-photo: 30rem;
+    --page: 1216px; /* 1088px of content between the side margins */
+    --hero-photo: 22rem;
     scroll-behavior: smooth;
     scroll-padding-bottom: 6rem; /* keeps focused items above the mobile booking bar */
   }
 
   /* Afaan Oromo has longer words, so its largest text is a step smaller. */
   html:lang(om) {
-    --size-display: clamp(2.25rem, 1.6rem + 2.65vw, 4rem);
-    --size-title: clamp(1.875rem, 1.55rem + 1.35vw, 2.875rem);
+    --size-display: clamp(2rem, 1.7rem + 1.2vw, 2.875rem);
+    --size-title: clamp(1.5625rem, 1.45rem + 0.5vw, 2rem);
   }
 
   /*
@@ -56,28 +59,21 @@
   html:lang(am) {
     --serif: var(--font-ethiopic-serif), var(--font-latin-serif), serif;
     --sans: var(--font-latin-sans), var(--font-ethiopic-sans), sans-serif;
-    --size-display: clamp(2.25rem, 1.6rem + 2.5vw, 3.875rem);
+    --size-display: clamp(1.875rem, 1.6rem + 1.1vw, 2.75rem);
     --leading-display: 1.35;
-    --size-title: clamp(1.8125rem, 1.5rem + 1.2vw, 2.6875rem);
+    --size-title: clamp(1.5rem, 1.4rem + 0.5vw, 1.9375rem);
     --leading-title: 1.4;
-    --size-item: clamp(1.25rem, 1.2rem + 0.22vw, 1.4375rem);
+    --size-item: clamp(1.125rem, 1.1rem + 0.12vw, 1.25rem);
     --leading-item: 1.5;
     --leading-body: 1.8;
     font-size: 104%;
   }
 
-  /* Large screens: 1360px of content, with the hero scaled to match. */
+  /* Large screens: 1200px of content, with a slightly larger hero photo. */
   @media (min-width: 1536px) {
     html {
-      --page: 1488px;
-      --hero-photo: 34rem;
-      --size-display: 5rem;
-    }
-    html:lang(om) {
-      --size-display: 4.5rem;
-    }
-    html:lang(am) {
-      --size-display: 4.25rem;
+      --page: 1328px;
+      --hero-photo: 25rem;
     }
   }
 
@@ -116,10 +112,10 @@
     @apply mx-auto w-full max-w-(--page) px-5 sm:px-10 lg:px-16;
   }
   .section {
-    @apply py-16 lg:py-28;
+    @apply py-14 lg:py-20;
   }
   .btn {
-    @apply inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-plum px-7 py-3 text-center font-semibold text-white transition-colors hover:bg-deep disabled:opacity-70;
+    @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-plum px-6 py-2.5 text-center font-semibold text-white transition-colors hover:bg-deep disabled:opacity-70;
   }
   .btn-line {
     @apply border border-plum bg-transparent text-plum hover:bg-plum hover:text-white;

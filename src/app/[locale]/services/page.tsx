@@ -20,7 +20,7 @@ export default async function ServicesPage() {
     <>
       <StructuredData />
       <div className="bg-blush">
-        <div className="page grid gap-x-16 gap-y-6 pt-10 pb-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end lg:pt-20 lg:pb-16">
+        <div className="page grid gap-x-16 gap-y-6 pt-10 pb-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end lg:pt-14 lg:pb-12">
           <h1 className="text-display">{t("title")}</h1>
           <p className="max-w-[34rem] text-lead text-mauve">{t("intro")}</p>
           {services.length > 0 && (
@@ -37,14 +37,14 @@ export default async function ServicesPage() {
 
       <div className="page section">
         {services.length === 0 && <p>{salon("noServices")}</p>}
-        <div className="grid gap-16 lg:gap-28">
+        <div className="grid gap-16 lg:gap-16">
           {services.map((s, i) => {
             const photo = servicePhotos[s.slug];
             return (
               <article key={s.id} id={s.slug} className="group grid scroll-mt-8 items-center gap-x-16 gap-y-6 md:grid-cols-2 xl:gap-x-24">
-                <div className={`frame fade aspect-5/4 rounded-4xl ${i % 2 ? "md:order-2" : ""}`}>
+                <div className={`frame fade aspect-3/2 rounded-4xl ${i % 2 ? "md:order-2" : ""}`}>
                   {photo && (
-                    <Photo name={photo} priority={i === 0} sizes="(min-width: 96rem) 40rem, (min-width: 48rem) 46vw, 92vw" className="object-[50%_25%]" />
+                    <Photo name={photo} priority={i === 0} sizes="(min-width: 76rem) 36rem, (min-width: 48rem) 46vw, 92vw" className="object-[50%_25%]" />
                   )}
                 </div>
                 <div>
@@ -72,7 +72,7 @@ export default async function ServicesPage() {
       </div>
 
       <section className="bg-rose">
-        <div className="page grid gap-x-16 gap-y-8 py-16 lg:grid-cols-2 lg:items-center lg:py-24">
+        <div className="page grid gap-x-16 gap-y-8 py-16 lg:grid-cols-2 lg:items-center lg:py-16">
           <div>
             <h2 className="text-title">{t("helpTitle")}</h2>
             <p className="mt-4 max-w-[34rem] text-lead">{t("helpBody")}</p>

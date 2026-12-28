@@ -10,7 +10,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const button = "grid size-11 shrink-0 place-items-center rounded-full hover:bg-rose";
   return (
-    <div className="xl:hidden">
+    <div className="nav:hidden">
       <button type="button" aria-label={t("menu")} aria-haspopup="dialog" className={button} onClick={() => dialog.current?.showModal()}>
         <MenuIcon />
       </button>

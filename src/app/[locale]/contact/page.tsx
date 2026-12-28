@@ -26,7 +26,7 @@ export default async function ContactPage() {
     <>
       <StructuredData />
       <div className="on-dark bg-deep text-white">
-        <div className="page pt-10 pb-28 lg:pt-20 lg:pb-40">
+        <div className="page pt-10 pb-28 lg:pt-14 lg:pb-36">
           <h1 className="text-display">{t("title")}</h1>
           {site && <p className="mt-5 max-w-[34rem] text-lead text-rose">{site.address}</p>}
         </div>
