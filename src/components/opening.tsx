@@ -33,13 +33,13 @@ export async function OpeningHours({ opening: { hours, today } }: { opening: Ope
         return (
           <div
             key={weekday}
-            className={`flex flex-wrap items-baseline justify-between gap-x-6 border-t border-rose py-3 ${isToday ? "font-semibold text-plum" : ""}`}
+            className={`flex items-baseline gap-x-3 border-t border-rose py-3 ${isToday ? "font-semibold text-plum" : ""}`}
           >
-            <dt>
+            <dt className="flex min-w-min flex-1 flex-wrap items-baseline gap-x-3">
               {weekdayName(locale, weekday)}
-              {isToday && <span className="ml-3 rounded-full bg-rose px-3 py-0.5 text-sm">{t("today")}</span>}
+              {isToday && <span className="rounded-full bg-rose px-3 py-0.5 text-sm">{t("today")}</span>}
             </dt>
-            <dd className="ml-auto text-right tabular-nums">
+            <dd className="text-right tabular-nums">
               {periods.length === 0 && t("closedDay")}
               {periods.map(({ from, to }) => (
                 <span key={from} className="block">
