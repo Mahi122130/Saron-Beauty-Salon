@@ -57,7 +57,10 @@ export async function SiteFooter() {
           </Suspense>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-8 border-t border-mauve pt-4 text-rose sm:col-span-full">
-          <p className="py-2 text-sm">{t("rights", { year: String(new Date().getFullYear()), name: t("salonName") })}</p>
+          <div className="py-2 text-sm">
+            <p>{t("rights", { year: String(new Date().getFullYear()), name: t("salonName") })}</p>
+            <p className="mt-1">{t("photoNote")}</p>
+          </div>
           <div className="flex gap-x-8">
             <NavLink href="/privacy" className={link}>
               {t("privacy")}

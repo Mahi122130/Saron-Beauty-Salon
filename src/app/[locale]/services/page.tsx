@@ -73,7 +73,6 @@ export default async function ServicesPage() {
             </article>
           ))}
         </div>
-        <p className="mt-8 text-sm text-mauve">{salon("stockShort")}</p>
       </div>
 
       <section className="bg-rose">

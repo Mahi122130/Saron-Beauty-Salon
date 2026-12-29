@@ -18,9 +18,6 @@ export function ServicePhoto({ service, priority, ...look }: { service: { slug: 
   return stock && <Photo name={stock} priority={priority} {...look} />;
 }
 
-/** For the note that every page with stock photos carries. */
-export const usesStock = (services: readonly { slug: string; image: string | null }[]) => services.some((s) => !s.image && servicePhotos[s.slug]);
-
 /** The stylist's portrait, or an initial. Never a stock photo of somebody else. */
 export function Portrait({ stylist, index, className, sizes }: { stylist: { name: string; photo: string | null }; index: number; className: string; sizes: string }) {
   if (!stylist.photo) return <StylistArch name={stylist.name} index={index} className={className} />;

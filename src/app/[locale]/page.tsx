@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { BookingCard } from "@/components/booking/booking-card";
 import { ContactButtons } from "@/components/contact-buttons";
+import { FlowerBranch } from "@/components/flowers";
 import { PinIcon } from "@/components/icons";
 import { OpeningHours, OpeningNow } from "@/components/opening";
 import { Photo } from "@/components/photo";
 import { ServiceFilter } from "@/components/service-filter";
 import { StructuredData } from "@/components/structured-data";
-import { Portrait, ServicePhoto, usesStock } from "@/components/stored-photo";
+import { Portrait, ServicePhoto } from "@/components/stored-photo";
 import { featuredService, kindOfService, mapUrl, serviceKinds } from "@/content/home";
 import type { PhotoName } from "@/content/photos";
 import { localeAlternates } from "@/i18n/metadata";
@@ -31,6 +32,18 @@ const GALLERY: { name: PhotoName; className: string; position: string; sizes: st
   { name: "pin", className: "aspect-4/5 lg:col-span-3 lg:aspect-square", position: "object-[62%_50%]", sizes: "(min-width: 64rem) 36vw, 90vw" },
 ];
 
+/** A photo of hair being looked after, with the kind of care written on it. */
+function CarePhoto({ name, label, className, position, sizes }: { name: PhotoName; label: string; className: string; position?: string; sizes: string }) {
+  return (
+    <div className="relative">
+      <div className={`frame shadow-pink ${className}`}>
+        <Photo name={name} sizes={sizes} className={position} />
+      </div>
+      <span className="absolute inset-x-0 -bottom-4 mx-auto w-fit max-w-full rounded-full bg-white px-4 py-1 text-center text-sm font-semibold text-plum shadow-soft">{label}</span>
+    </div>
+  );
+}
+
 export default async function HomePage() {
   const locale = await getLocale();
   const [t, salon, common, servicesText, format, site, services, stylists, opening] = await Promise.all([
@@ -47,6 +60,11 @@ export default async function HomePage() {
 
   const featured = services.find((s) => s.slug === featuredService) ?? services[0];
   const price = (santim: number) => salon("price", { amount: format.number(santim / 100) });
+  const care = [
+    [t("care1Title"), t("care1Body")],
+    [t("care2Title"), t("care2Body")],
+    [t("care3Title"), t("care3Body")],
+  ] as const;
   const kinds = serviceKinds.filter((kind) => services.some((s) => kindOfService[s.slug] === kind));
   const steps = [
     [t("step1Title"), t("step1Body")],
@@ -125,7 +143,6 @@ export default async function HomePage() {
                 <Link href="/services" className="btn btn-line mx-auto mt-10 flex w-full sm:w-fit">
                   {t("allServices")}
                 </Link>
-                {usesStock(services) && <p className="mt-6 text-sm text-mauve">{salon("stockShort")}</p>}
               </>
             )}
           </div>
@@ -151,12 +168,9 @@ export default async function HomePage() {
               </div>
             ))}
           </div>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
-            <p>{salon("photoNote")}</p>
-            <Link href="/gallery" className="btn btn-line max-sm:w-full">
-              {t("seeGallery")}
-            </Link>
-          </div>
+          <Link href="/gallery" className="btn btn-line mx-auto mt-8 flex w-full sm:w-fit">
+            {t("seeGallery")}
+          </Link>
         </div>
       </section>
 
@@ -210,15 +224,29 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section id="about" className="scroll-mt-0 bg-blush">
-        <div className="section page grid items-center gap-x-20 gap-y-10 md:grid-cols-2">
-          <div className="frame fade arch mx-auto w-full max-w-[22rem]">
-            <Photo name="styled" sizes="(min-width: 24rem) 22rem, 90vw" />
+      <section id="about" className="relative scroll-mt-0 overflow-clip bg-blush">
+        <FlowerBranch className="-top-6 right-(--branch) hidden w-72 -scale-x-100 lg:block" />
+        <FlowerBranch className="-bottom-24 left-(--branch) hidden w-72 lg:block" />
+        <div className="page relative grid items-center gap-x-16 gap-y-10 py-12 md:grid-cols-2 lg:py-16">
+          <div className="mx-auto grid w-full max-w-[29rem] grid-cols-[1.15fr_1fr] items-center gap-3 sm:gap-4">
+            <CarePhoto name="styled" label={t("care3Title")} className="arch" sizes="(min-width: 32rem) 15rem, 50vw" />
+            <div className="grid gap-7">
+              <CarePhoto name="wash" label={t("care1Title")} className="aspect-square rounded-full" sizes="(min-width: 32rem) 13rem, 45vw" />
+              <CarePhoto name="brush" label={t("care2Title")} className="aspect-4/3 rounded-3xl" position="object-[40%_50%]" sizes="(min-width: 32rem) 20rem, 65vw" />
+            </div>
           </div>
           <div>
             <h2 className="text-title">{t("aboutTitle")}</h2>
-            {site && <p className="mt-6 max-w-[34rem] text-lead">{site.aboutText}</p>}
-            <Link href="/about" className="btn btn-line mt-8">
+            {site && <p className="mt-4 max-w-[34rem]">{site.aboutText}</p>}
+            <dl className="mt-6 max-w-[30rem] divide-y divide-petal border-y border-petal">
+              {care.map(([title, body]) => (
+                <div key={title} className="grid grid-cols-[minmax(6.5rem,auto)_1fr] items-baseline gap-x-4 py-3">
+                  <dt className="font-serif text-item text-plum">{title}</dt>
+                  <dd>{body}</dd>
+                </div>
+              ))}
+            </dl>
+            <Link href="/about" className="btn btn-line mt-7">
               {t("seeAbout")}
             </Link>
           </div>

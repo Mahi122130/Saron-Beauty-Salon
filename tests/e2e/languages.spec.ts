@@ -59,7 +59,7 @@ test("Home is honest about photos, and Book now is always in reach and leads to 
   for (const locale of ["en", "am", "om"] as const) {
     await page.goto(`/${locale}`);
     const t = messages[locale];
-    await expect(page.getByText(t.Salon.photoNote)).toBeVisible();
+    await expect(page.getByText(t.Common.photoNote)).toBeVisible();
     await page.evaluate(() => window.scrollTo({ top: 1500, behavior: "instant" }));
     if (test.info().project.name === "mobile") {
       await expect(page.getByRole("link", { name: t.Common.bookNow }).last()).toBeInViewport();
@@ -106,12 +106,10 @@ test("Privacy and Terms are marked as drafts, and photo pages say what the photo
       await expect(page.getByText(messages[locale].Legal.draftBody)).toBeVisible();
     }
     await expect(page.locator("#changes")).toContainText("4");
-    for (const [path, note] of [["gallery", "photoNote"], ["services", "stockShort"]] as const) {
+    for (const path of ["gallery", "services", "about", "sign-in"]) {
       await page.goto(`/${locale}/${path}`);
-      await expect(page.getByText(messages[locale].Salon[note])).toBeVisible();
+      await expect(page.getByText(messages[locale].Common.photoNote)).toBeVisible();
     }
-    await page.goto(`/${locale}/about`);
-    await expect(page.getByText(messages[locale].About.photoNote)).toBeVisible();
     // The license of the salon photo on About asks for this credit.
     await page.goto(`/${locale}/terms`);
     await expect(page.locator("#photos").getByRole("link", { name: "Shixart1985" })).toBeVisible();

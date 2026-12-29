@@ -50,20 +50,19 @@ export default async function AboutPage() {
                 </div>
               </div>
             </div>
-            <p className="mt-4 text-center text-sm">{t("photoNote")}</p>
           </div>
         </div>
       </section>
 
       <Facts />
 
-      <section className="py-3 sm:py-5">
-        <div className="on-dark relative overflow-clip rounded-[2rem] bg-deep text-white sm:rounded-[3rem]">
-          <div className="zoom relative aspect-4/3 overflow-clip md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[72%]">
-            <Photo name="interior" sizes="(min-width: 48rem) 72vw, 100vw" />
+      <section className="page pt-12 lg:pt-16">
+        <div className="on-dark relative overflow-clip rounded-4xl bg-deep text-white">
+          <div className="zoom relative aspect-3/2 overflow-clip md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[72%]">
+            <Photo name="interior" sizes="(min-width: 48rem) 50rem, 100vw" />
             <div className="absolute inset-0 bg-linear-to-t from-deep to-transparent to-40% md:bg-linear-to-r md:to-55%" />
           </div>
-          <div className="page relative pt-4 pb-10 md:flex md:min-h-[36rem] md:items-center md:py-12">
+          <div className="relative px-6 pt-4 pb-8 sm:px-10 md:flex md:min-h-[25rem] md:items-center md:py-10 lg:px-14">
             <div className="rise md:w-[36%]">
               <h2 className="text-title">{t("homeTitle")}</h2>
               {site && <p className="mt-4 text-lead text-rose">{site.address}</p>}

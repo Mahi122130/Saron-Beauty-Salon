@@ -15,6 +15,7 @@ import short from "@/assets/photos/short.jpg";
 import smile from "@/assets/photos/smile.jpg";
 import styled from "@/assets/photos/styled.jpg";
 import twists from "@/assets/photos/twists.jpg";
+import wash from "@/assets/photos/wash.jpg";
 
 type Photo = { image: StaticImageData; photographer: string; source: string; license: string };
 
@@ -123,6 +124,13 @@ export const photos = {
     photographer: "Shixart1985",
     source: "https://commons.wikimedia.org/wiki/File:Interior_view_of_modern_beauty_salon.jpg",
     license: "https://creativecommons.org/licenses/by/2.0/",
+  },
+  /** Cropped to the hands and the hair: the people in the original are named there. */
+  wash: {
+    image: wash,
+    photographer: "Jonathan L. Correa, U.S. Navy",
+    source: "https://commons.wikimedia.org/wiki/File:Flickr_-_Official_U.S._Navy_Imagery_-_An_officer_shampoos_the_hair_of_a_Sailor_in_the_new_beauty_salon_aboard_USS_Iwo_Jima..jpg",
+    license: "https://creativecommons.org/publicdomain/mark/1.0/",
   },
 } satisfies Record<string, Photo>;
 

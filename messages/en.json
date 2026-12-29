@@ -20,6 +20,7 @@
     "whatsapp": "WhatsApp",
     "openMap": "Find the area on Google Maps",
     "rights": "© {year} {name}",
+    "photoNote": "Photos are stock pictures. They do not show our salon, work, team or clients.",
     "privacy": "Privacy",
     "terms": "Terms"
   },
@@ -48,6 +49,12 @@
     "step3Body": "Come to the salon around Abakirose, sit back and let us take care of your hair.",
     "stylistsTitle": "Meet the stylists",
     "aboutTitle": "Your hair, in good hands",
+    "care1Title": "Wash",
+    "care1Body": "A wash and a smooth blow-dry.",
+    "care2Title": "Care",
+    "care2Body": "Colour, or a treatment for dry hair.",
+    "care3Title": "Style",
+    "care3Body": "A cut, braids or bridal styling.",
     "visitHeading": "Visit us",
     "seeGallery": "See the gallery",
     "seeStylists": "More about the stylists",
@@ -69,7 +76,8 @@
     "colourCutout": "Smiling woman with bouncy, copper-toned curls",
     "profile": "Woman in profile with a rounded afro and a feather earring, against pink",
     "smile": "Smiling woman touching her full, dark curls against a bright pink background",
-    "interior": "Bright hair salon with a row of styling chairs and arched, lit mirrors"
+    "interior": "Bright hair salon with a row of styling chairs and arched, lit mirrors",
+    "wash": "Hands washing hair with foam at a salon basin"
   },
   "Auth": {
     "signIn": "Sign in",
@@ -666,7 +674,6 @@
     "duration": "{minutes} min",
     "noServices": "No services are listed yet. Please call us.",
     "photoNote": "Photos on this page are stock pictures. They do not show our work, team or clients.",
-    "stockShort": "Stock photos, not our own work.",
     "visitTitle": "Book by phone or WhatsApp",
     "visitBody": "You can also tell us the service, the day and the time you would like.",
     "whatsapp": "Message on WhatsApp",
@@ -725,7 +732,6 @@
     "factServices": "services to choose from",
     "factDays": "days a week",
     "factLanguages": "languages",
-    "photoNote": "Stock photos, not our own work or salon.",
     "homeTitle": "Our home is in Legetafo",
     "planTitle": "Easy to plan",
     "point1Title": "Prices you can see",

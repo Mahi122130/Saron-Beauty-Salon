@@ -20,6 +20,7 @@
     "whatsapp": "WhatsApp",
     "openMap": "Naannicha Google Maps irratti barbaadaa",
     "rights": "© {year} {name}",
+    "photoNote": "Suuraaleen marsariitii suuraa irraa fudhataman. Saaloonii, hojii, ogeeyyii yookaan maamiltoota keenya hin agarsiisan.",
     "privacy": "Iccitii",
     "terms": "Waliigaltee"
   },
@@ -48,6 +49,12 @@
     "step3Body": "Gara saaloonii keenya naannoo Abbaa Kiiroos kottaa. Boqodhaa, rifeensa keessan nuti kunuunsina.",
     "stylistsTitle": "Ogeeyyii waliin wal baraa",
     "aboutTitle": "Rifeensi keessan harka gaarii keessa jira",
+    "care1Title": "Dhiquu",
+    "care1Body": "Rifeensa dhiquu fi gogsuu.",
+    "care2Title": "Kunuunsa",
+    "care2Body": "Halluu, yookaan kunuunsa rifeensa gogeef.",
+    "care3Title": "Miidhagsuu",
+    "care3Body": "Muruu, shurrubbaa yookaan miidhagina misirroo.",
     "visitHeading": "Nu daawwadhaa",
     "seeGallery": "Suuraalee hunda ilaalaa",
     "seeStylists": "Waa'ee ogeeyyii dabalata",
@@ -69,7 +76,8 @@
     "colourCutout": "Dubartii seeqxu, rifeensa maramaa halluu sibiila diimaa qabdu",
     "profile": "Dubartii cinaachaan mul'attu, rifeensa afroo fi amartii gurraa baallee qabdu, duubni roozii",
     "smile": "Dubartii seeqxu, rifeensa gurraacha maramaa ishii tuqxu, duubni roozii ifaa",
-    "interior": "Saaloonii rifeensaa ifaa, teessoowwan tarree fi daawwitiiwwan gubbaan geengoo ibsaa qaban wajjin"
+    "interior": "Saaloonii rifeensaa ifaa, teessoowwan tarree fi daawwitiiwwan gubbaan geengoo ibsaa qaban wajjin",
+    "wash": "Harka saanii dhiqannaa saaloonii irratti rifeensa hoomachaan dhiqu"
   },
   "Auth": {
     "signIn": "Seenaa",
@@ -666,7 +674,6 @@
     "duration": "Daqiiqaa {minutes}",
     "noServices": "Tajaajilli tarreeffame hanga ammaatti hin jiru. Maaloo nuuf bilbilaa.",
     "photoNote": "Suuraaleen fuula kana irraa marsariitii suuraa irraa fudhataman. Hojii, ogeeyyii yookaan maamiltoota keenya hin agarsiisan.",
-    "stockShort": "Suuraalee marsariitii suuraa irraa, hojii keenya miti.",
     "visitTitle": "Bilbilaan yookaan WhatsApp'n beellama qabadhaa",
     "visitBody": "Tajaajila, guyyaa fi sa'aatii barbaaddan karaa kanaanis nutti himuu dandeessu.",
     "whatsapp": "WhatsApp irratti barreessaa",
@@ -725,7 +732,6 @@
     "factServices": "tajaajiloota filattan",
     "factDays": "guyyoota torbanitti",
     "factLanguages": "afaanota",
-    "photoNote": "Suuraalee marsariitii suuraa irraa, hojii yookaan saaloonii keenya miti.",
     "homeTitle": "Manni keenya Laga Xaafoo jira",
     "planTitle": "Karoorfachuuf salphaa",
     "point1Title": "Gatii ifa ta'e",

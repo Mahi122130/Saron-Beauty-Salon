@@ -76,7 +76,7 @@ export default async function GalleryPage() {
               }))}
             >
               {alone ? intro : <h2 className="text-title">{t("ideas")}</h2>}
-              <p className="mt-5 max-w-[34rem] text-sm">{salon("photoNote")}</p>
+              {!alone && <p className="mt-5 max-w-[34rem] text-sm">{salon("photoNote")}</p>}
             </PhotoWall>
           </div>
         </section>
