@@ -1,4 +1,5 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { BookingBand } from "@/components/booking-band";
 import { ContactButtons } from "@/components/contact-buttons";
 import { ArrowIcon } from "@/components/icons";
 import { Photo } from "@/components/photo";
@@ -84,6 +85,7 @@ export default async function ServicesPage() {
           <ContactButtons className="lg:justify-end" />
         </div>
       </section>
+      <BookingBand />
     </>
   );
 }

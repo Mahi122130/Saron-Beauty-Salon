@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { ClosingCall } from "@/components/closing-call";
+import { BookingBand } from "@/components/booking-band";
 import { Facts } from "@/components/facts";
 import { FlowerBadge, FlowerBranch } from "@/components/flowers";
 import { ChatIcon, ClockIcon, TagIcon } from "@/components/icons";
@@ -90,7 +90,7 @@ export default async function AboutPage() {
           </ul>
         </div>
       </section>
-      <ClosingCall />
+      <BookingBand />
     </>
   );
 }

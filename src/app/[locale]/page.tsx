@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { BookingBand } from "@/components/booking-band";
 import { BookingCard } from "@/components/booking/booking-card";
-import { ContactButtons } from "@/components/contact-buttons";
+import { ContactWays } from "@/components/contact-ways";
 import { FlowerBranch } from "@/components/flowers";
-import { PinIcon } from "@/components/icons";
 import { OpeningHours, OpeningNow } from "@/components/opening";
 import { Photo } from "@/components/photo";
 import { ServiceFilter } from "@/components/service-filter";
+import { ShopFront } from "@/components/shop-front";
 import { StructuredData } from "@/components/structured-data";
 import { Portrait, ServicePhoto } from "@/components/stored-photo";
-import { featuredService, kindOfService, mapUrl, serviceKinds } from "@/content/home";
+import { featuredService, kindOfService, serviceKinds } from "@/content/home";
 import type { PhotoName } from "@/content/photos";
 import { localeAlternates } from "@/i18n/metadata";
 import { Link } from "@/i18n/navigation";
@@ -138,7 +139,8 @@ export default async function HomePage() {
                   label={t("filter")}
                   all={t("filterAll")}
                   kinds={kinds.map((kind) => ({ kind, label: t(kind) }))}
-                  items={services.map((s) => ({ id: s.id, kind: kindOfService[s.slug], card: serviceCard(s) }))}
+                  items={services.map((s) => ({ id: s.id, kinds: [kindOfService[s.slug] ?? []].flat(), card: serviceCard(s) }))}
+                  className="sm:grid-cols-2 lg:grid-cols-3"
                 />
                 <Link href="/services" className="btn btn-line mx-auto mt-10 flex w-full sm:w-fit">
                   {t("allServices")}
@@ -196,19 +198,14 @@ export default async function HomePage() {
       {stylists.length > 0 && (
         <section id="stylists" className="section page scroll-mt-0">
           <h2 className="text-title">{t("stylistsTitle")}</h2>
-          {stylists.some((s) => s.isSample) && <p className="mt-4 max-w-[40rem] text-lead text-mauve">{salon("stylistsSample")}</p>}
-          <ul className="mt-10 grid gap-5 md:grid-cols-3 lg:mt-14">
+          <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:mt-14 lg:grid-cols-4">
             {stylists.map((s, i) => (
-              <li key={s.id} className="flex gap-5 rounded-4xl bg-blush p-3 md:flex-col md:gap-0">
-                <div className="flex w-28 shrink-0 items-end justify-center rounded-3xl bg-rose px-4 pt-6 md:w-auto md:pt-10">
-                  <Portrait stylist={s} index={i} sizes="10rem" className="h-32 w-full text-5xl md:h-40 md:w-32 md:text-6xl" />
+              <li key={s.id} className="lift flex gap-5 rounded-4xl bg-white p-3 shadow-pink ring-1 ring-rose lg:flex-col lg:gap-0">
+                <div className="flex w-28 shrink-0 items-center justify-center rounded-3xl bg-rose p-4 lg:w-auto lg:py-8">
+                  <Portrait stylist={s} index={i} sizes="10rem" className="aspect-square w-full text-4xl lg:w-32 lg:text-6xl" />
                 </div>
-                <div className="py-3 pr-2 md:px-4 md:pt-6 md:pb-4">
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <h3 className="text-item">{s.name}</h3>
-                    {s.isSample && <span className="rounded-full bg-white px-3 py-0.5 text-sm font-semibold text-plum">{salon("sample")}</span>}
-                  </div>
-                  {!s.isSample && <p className="mt-2 text-mauve">{s.bio}</p>}
+                <div className="py-3 pr-2 lg:px-4 lg:pt-6 lg:pb-4">
+                  <h3 className="text-item">{s.name}</h3>
                   <ul className="mt-3 text-mauve">
                     {s.services.map(({ slug, name }) => (
                       <li key={slug}>{name}</li>
@@ -253,42 +250,20 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section id="visit" className="section page grid scroll-mt-0 gap-x-20 gap-y-12 lg:grid-cols-2">
-        <div>
-          <h2 className="text-title">{t("visitHeading")}</h2>
-          {site && (
-            <>
-              <h3 className="mt-8 font-sans text-lg font-semibold">{salon("addressTitle")}</h3>
-              <p className="mt-1 text-lead">{site.address}</p>
-              <a href={mapUrl(site.position)} className="link mt-1">
-                <PinIcon />
-                {common("openMap")}
-              </a>
-            </>
-          )}
-          <h3 className="mt-8 font-sans text-lg font-semibold">{salon("visitTitle")}</h3>
-          <p className="mt-1 max-w-[32rem] text-mauve">{salon("visitBody")}</p>
-          <ContactButtons className="mt-6" />
+      <section id="visit" className="section page scroll-mt-0">
+        <div className="grid items-center gap-x-16 gap-y-8 lg:grid-cols-2">
+          <ShopFront opening={opening} className="mx-auto max-w-[30rem]" />
+          <div>
+            <OpeningNow opening={opening} className="w-fit rounded-3xl bg-rose px-5 py-2" />
+            <h2 className="mt-5 text-title">{t("visitHeading")}</h2>
+            <ContactWays className="mt-6" />
+          </div>
         </div>
-        <div className="rounded-4xl bg-blush p-6 sm:p-10">
-          <h3 className="text-item">{salon("hoursTitle")}</h3>
-          <OpeningNow opening={opening} className="mt-2 mb-5" />
-          <OpeningHours opening={opening} />
-        </div>
+        <h3 className="mt-12 mb-6 text-item lg:text-center">{salon("hoursTitle")}</h3>
+        <OpeningHours opening={opening} />
       </section>
 
-      <section className="bg-rose md:grid md:grid-cols-2">
-        <div className="relative aspect-3/2 md:order-2 md:aspect-auto md:min-h-[22rem]">
-          <Photo name="curls" sizes="(min-width: 48rem) 50vw, 100vw" className="object-[50%_35%]" />
-        </div>
-        <div className="flex flex-col items-start justify-center px-5 py-16 sm:px-10 md:py-16 lg:pr-16 lg:pl-[max(4rem,calc((100vw-var(--page))/2+4rem))]">
-          <h2 className="text-title">{salon("ctaTitle")}</h2>
-          <p className="mt-4 max-w-[28rem] text-lead">{salon("ctaBody")}</p>
-          <Link href="/book" className="btn mt-8">
-            {common("bookNow")}
-          </Link>
-        </div>
-      </section>
+      <BookingBand />
     </>
   );
 }

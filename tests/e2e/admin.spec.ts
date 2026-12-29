@@ -19,7 +19,7 @@ async function confirm(page: Page, label: string, button: string) {
 const notice = (page: Page, text: string) => expect(page.locator("main").getByText(text, { exact: true })).toBeVisible();
 
 /** Books as the salon and ends on the page of the visit. */
-async function bookForClient(page: Page, { service = "hair-colouring", stylist = "hanna", day, name, number = phone(), locale = "en" as Locale }: { service?: string; stylist?: string; day: string; name: string; number?: string; locale?: Locale }) {
+async function bookForClient(page: Page, { service = "hair-colouring", stylist = "alem", day, name, number = phone(), locale = "en" as Locale }: { service?: string; stylist?: string; day: string; name: string; number?: string; locale?: Locale }) {
   await page.goto(`/${locale}/book?service=${service}&stylist=${stylist}&date=${day}`);
   await times(page).first().click();
   await expect(page.getByText(messages[locale].Book.staff)).toBeVisible();
@@ -88,7 +88,7 @@ test("a deposit goes back through the payment company when the salon cancels", a
   const name = `Deposit ${randomUUID().slice(0, 8)}`;
   const context = await browser.newContext({ baseURL, storageState: STRANGER });
   const guest = await context.newPage();
-  await guest.goto(`/en/book?service=braids&stylist=chaltu&date=${freshDay(22)}`);
+  await guest.goto(`/en/book?service=braids&stylist=makeda&date=${freshDay(22)}`);
   await times(guest).first().click();
   await guest.locator("#name").fill(name);
   await guest.locator("#phone").fill(phone());
@@ -160,7 +160,7 @@ test("time off lists the visits in it first, then takes the time out of the book
   await bookForClient(page, { day, name });
   await page.goto("/en/admin/time-off");
   const reason = `Training ${randomUUID().slice(0, 8)}`;
-  await page.locator("#who").selectOption({ label: "Hanna" });
+  await page.locator("#who").selectOption({ label: "Alem" });
   await page.locator("#fromDate").fill(day);
   await page.locator("#toDate").fill(day);
   await page.locator("#reason").fill(reason);
@@ -175,7 +175,7 @@ test("time off lists the visits in it first, then takes the time out of the book
   await expect(period).toContainText(name); // it is still booked
   await expect(page.locator("main form [role=status]").last()).toHaveText(FormStatus.stored);
 
-  await page.goto(`/en/book?service=hair-colouring&stylist=hanna&date=${day}`);
+  await page.goto(`/en/book?service=hair-colouring&stylist=alem&date=${day}`);
   await expect(page.locator("h1")).toHaveText(en.Book.chooseTime);
   await expect(page.locator(`main a[href*='date=${day}'][href*='time=']`)).toHaveCount(0);
 
@@ -190,7 +190,7 @@ test("a photo of the salon replaces the stock photo of a service", async ({ page
   const name = test.info().project.name === "mobile" ? "Hair treatment" : "Haircut and styling";
   const buffer = await sharp({ create: { width: 2400, height: 1800, channels: 3, background: "#b0627e" } }).jpeg().toBuffer();
   await page.goto("/en/admin/services");
-  await page.getByRole("link", { name }).click();
+  await page.locator("main").getByRole("link", { name }).click();
   await expect(page.locator("h1")).toHaveText(name);
   await page.locator("#photo").setInputFiles({ name: "notes.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a photo") });
   await send(page, Admin.save);
@@ -217,7 +217,7 @@ test("a photo of the salon replaces the stock photo of a service", async ({ page
   expect((await request.get("/api/media/..%2F..%2Fpackage.json")).status()).toBe(404);
 
   await page.goto("/en/admin/services");
-  await page.getByRole("link", { name }).click();
+  await page.locator("main").getByRole("link", { name }).click();
   await page.locator("#removePhoto").check();
   await send(page, Admin.save);
   await expect(page.locator("main form [role=status]")).toHaveText(FormStatus.stored);
@@ -284,11 +284,11 @@ test("a stylist sees their visit without the phone number, and no page of the ad
   await bookForClient(page, { day, name, number });
   const visit = new URL(page.url()).pathname;
   const other = `Not seen ${randomUUID().slice(0, 8)}`;
-  await bookForClient(page, { day, name: other, service: "braids", stylist: "meron" });
+  await bookForClient(page, { day, name: other, service: "braids", stylist: "nardos" });
 
   const context = await browser.newContext({ baseURL, storageState: STRANGER });
   const own = await context.newPage();
-  await signIn(own, "hanna@example.com");
+  await signIn(own, "alem@example.com");
   await expect(own).toHaveURL(/\/en\/stylist$/);
   for (const view of ["", "&view=week"]) {
     await own.goto(`/en/stylist?date=${day}${view}`);

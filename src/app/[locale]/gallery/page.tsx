@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { ClosingCall } from "@/components/closing-call";
+import { BookingBand } from "@/components/booking-band";
 import { Facts } from "@/components/facts";
 import { Photo } from "@/components/photo";
 import { PhotoColumns, PhotoWall } from "@/components/photo-wall";
@@ -82,7 +82,7 @@ export default async function GalleryPage() {
         </section>
       )}
       <Facts />
-      <ClosingCall />
+      <BookingBand />
     </>
   );
 }

@@ -21,12 +21,12 @@ for (const [i, locale] of (["en", "am", "om"] as const).entries()) {
     await page.locator("main a[href*='service=braids']").click();
     await expect(page.locator("h1")).toHaveText(Book.chooseStylist);
     await expect(page.locator("h1")).toBeFocused();
-    await expect(page.locator("main a[href*='stylist=hanna']")).toHaveCount(0); // does not do braids
+    await expect(page.locator("main a[href*='stylist=alem']")).toHaveCount(0); // does not do braids
     await check(page, "stylist");
-    await page.locator("main a[href*='stylist=meron']").click();
+    await page.locator("main a[href*='stylist=nardos']").click();
     await expect(page.locator("h1")).toHaveText(Book.chooseTime);
     await check(page, "time");
-    await page.goto(`/${locale}/book?service=braids&stylist=meron&date=${freshDay(10 + i)}`);
+    await page.goto(`/${locale}/book?service=braids&stylist=nardos&date=${freshDay(10 + i)}`);
     await times(page).first().click();
     await expect(page.locator("h1")).toHaveText(Book.yourDetails);
 
@@ -39,7 +39,7 @@ for (const [i, locale] of (["en", "am", "om"] as const).entries()) {
 
   test(`${locale}: a guest books, moves and cancels a visit`, async ({ page }) => {
     const { Visit } = messages[locale];
-    await book(page, { day: freshDay(i), stylist: "meron", locale, name: "Almaz <b>Test</b>", note: "Thin braids" });
+    await book(page, { day: freshDay(i), stylist: "nardos", locale, name: "Almaz <b>Test</b>", note: "Thin braids" });
     await expect(page.locator("h1")).toHaveText(Visit.confirmedTitle);
     await expect(page.locator("main")).toContainText("Almaz <b>Test</b>");
     await expect(page.getByText(Visit.noMessages)).toBeVisible();
@@ -73,7 +73,7 @@ for (const [i, locale] of (["en", "am", "om"] as const).entries()) {
   test(`${locale}: a guest pays a deposit after a failed try, gets an email and cancels in time`, async ({ page }) => {
     const { Deposit, TestCheckout, Visit, VisitEmails, FormErrors } = messages[locale];
     const email = `deposit-${Math.random().toString(36).slice(2)}@example.com`;
-    await page.goto(`/${locale}/book?service=braids&stylist=chaltu&date=${freshDay(13 + i)}`);
+    await page.goto(`/${locale}/book?service=braids&stylist=makeda&date=${freshDay(13 + i)}`);
     await times(page).first().click();
     await expect(page.getByRole("radio")).toHaveCount(2);
     await expect(page.locator("[name=pay][value=salon]")).toBeChecked();
@@ -133,7 +133,7 @@ test("two people choose the same time: the second is told and offered other time
   const day = freshDay(7);
   const other = await (await browser.newContext({ baseURL })).newPage();
   for (const p of [page, other]) {
-    await p.goto(`/en/book?service=braids&stylist=meron&date=${day}`);
+    await p.goto(`/en/book?service=braids&stylist=nardos&date=${day}`);
     await times(p).first().click();
     await p.locator("#name").fill("Almaz Test");
     await p.locator("#phone").fill(phone());
@@ -192,7 +192,7 @@ test("the card on Home opens the booking with its choices, also without JavaScri
 });
 
 test("addresses that make no sense still open the booking page", async ({ page }) => {
-  for (const query of ["service=nothing", "service=braids&stylist=hanna", "service=braids&stylist=any&date=2027-02-31&time=99:99", "service=a&service=b"]) {
+  for (const query of ["service=nothing", "service=braids&stylist=alem", "service=braids&stylist=any&date=2027-02-31&time=99:99", "service=a&service=b"]) {
     const response = await page.goto(`/en/book?${query}`);
     expect(response!.status(), query).toBe(200);
     await expect(page.locator("h1")).toBeVisible();

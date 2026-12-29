@@ -54,14 +54,14 @@ test("visitors without an account are sent to sign in", async ({ page }) => {
 });
 
 test("the Amharic schedule also shows the Ethiopian clock", async ({ page }) => {
-  await signIn(page, "hanna@example.com", E2E_PASSWORD, "am");
+  await signIn(page, "alem@example.com", E2E_PASSWORD, "am");
   await expect(page.locator("#working-hours dd").first()).toContainText("8:30");
   await expect(page.locator("#working-hours dd").first()).toContainText("ከ2:30 እስከ 1:30");
 });
 
 const roles = [
   { email: "client@example.com", home: "/account", title: en.Account.title, forbidden: ["/admin", "/stylist"] },
-  { email: "hanna@example.com", home: "/stylist", title: en.Stylist.title, forbidden: ["/admin"] },
+  { email: "alem@example.com", home: "/stylist", title: en.Stylist.title, forbidden: ["/admin"] },
   { email: "admin@example.com", home: "/admin", title: en.Admin.title, forbidden: ["/stylist"] },
 ];
 for (const { email, home, title, forbidden } of roles) {

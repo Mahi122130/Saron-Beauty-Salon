@@ -5,6 +5,7 @@
   --color-blush: #fff7f6;
   --color-rose: #f8dfdf;
   --color-petal: #f0bcc6;
+  --color-blossom: #cf7f95; /* decoration only */
   --color-berry: #a34d66;
   --color-plum: #7a2e4b;
   --color-deep: #4a1d30;
@@ -27,8 +28,49 @@
   /* From here the full menu fits on one line in all three languages. */
   --breakpoint-nav: 77rem;
 
-  --shadow-soft: 0 1px 2px rgb(74 29 48 / 0.04), 0 14px 36px -14px rgb(74 29 48 / 0.16);
-  --shadow-pink: 0 2px 8px rgb(207 127 149 / 0.16), 0 26px 50px -14px rgb(207 127 149 / 0.5);
+  --shadow-soft: 0 1px 2px color-mix(in srgb, var(--color-deep) 4%, transparent), 0 14px 36px -14px color-mix(in srgb, var(--color-deep) 16%, transparent);
+  --shadow-pink: 0 2px 8px color-mix(in srgb, var(--color-blossom) 16%, transparent), 0 26px 50px -14px color-mix(in srgb, var(--color-blossom) 50%, transparent);
+}
+
+/*
+ * The colours a visitor can choose (src/lib/colour.ts). Pink is the salon's own, set above; its two shades are repeated
+ * only for its round button while another colour is on.
+ */
+@layer base {
+  [data-colour="pink"] {
+    --color-petal: #f0bcc6;
+    --color-plum: #7a2e4b;
+  }
+  [data-colour="purple"] {
+    --color-blush: #faf7ff;
+    --color-rose: #e9e0f7;
+    --color-petal: #d3c2ee;
+    --color-blossom: #9b82c9;
+    --color-berry: #7553a6;
+    --color-plum: #50307d;
+    --color-deep: #2f1b4d;
+    --color-mauve: #6b5b80;
+  }
+  [data-colour="green"] {
+    --color-blush: #f5fbf7;
+    --color-rose: #dcefe3;
+    --color-petal: #b5dcc4;
+    --color-blossom: #6fae8a;
+    --color-berry: #35784f;
+    --color-plum: #1f5a3c;
+    --color-deep: #12382a;
+    --color-mauve: #4f6b5c;
+  }
+  [data-colour="blue"] {
+    --color-blush: #f5f9ff;
+    --color-rose: #dce8f8;
+    --color-petal: #b7d0f0;
+    --color-blossom: #7199cf;
+    --color-berry: #3f6aa8;
+    --color-plum: #264a80;
+    --color-deep: #152c50;
+    --color-mauve: #53657f;
+  }
 }
 
 @layer base {
@@ -156,7 +198,7 @@
     text-indent: var(--word-spacing, 0);
     text-align: center;
     white-space: nowrap;
-    color: #cf7f95; /* decoration only: the name is also in the header */
+    color: var(--color-blossom); /* decoration only: the name is also in the header */
   }
   .glow {
     background: radial-gradient(closest-side, #fff, rgb(255 255 255 / 0));
@@ -209,6 +251,10 @@
       animation-timeline: view();
       animation-range: entry 0% cover 60%;
     }
+    /* The page ends here, so the scrolling could never finish the movement. */
+    footer .bloom {
+      animation: none;
+    }
   }
   @keyframes zoom {
     from {
@@ -226,6 +272,47 @@
       rotate: -80deg;
     }
   }
+  /* Once, when the page opens: the questions on Contact arrive one after another, and the sign on the door settles. */
+  .pop {
+    animation: pop 500ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+  .pop:nth-child(2) {
+    animation-delay: 120ms;
+  }
+  .pop:nth-child(3) {
+    animation-delay: 240ms;
+  }
+  @keyframes pop {
+    from {
+      transform: translateY(1.5rem) scale(0.85);
+    }
+  }
+  .door-leaf {
+    transform-origin: 412px 300px;
+    transition: transform 1.4s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  .shop-part {
+    transition:
+      fill 1s,
+      opacity 1s;
+  }
+  .door-sign {
+    transform-origin: 357px 232px;
+  }
+  svg:hover > .door-sign {
+    animation: swing 1.6s ease-in-out;
+  }
+  @keyframes swing {
+    20% {
+      rotate: 9deg;
+    }
+    45% {
+      rotate: -7deg;
+    }
+    70% {
+      rotate: 4deg;
+    }
+  }
   .lift,
   .flower-badge {
     transition:
@@ -234,7 +321,7 @@
   }
   .lift:hover {
     transform: translateY(-0.5rem);
-    box-shadow: 0 4px 12px rgb(207 127 149 / 0.2), 0 36px 60px -14px rgb(207 127 149 / 0.7);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-blossom) 20%, transparent), 0 36px 60px -14px color-mix(in srgb, var(--color-blossom) 70%, transparent);
   }
   .lift:hover .flower-badge {
     transform: rotate(72deg);

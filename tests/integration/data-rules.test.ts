@@ -33,10 +33,10 @@ test("services come back in each language", async () => {
 });
 
 test("a stylist gets only their own hours; other users get none", async () => {
-  const [hanna, client] = await Promise.all(
-    ["hanna@example.com", "client@example.com"].map((email) => db.user.findUniqueOrThrow({ where: { email } })),
+  const [alem, client] = await Promise.all(
+    ["alem@example.com", "client@example.com"].map((email) => db.user.findUniqueOrThrow({ where: { email } })),
   );
-  expect(await getOwnWorkingHours(hanna!.id)).toHaveLength(7);
+  expect(await getOwnWorkingHours(alem!.id)).toHaveLength(7);
   expect(await getOwnWorkingHours(client!.id)).toBeNull();
 });
 

@@ -39,7 +39,7 @@ npm run jobs
 Set `PAYMENT_MODE=mock` in `.env`, restart the website, sign in as the admin and tick "Offer a deposit" under Settings.
 The payment step then opens a test page where no money moves. This never works on the live site.
 
-Sample accounts, all with your `SEED_USER_PASSWORD`: `admin@example.com`, `hanna@example.com` (stylist)
+Sample accounts, all with your `SEED_USER_PASSWORD`: `admin@example.com`, `alem@example.com` (stylist)
 and `client@example.com`.
 
 ## For the salon and its stylists

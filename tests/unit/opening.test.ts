@@ -4,7 +4,7 @@ import am from "../../messages/am.json";
 import en from "../../messages/en.json";
 import om from "../../messages/om.json";
 import { businessHours } from "../../prisma/seed-data";
-import { openingStatus, openPeriods, type Closure } from "@/lib/opening";
+import { nextChange, openingStatus, openPeriods, weekInShort, type Closure } from "@/lib/opening";
 import { openingText } from "@/lib/opening-text";
 
 /** A time in Addis Ababa. 2 January 2027 is a Saturday, 3 January a Sunday and 4 January a Monday. */
@@ -12,6 +12,20 @@ const at = (time: string) => new Date(`2027-01-${time}+03:00`);
 const closure = (from: string, to: string): Closure => ({ startsAt: at(from), endsAt: at(to) });
 const [WEEKDAY, SUNDAY] = [{ open: 510, close: 1170 }, { open: 600, close: 1020 }];
 const status = (time: string, closures: Closure[] = []) => openingStatus(businessHours, closures, at(time));
+
+describe("the moment at which an open page changes", () => {
+  test.each([
+    ["at midnight, the opening", "04T00:00:00", [], "04T08:30:00"],
+    ["a second before opening, the opening", "04T08:29:59", [], "04T08:30:00"],
+    ["at opening, the closing", "04T08:30:00", [], "04T19:30:00"],
+    ["a second before closing, the closing", "04T19:29:59", [], "04T19:30:00"],
+    ["at closing, the next day", "04T19:30:00", [], "05T00:00:00"],
+    ["on Sunday, the earlier closing", "03T12:00:00", [], "03T17:00:00"],
+    ["before a break, the start of the break", "04T10:00:00", [closure("04T12:00:00", "04T13:00:00")], "04T12:00:00"],
+    ["in a break, the end of the break", "04T12:30:00", [closure("04T12:00:00", "04T13:00:00")], "04T13:00:00"],
+    ["on a day off, the next day", "04T10:00:00", [closure("04T00:00:00", "05T00:00:00")], "05T00:00:00"],
+  ])("%s", (_, now, closures, expected) => expect(nextChange(businessHours, closures, at(now))).toEqual(at(expected)));
+});
 
 describe("opening status, just before and after each change", () => {
   test.each([
@@ -82,5 +96,19 @@ describe("opening status in words", () => {
     const week = [closure("04T00:00:00", "11T00:00:00")];
     expect(say("am", "04T12:00:00", week)).toContain("(በኢትዮጵያ አቆጣጠር ጥር 3)");
     expect(say("om", "04T12:00:00", week)).toContain("(akka lakkoofsa Itoophiyaatti Amajji 3)");
+  });
+});
+
+describe("the week in short", () => {
+  test("joins neighbouring days with the same hours", () => {
+    expect(weekInShort(businessHours)).toEqual([
+      { first: 1, last: 6, open: { from: WEEKDAY!.open, to: WEEKDAY!.close } },
+      { first: 0, last: 0, open: { from: SUNDAY!.open, to: SUNDAY!.close } },
+    ]);
+  });
+
+  test("a closed day stands alone, and splits the days around it", () => {
+    const days = weekInShort(businessHours.filter((h) => h.weekday !== 3)).map(({ first, last, open }) => [first, last, open !== null]);
+    expect(days).toEqual([[1, 2, true], [3, 3, false], [4, 6, true], [0, 0, true]]);
   });
 });

@@ -36,7 +36,7 @@ await db.siteSettings.update({ where: { id: 1 }, data: { depositsEnabled: true }
 const { createBooking } = await import("../../src/server/booking/create");
 const { addDays, addisDate } = await import("../../src/lib/slots");
 const service = await db.service.findUniqueOrThrow({ where: { slug: "wash-and-blow-dry" } });
-const { id: stylistId } = await db.stylist.findUniqueOrThrow({ where: { slug: "chaltu" } });
+const { id: stylistId } = await db.stylist.findUniqueOrThrow({ where: { slug: "makeda" } });
 for (const [i, project] of ["mobile", "desktop"].entries()) {
   const made = await createBooking({
     requestId: randomUUID(), serviceId: service.id, stylistId, date: addDays(addisDate(new Date()), -1), minutes: (11 + i) * 60, priceSantim: service.priceSantim,

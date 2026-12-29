@@ -1,6 +1,8 @@
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
+import type { Colour } from "@/lib/colour";
+import { ColourChoice, ColourSwitcher } from "./colour-choice";
 import { LanguageLinks, LanguageSwitcher } from "./language-switcher";
 import { MobileMenu } from "./mobile-menu";
 import { NavLink } from "./nav-link";
@@ -13,7 +15,7 @@ export const MENU = [
   ["contact", "/contact"],
 ] as const;
 
-export function SiteHeader() {
+export function SiteHeader({ colour }: { colour: Colour }) {
   const t = useTranslations("Common");
   const menuLink = ([key, href]: (typeof MENU)[number]) => (
     <NavLink key={key} href={href} className="flex min-h-11 min-w-11 items-center justify-center hover:text-plum">
@@ -29,10 +31,11 @@ export function SiteHeader() {
         <Link href="/" className="min-w-0 py-2.5 font-serif text-xl leading-snug nav:text-center 2xl:text-2xl">
           {t("salonName")}
         </Link>
-        <div className="flex shrink-0 items-center justify-end gap-1 lg:gap-4 nav:min-w-max nav:flex-1 nav:basis-0">
+        <div className="flex shrink-0 items-center justify-end gap-1 lg:gap-4 nav:min-w-max nav:gap-2 nav:flex-1 nav:basis-0">
           <nav aria-label={t("visit")} className="hidden items-center gap-x-5 nav:flex 2xl:gap-x-7">
             {MENU.slice(3).map(menuLink)}
           </nav>
+          <ColourSwitcher chosen={colour} className="hidden nav:block" />
           <Suspense>
             <LanguageSwitcher />
           </Suspense>
@@ -54,6 +57,7 @@ export function SiteHeader() {
               <Suspense>
                 <LanguageLinks className="flex flex-wrap gap-x-5" />
               </Suspense>
+              <ColourChoice chosen={colour} />
               <Link href="/account" className="flex min-h-11 items-center underline-offset-8 hover:underline">
                 {t("account")}
               </Link>
