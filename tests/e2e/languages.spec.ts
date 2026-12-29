@@ -84,6 +84,13 @@ test("the buttons above the services on Home show one kind at a time", async ({ 
   await expect(page).toHaveURL(/\/en\/book\?service=/);
 });
 
+test("the gallery shows one kind of photo at a time", async ({ page }) => {
+  await page.goto("/en/gallery");
+  await expect(page.locator("main .frame")).toHaveCount(13);
+  await page.getByRole("button", { name: en.Gallery.bridal }).click();
+  await expect(page.locator("main .frame")).toHaveCount(3);
+});
+
 test("See all services opens the Services page with every service", async ({ page }) => {
   await page.goto("/en");
   await page.getByRole("link", { name: en.Home.allServices }).click();
