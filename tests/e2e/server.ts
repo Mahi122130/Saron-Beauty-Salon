@@ -18,6 +18,11 @@ Object.assign(process.env, {
   // An IP address, because the mail library asks the network DNS server even for "localhost". A short loss of
   // the internet connection then stopped the emails these tests wait for.
   SMTP_HOST: "127.0.0.1",
+  // Never the real mail account that .env may hold.
+  SMTP_PORT: process.env.E2E_SMTP_PORT ?? "11025",
+  SMTP_SECURE: "false",
+  SMTP_USER: "",
+  SMTP_PASSWORD: "",
 });
 
 await resetDatabase(process.env.DATABASE_URL!);
