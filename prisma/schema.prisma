@@ -401,6 +401,7 @@ model SiteSettings {
   refundAfterCutoff  Boolean  @default(false)
   refundNoShow       Boolean  @default(false)
   galleryShowsStock  Boolean  @default(true) // off once the salon has enough photos of its own
+  keepClientsMonths  Int? // null: not decided, so nobody's details are deleted by themselves
   updatedAt          DateTime @updatedAt @db.Timestamptz(3)
 }
 
@@ -446,9 +447,10 @@ model AuditLog {
 }
 
 model DatabaseInfo {
-  id        Int      @id @default(1)
-  appEnv    String
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  id           Int       @id @default(1)
+  appEnv       String
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  lastBackupAt DateTime? @db.Timestamptz(3) // written by deploy/backup/backup.sh
 }
 
 model RateLimit {

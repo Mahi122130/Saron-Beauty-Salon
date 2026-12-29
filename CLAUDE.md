@@ -42,6 +42,7 @@ The app runs on port 3100, PostgreSQL on 5433, and the mail catcher inbox is htt
 | `npm run e2e` | Browser tests (Playwright); run `npm run build` first |
 | `npm run build` | Production build |
 | `npm run check` | Static checks and Vitest, in parallel |
+| `bash deploy/rehearse.sh` | Live setup, backup, loss and restore, with invented data (Docker) |
 
 ## Languages
 - `en`, `am`, `om`; the URL always carries the locale. Use next-intl navigation helpers, not `next/link`.
@@ -102,6 +103,7 @@ The app runs on port 3100, PostgreSQL on 5433, and the mail catcher inbox is htt
   rebuilt from an HMAC of booking ID and version.
 - Never show booking details to someone who has only the short reference.
 - Keep phone numbers and emails out of logs.
+- A new column or table with personal data must also be emptied in `src/server/privacy.ts`.
 
 ## Conventions
 - Server Components by default; `"use client"` only where interaction needs it.

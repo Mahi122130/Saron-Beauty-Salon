@@ -52,6 +52,11 @@ export default async function SettingsPage() {
             <p className="text-mauve">{t("salonCancels")}</p>
           </div>
         </Section>
+        <Section title={t("privacy")} intro={t("privacyIntro")}>
+          <div className="sm:max-w-96">
+            <Field name="keepClientsMonths" label={t("keepClientsMonths")} hint={t("keepClientsMonthsHint")} inputMode="numeric" optional defaultValue={s.keepClientsMonths === null ? "" : String(s.keepClientsMonths)} />
+          </div>
+        </Section>
       </AdminForm>
     </>
   );

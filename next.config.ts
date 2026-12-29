@@ -20,6 +20,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // For the Docker image: only the files the website needs. `next start` does not work with it.
+  output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
   // CLAUDE.md is the only instructions file; without this the dev server writes an AGENTS.md as well.
   agentRules: false,
   // Uploaded photos are made smaller in the browser first, to about half a megabyte.

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: approved with changes on 27 December 2026. Phases 1 to 5 are built; later phases are design only.
+Status: approved with changes on 27 December 2026. All six phases are built. Nothing is deployed.
 
 ## 1. Overview
 
@@ -32,7 +32,8 @@ send queued messages and send reminders.
 messages/{en,am,om}.json     interface text
 prisma/                      schema, migrations, seed.ts, seed-data.ts
 src/app/[locale]/            (public), book, manage, account, admin, stylist
-src/app/api/                 auth, webhooks, jobs, health
+src/app/api/                 auth, webhooks, jobs, media, health
+deploy/                      server setup, backup, restore and their rehearsal
 src/components/              ui, site, booking, dashboard
 src/lib/                     pure logic: slots, ethiopian calendar, phone, money
 src/server/                  server-only modules listed above
@@ -112,7 +113,7 @@ browser language, then English.
 | Client | `/account` (own bookings and contact details) |
 | Stylist | `/stylist` (own schedule, day and week) |
 | Admin | `/admin` (calendar), `/admin/bookings`, `services`, `stylists`, `hours`, `time-off`, `gallery`, `clients`, `payments`, `reports`, `settings`, `audit-log` |
-| No language | `/api/auth/*`, `/api/webhooks/chapa`, `/api/webhooks/mock-chapa` (404 unless payment mode is mock), `/api/jobs`, `/api/media/[name]` (uploaded photos), `/api/health`, `/sitemap.xml`, `/robots.txt` |
+| No language | `/api/auth/verify-email`, `/api/webhooks/chapa`, `/api/webhooks/mock-chapa` (404 unless payment mode is mock), `/api/jobs`, `/api/media/[name]` (uploaded photos), `/api/health`, `/sitemap.xml`, `/robots.txt` |
 
 ## 5. Booking flow
 
@@ -232,6 +233,10 @@ answers only, not yet against Chapa itself.
   compile. Actions and pages also start with `requireAdmin()`; a unit test looks for it. Other roles get a 404.
 - A stylist sees the name, service, time and note of their own visits, but no phone number, email or payment.
 - The audit log says which contact details of a client were changed, never what they were.
+- Clients can be forgotten: name, phone, email, notes, emails and account are removed, also from merged records and
+  from every visit; what was booked and paid stays without a name. An admin does this on request. It also happens by
+  itself, `keepClientsMonths` after the last visit; while that setting is empty, nothing is deleted. It waits for a
+  coming visit and for money that has to go back. Accounts that were never confirmed go after 7 days.
 - Every protected request reads the user from the database, so deactivation takes effect at once.
 - Rate limits cover sign-in, registration, reset, slot search, booking and guest links, plus a cap on
   upcoming bookings per phone number.
@@ -257,5 +262,11 @@ A phase is not complete until its items in bold are built and tested.
 - An uploaded photo is made smaller in the browser, then decoded and stored as a new WebP picture under a random name,
   without hidden data such as the place. What does not decode as a photo is refused. `/api/media/[name]` serves it.
 - The database and uploads are encrypted and copied off the server daily. A restore into a clean
-  environment is tested before launch and then on a schedule. Built in Phase 6.
+  environment is tested before launch and then on a schedule.
+- `deploy/compose.yaml` is the live setup and [`docs/deploy.md`](deploy.md) the guide. `deploy/rehearse.sh` starts it with
+  invented data, makes a backup, destroys everything, restores it and compares every row; GitHub runs it on each push
+  and every week. `deploy/check-backup.sh` opens a real backup without touching the live site.
+- Backups are encrypted with [age](https://age-encryption.org) for a key that is not on the server, and copied with
+  rclone, which can write to almost any storage. The admin sees a warning when the last good one is over 36 hours old.
+- The review of 29 December 2026 is in [`docs/security-review.md`](security-review.md).
 - The proxy must replace `X-Forwarded-For` (rate limits rely on it) and must not log private link URLs.

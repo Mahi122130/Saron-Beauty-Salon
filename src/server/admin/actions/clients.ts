@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { routing } from "@/i18n/routing";
 import { name, optionalEmail, phone, type FormState } from "../../forms";
 import { requireAdmin } from "../access";
+import { eraseClient } from "../../privacy";
 import { mergeClients, saveClient } from "../clients";
 import { failed, id, optionalText, read, type Mistakes } from "../fields";
 import { goTo, guarded } from "./shared";
@@ -35,4 +36,11 @@ export async function mergeAction(rawKeepId: string, rawOtherId: string) {
   const [keepId, otherId] = [id.parse(rawKeepId), id.parse(rawOtherId)];
   const result = await mergeClients(admin, keepId, otherId);
   return goTo(`/admin/clients/${keepId}`, result.ok ? "merged" : "notPossible");
+}
+
+export async function eraseClientAction(rawId: string) {
+  const admin = await requireAdmin();
+  const clientId = id.parse(rawId);
+  const result = await eraseClient(admin, clientId);
+  return goTo(`/admin/clients/${clientId}`, result.ok ? "erased" : result.reason === "stillNeeded" ? "eraseRefused" : "notPossible");
 }

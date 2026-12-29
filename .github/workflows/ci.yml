@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "0 3 * * 1" # every Monday, so that the restore is practised also when nothing changes
 permissions:
   contents: read
 concurrency:
@@ -59,3 +61,11 @@ jobs:
             playwright-report
             test-results
           retention-days: 14
+
+  rehearsal:
+    name: Live setup, backup and restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash deploy/rehearse.sh

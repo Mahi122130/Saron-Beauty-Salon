@@ -18,7 +18,6 @@ export async function consumeRateLimit(key: string, rule: RateLimitRule) {
       "expiresAt" = CASE WHEN r."expiresAt" <= now() THEN EXCLUDED."expiresAt" ELSE r."expiresAt" END
     RETURNING "count", GREATEST(1, CEIL(EXTRACT(EPOCH FROM "expiresAt" - now())))::int AS "retryAfter"`;
   if (!row) throw new Error("Rate limit query returned no row");
-  if (Math.random() < 0.01) await db.rateLimit.deleteMany({ where: { expiresAt: { lt: new Date() } } });
   const allowed = row.count <= rule.max;
   return { allowed, retryAfter: allowed ? null : row.retryAfter };
 }
@@ -26,5 +25,11 @@ export async function consumeRateLimit(key: string, rule: RateLimitRule) {
 /** The reverse proxy must set this header itself and discard any value sent by the browser. */
 export function clientIp(headers: Headers) {
   const value = headers.get("x-forwarded-for")?.trim();
-  return value && !value.includes(",") ? value : "unknown";
+  if (!value || value.includes(",")) return "unknown";
+  if (!value.includes(":") || value.includes(".")) return value;
+  // One IPv6 connection has countless addresses of its own. Its first half names the connection.
+  const [head = "", tail] = value.split("%")[0]!.toLowerCase().split("::");
+  const [front, back] = [head, tail ?? ""].map((part) => part.split(":").filter(Boolean));
+  const groups = tail === undefined ? front! : [...front!, ...Array(Math.max(0, 8 - front!.length - back!.length)).fill("0"), ...back!];
+  return groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":");
 }

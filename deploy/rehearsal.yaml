@@ -1,0 +1,14 @@
+# Added by rehearse.sh: a mail catcher, and a folder that plays the other place for backups.
+services:
+  db: # what is in it is thrown away, so it need not wait for the disk
+    command: ["postgres", "-c", "fsync=off"]
+    environment: { POSTGRES_INITDB_ARGS: --no-sync }
+  mail:
+    image: axllent/mailpit:latest
+    networks: [web]
+  backup:
+    volumes: ["offsite:/offsite"]
+  restore:
+    volumes: ["offsite:/offsite"]
+volumes:
+  offsite:

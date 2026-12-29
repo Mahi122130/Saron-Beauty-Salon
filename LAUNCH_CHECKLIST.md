@@ -85,7 +85,8 @@ Both pages say at the top that they are drafts. Remove that notice only after th
 - [ ] The owner has reviewed both pages
 - [ ] A local legal adviser has reviewed both pages, including Ethiopian data protection rules, the law and the
       court that apply
-- [ ] Privacy: how long accounts and visit details are kept (not decided)
+- [ ] Privacy: how long clients' details are kept. Enter the months under Admin, Settings; the Privacy page then shows
+      them. Until then nothing is deleted by itself. Ask the legal adviser how long payments must be kept
 - [ ] Privacy: names of the hosting and email companies
 - [ ] Terms: how long a visit is held for someone who is late (not decided)
 - [ ] Terms: the price paid is the one shown when booking, and long or thick hair may take longer
@@ -93,6 +94,7 @@ Both pages say at the top that they are drafts. Remove that notice only after th
 - [ ] Both pages again: an optional email address was added on 29 December 2026
 - [ ] Both pages again: what admins and stylists see, and the salon's own notes about clients, were added to Privacy on
       29 December 2026
+- [ ] Privacy says that backups hold deleted details for up to 30 days longer (`BACKUP_KEEP_DAYS` in `deploy/backup.env`)
 - [ ] Both pages again, when deposits open. They then show other texts about payment, and name Chapa
 
 ## Languages
@@ -107,7 +109,8 @@ Tick it only when that is true.
 ## Accounts and services needed
 
 - [ ] Domain name
-- [ ] Server for the website
+- [ ] Server for the website, and a person who looks after it ([docs/deploy.md](docs/deploy.md))
+- [ ] A place for backups, apart from the server
 - [ ] Email sending service and sender address (sample: no-reply@example.com)
 - [ ] Chapa merchant account, if deposits are wanted. Ask Chapa which secret signs webhooks: the API key
       or the "secret hash". Their documentation is not clear.
@@ -118,7 +121,11 @@ Tick it only when that is true.
 - [ ] The salon has its own admin account (`npm run admin:create`), and has practised booking, moving, cancelling and
       recording a payment in the admin
 - [ ] Somebody looks at the admin every day. New bookings are not announced to the salon by email
-- [ ] The folder for uploaded photos (`UPLOAD_DIR`) stays when the website is updated, and is in the backup
+- [ ] The private backup key is kept in two safe places, and not on the server
+- [ ] A backup has reached the other place, and a restore has been practised with it (`deploy/check-backup.sh`)
+- [ ] Every three months: practise a restore again
+- [ ] Something outside watches `/api/health` and sends an email when the website is down
+- [ ] Every admin uses a long password that is used nowhere else
 - [ ] `APP_ENV=live`, with its own database and its own new secrets
 - [ ] `PAYMENT_MODE=disabled` until Chapa is ready
 - [ ] `npm run jobs` runs beside the website and starts again by itself after a restart

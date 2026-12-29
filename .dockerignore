@@ -1,0 +1,13 @@
+# Everything stays out of the image unless it is listed here, so that no secret can slip in.
+*
+!src
+!messages
+!prisma
+!scripts
+!package.json
+!package-lock.json
+!prisma.config.ts
+!next.config.ts
+!postcss.config.mjs
+!tsconfig.json
+src/generated

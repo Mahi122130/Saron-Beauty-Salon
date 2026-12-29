@@ -341,7 +341,13 @@
       "mergeText": "All visits and notes move to the record that stays. This cannot be undone.",
       "mergeYes": "Yes, merge them",
       "swap": "Swap the two",
-      "notNow": "Do not merge"
+      "notNow": "Do not merge",
+      "eraseTitle": "Delete personal details",
+      "eraseIntro": "For someone who asks for this. First make sure that you are talking to the right person.",
+      "eraseLabel": "Delete this person's details",
+      "eraseText": "Name, phone, email, notes, emails and the account are deleted for good. The visits and payments stay without a name. Backups can hold the details for some weeks longer. This cannot be undone.",
+      "eraseYes": "Delete for good",
+      "wasErased": "The personal details of this client were deleted on {when}."
     },
     "services": {
       "new": "New service",
@@ -469,7 +475,11 @@
       "refundBeforeCutoff": "Return it when the client cancels in time",
       "refundAfterCutoff": "Return it when the client cancels late",
       "refundNoShow": "Return it when the client does not come",
-      "salonCancels": "When the salon cancels, everything that was paid is always returned."
+      "salonCancels": "When the salon cancels, everything that was paid is always returned.",
+      "privacy": "Clients' details",
+      "privacyIntro": "After this time without a visit, a client's name, phone, email and notes are deleted by themselves, and so is their account. Visits and payments stay without a name.",
+      "keepClientsMonths": "Months after the last visit (optional)",
+      "keepClientsMonthsHint": "From 1 to 120. While this is empty, nothing is deleted by itself. The Privacy page shows what you choose."
     },
     "reports": {
       "months": "Other months",
@@ -516,7 +526,8 @@
         },
         "client": {
           "save": "Changed a client's details",
-          "merge": "Merged two client records"
+          "merge": "Merged two client records",
+          "erase": "Deleted a client's personal details"
         },
         "service": {
           "create": "Added a service",
@@ -576,7 +587,8 @@
         "refundBeforeCutoff": "Return after cancelling in time",
         "refundAfterCutoff": "Return after cancelling late",
         "refundNoShow": "Return after a missed visit",
-        "galleryShowsStock": "Stock photos in the gallery"
+        "galleryShowsStock": "Stock photos in the gallery",
+        "keepClientsMonths": "Months that clients' details are kept"
       }
     },
     "notice": {
@@ -598,8 +610,11 @@
       "accountCreated": "The sign-in is ready. We sent the stylist an email to choose a password.",
       "accountRemoved": "The stylist can no longer sign in.",
       "taken": "That time is not free. Nothing was changed.",
-      "notPossible": "This was not possible any more. Please look at the current state below."
-    }
+      "notPossible": "This was not possible any more. Please look at the current state below.",
+      "erased": "The personal details are deleted.",
+      "eraseRefused": "Nothing was deleted. There is still a coming visit, or money that has to be returned. Settle that first."
+    },
+    "backupLate": "No backup has been made for more than a day. Please tell the person who looks after the server."
   },
   "Errors": {
     "notFoundTitle": "Page not found",
@@ -789,7 +804,8 @@
     "title7": "What you can ask for",
     "body7": "You can see and correct your name and phone number in your account, and see or cancel a visit with its private link. To get a copy of your information, or to have it corrected or deleted, contact the salon.",
     "body3Deposit": "This website never asks for card or mobile money details. If you pay a deposit, you do that on the page of the payment company Chapa, and we learn only whether it was paid. The website has no advertising and no visitor tracking.",
-    "body5Deposit": "We do not sell your information. Companies that host the website and send its emails process it for us; their names will be added here before launch. If you pay a deposit, the payment company Chapa receives your name, phone number, email address if you gave it, and the amount. The WhatsApp and Google Maps links open services with their own privacy rules. Inside the salon, the admins see your details. A stylist sees only their own visits: your name, the service, the time and your note."
+    "body5Deposit": "We do not sell your information. Companies that host the website and send its emails process it for us; their names will be added here before launch. If you pay a deposit, the payment company Chapa receives your name, phone number, email address if you gave it, and the amount. The WhatsApp and Google Maps links open services with their own privacy rules. Inside the salon, the admins see your details. A stylist sees only their own visits: your name, the service, the time and your note.",
+    "body6Months": "We keep your details for {months} months after your last visit. Then your name, phone number, email address and notes are deleted, and your account as well. What was booked and paid stays without your name. Encrypted backups can hold deleted details for up to 30 days longer."
   },
   "Terms": {
     "metaTitle": "Terms",

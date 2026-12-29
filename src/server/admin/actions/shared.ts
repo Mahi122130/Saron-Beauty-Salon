@@ -11,7 +11,7 @@ import { logError } from "../../log";
 /** Names in the address that a page turns into a message. See Admin.notice in messages/*.json. */
 export const NOTICES = [
   "added", "saved", "booked", "cancelled", "moved", "outcome", "newLink", "paymentRecorded", "paymentRemoved", "refundAsked", "refundRecorded", "refundRefused",
-  "refundUnconfirmed", "merged", "removed", "accountCreated", "accountRemoved", "taken", "notPossible",
+  "refundUnconfirmed", "merged", "erased", "eraseRefused", "removed", "accountCreated", "accountRemoved", "taken", "notPossible",
 ] as const;
 export type Notice = (typeof NOTICES)[number];
 

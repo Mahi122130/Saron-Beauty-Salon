@@ -34,6 +34,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Que
   return (
     <>
       <h1 className="text-title">{t("title")}</h1>
+      {tasks.backupLate && <p role="alert" className="mt-6 border-l-4 border-danger bg-blush p-4 font-semibold">{t("backupLate")}</p>}
       {waiting.length > 0 && (
         <section aria-label={t("tasks")} className="mt-6 rounded-4xl bg-blush px-6 py-4">
           <h2 className="text-item">{t("tasks")}</h2>

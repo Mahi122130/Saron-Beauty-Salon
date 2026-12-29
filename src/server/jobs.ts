@@ -4,6 +4,7 @@ import { logError } from "./log";
 import { sendDueMessages } from "./messages/send";
 import { reconcilePayments } from "./payments/deposits";
 import { checkRefunds } from "./payments/refunds";
+import { forgetOldData } from "./privacy";
 
 export async function releaseExpiredHolds(now = new Date()) {
   const { count } = await getDb().booking.updateMany({ where: { status: "HELD", holdExpiresAt: { lte: now } }, data: { status: "EXPIRED" } });
@@ -11,7 +12,7 @@ export async function releaseExpiredHolds(now = new Date()) {
 }
 
 /** Payments come first, so that one made in the last second is found before its hold is released. */
-const JOBS = { payments: reconcilePayments, holds: releaseExpiredHolds, refunds: checkRefunds, messages: sendDueMessages };
+const JOBS = { payments: reconcilePayments, holds: releaseExpiredHolds, refunds: checkRefunds, messages: sendDueMessages, privacy: forgetOldData };
 
 /** Everything that has to happen without a visitor. Runs every minute; one failing part does not stop the others. */
 export async function runJobs() {

@@ -212,6 +212,7 @@ const settingsSchema = z.object({
   refundBeforeCutoff: ticked,
   refundAfterCutoff: ticked,
   refundNoShow: ticked,
+  keepClientsMonths: z.string().trim().default("").transform((v) => v || null).pipe(whole(1, 120).nullable()),
 });
 
 export async function saveSettingsAction(_: FormState, form: FormData): Promise<FormState> {

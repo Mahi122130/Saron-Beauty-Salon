@@ -341,7 +341,13 @@
       "mergeText": "Beellamoonni fi yaadannoowwan hundi gara galmee turuutti darbu. Kana duubatti deebisuun hin danda'amu.",
       "mergeYes": "Eeyyee, walitti maki",
       "swap": "Lamaan wal jijjiiri",
-      "notNow": "Hin makin"
+      "notNow": "Hin makin",
+      "eraseTitle": "Odeeffannoo dhuunfaa haqi",
+      "eraseIntro": "Nama kana gaafatuuf. Dura nama sirrii wajjin haasa'aa jiraachuu keessan mirkaneeffadhaa.",
+      "eraseLabel": "Odeeffannoo nama kanaa haqi",
+      "eraseText": "Maqaan, bilbilli, imeeliin, yaadannoowwan, imeeliiwwan ergamanii fi herregni bara baraan haqamu. Beellamoonnii fi kaffaltiiwwan maqaa malee ni turu. Koppiiwwan eegumsaa odeeffannoo sana torban muraasaaf qabachuu danda'u. Kana duubatti deebisuun hin danda'amu.",
+      "eraseYes": "Bara baraan haqi",
+      "wasErased": "Odeeffannoon dhuunfaa maamila kanaa {when} haqameera."
     },
     "services": {
       "new": "Tajaajila haaraa",
@@ -469,7 +475,11 @@
       "refundBeforeCutoff": "Maamilichi yeroon yoo haqe deebisi",
       "refundAfterCutoff": "Maamilichi yeroo darbe yoo haqe deebisi",
       "refundNoShow": "Maamilichi yoo hin dhufne deebisi",
-      "salonCancels": "Saaloonichi yoo haqe, wanti kaffalame hundi yeroo hunda ni deebi'a."
+      "salonCancels": "Saaloonichi yoo haqe, wanti kaffalame hundi yeroo hunda ni deebi'a.",
+      "privacy": "Odeeffannoo maamiltootaa",
+      "privacyIntro": "Yeroo kana booda beellama malee yoo ture, maqaan, bilbilli, imeeliin fi yaadannoon maamilaa ofumaan haqamu; herregni isaaniis akkasuma. Beellamoonnii fi kaffaltiiwwan maqaa malee ni turu.",
+      "keepClientsMonths": "Ji'oota beellama dhumaa booda (dirqama miti)",
+      "keepClientsMonthsHint": "1 hanga 120. Hamma duwwaa ta'etti homtuu ofumaan hin haqamu. Fuulli iccitii filannoo keessan agarsiisa."
     },
     "reports": {
       "months": "Ji'oota biroo",
@@ -516,7 +526,8 @@
         },
         "client": {
           "save": "Odeeffannoo maamilaa jijjiireera",
-          "merge": "Galmeewwan maamilaa lama walitti makeera"
+          "merge": "Galmeewwan maamilaa lama walitti makeera",
+          "erase": "Odeeffannoo dhuunfaa maamilaa haqe"
         },
         "service": {
           "create": "Tajaajila dabaleera",
@@ -576,7 +587,8 @@
         "refundBeforeCutoff": "Yeroon yoo haqame deebisuu",
         "refundAfterCutoff": "Yeroo darbe yoo haqame deebisuu",
         "refundNoShow": "Yoo hin dhufne deebisuu",
-        "galleryShowsStock": "Suuraalee fakkeenyaa gaalarii keessaa"
+        "galleryShowsStock": "Suuraalee fakkeenyaa gaalarii keessaa",
+        "keepClientsMonths": "Ji'oota odeeffannoon maamiltootaa turu"
       }
     },
     "notice": {
@@ -598,8 +610,11 @@
       "accountCreated": "Karaan seenuu qophaa'eera. Ogeessichi jecha darbii akka filatu imeelii ergineerra.",
       "accountRemoved": "Ogeessichi kana booda seenuu hin danda'u.",
       "taken": "Yeroon sun banaa miti. Homtuu hin jijjiiramne.",
-      "notPossible": "Kun kana booda hin danda'amne. Maaloo haala ammaa armaan gadii ilaalaa."
-    }
+      "notPossible": "Kun kana booda hin danda'amne. Maaloo haala ammaa armaan gadii ilaalaa.",
+      "erased": "Odeeffannoon dhuunfaa haqameera.",
+      "eraseRefused": "Homtuu hin haqamne. Beellamni dhufu yookaan maallaqni deebi'uu qabu ammas jira. Dura isa xumuraa."
+    },
+    "backupLate": "Guyyaa tokkoo ol koppiin eegumsaa hin hojjetamne. Maaloo nama sarvarii to'atutti himaa."
   },
   "Errors": {
     "notFoundTitle": "Fuulli hin argamne",
@@ -789,7 +804,8 @@
     "title7": "Maal gaafachuu dandeessu",
     "body7": "Maqaa fi lakkoofsa bilbilaa keessan herrega keessan keessatti arguu fi sirreessuu, beellama keessan immoo liinkii dhuunfaa isaatiin arguu yookaan haquu dandeessu. Garagalcha odeeffannoo keessanii argachuuf, yookaan akka sirreeffamu yookaan haqamu saaloonicha qunnamaa.",
     "body3Deposit": "Marsariitiin kun odeeffannoo kaardii yookaan maallaqa mobaayilaa gonkumaa hin gaafatu. Kaffaltii duraa yoo kaffaltan, kan kaffaltan fuula dhaabbata kaffaltii Chapa irratti; nuti kan beeknu kaffalamuu isaa qofa. Marsariitiin beeksisa yookaan hordoffii daawwattootaa hin qabu.",
-    "body5Deposit": "Odeeffannoo keessan hin gurgurru. Dhaabbileen marsariitii keessummeessanii fi imeelii isaa ergan bakka keenya bu'anii itti fayyadamu; maqaan isaanii osoo hin banamin dura asitti ni dabalama. Kaffaltii duraa yoo kaffaltan, dhaabbanni kaffaltii Chapa maqaa, lakkoofsa bilbilaa, yoo kennitan imeelii keessanii fi hamma kaffaltichaa ni argata. Geessituuwwan WhatsApp fi Google Maps tajaajila seera iccitii ofii qaban banu. Saaloonicha keessatti odeeffannoo keessan bulchitoota qofatu arga. Ogeessi beellamoota ofii isaa qofa arga: maqaa keessan, tajaajila, yeroo fi yaadannoo keessan."
+    "body5Deposit": "Odeeffannoo keessan hin gurgurru. Dhaabbileen marsariitii keessummeessanii fi imeelii isaa ergan bakka keenya bu'anii itti fayyadamu; maqaan isaanii osoo hin banamin dura asitti ni dabalama. Kaffaltii duraa yoo kaffaltan, dhaabbanni kaffaltii Chapa maqaa, lakkoofsa bilbilaa, yoo kennitan imeelii keessanii fi hamma kaffaltichaa ni argata. Geessituuwwan WhatsApp fi Google Maps tajaajila seera iccitii ofii qaban banu. Saaloonicha keessatti odeeffannoo keessan bulchitoota qofatu arga. Ogeessi beellamoota ofii isaa qofa arga: maqaa keessan, tajaajila, yeroo fi yaadannoo keessan.",
+    "body6Months": "Odeeffannoo keessan beellama keessan isa dhumaa booda ji'oota {months}f ni kaa'na. Sana booda maqaan, lakkoofsi bilbilaa, teessoon imeelii fi yaadannoon keessan haqamu; herregni keessanis akkasuma. Wanti qabamee fi kaffalame maqaa keessan malee ni tura. Koppiiwwan eegumsaa iccitiidhaan cufaman odeeffannoo haqame hanga guyyoota 30 dabalataaf qabachuu danda'u."
   },
   "Terms": {
     "metaTitle": "Waliigaltee",

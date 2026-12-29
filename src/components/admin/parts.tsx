@@ -33,7 +33,7 @@ export async function texts() {
   };
 }
 
-const GOOD: readonly Notice[] = ["added", "saved", "booked", "cancelled", "moved", "outcome", "newLink", "paymentRecorded", "paymentRemoved", "refundAsked", "refundRecorded", "merged", "removed", "accountCreated", "accountRemoved"];
+const GOOD: readonly Notice[] = ["added", "saved", "booked", "cancelled", "moved", "outcome", "newLink", "paymentRecorded", "paymentRemoved", "refundAsked", "refundRecorded", "merged", "erased", "removed", "accountCreated", "accountRemoved"];
 
 /** The result of the last action, named in the address. */
 export async function ActionNotice({ query }: { query: Awaited<Query> }) {

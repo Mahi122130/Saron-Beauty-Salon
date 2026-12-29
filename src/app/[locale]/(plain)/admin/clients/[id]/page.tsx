@@ -2,12 +2,12 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ClientRow, SearchBox } from "@/components/admin/client-parts";
 import { AdminForm, Field } from "@/components/admin/form";
-import { ActionNotice, LANGUAGES, nameOf, Row, Section, texts, VisitBadge, type Query } from "@/components/admin/parts";
+import { ActionNotice, Confirm, LANGUAGES, nameOf, Row, Section, texts, VisitBadge, type Query } from "@/components/admin/parts";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { displayPhone } from "@/lib/phone";
 import { requireAdmin } from "@/server/admin/access";
-import { saveClientAction } from "@/server/admin/actions/clients";
+import { eraseClientAction, saveClientAction } from "@/server/admin/actions/clients";
 import { findClients, getClient } from "@/server/admin/clients";
 import { adminMetadata, idFrom, search } from "@/server/admin/page";
 
@@ -36,7 +36,9 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       <p className="mt-2 text-mauve">
         {[client.user ? t("accountOf", { email: client.user.email }) : t("guest"), t("since", { when: text.date(client.createdAt) })].join(" ")}
       </p>
-      {client.mergedIntoId ? (
+      {client.anonymizedAt ? (
+        <p className="mt-6">{t("wasErased", { when: text.date(client.anonymizedAt) })}</p>
+      ) : client.mergedIntoId ? (
         <p className="mt-6">
           {t("wasMerged")} <Link href={`/admin/clients/${client.mergedIntoId}`} className="link">{t("openKept")}</Link>
         </p>
@@ -75,7 +77,12 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
           ))}
         </ul>
       </Section>
-      {client.mergedFrom.length > 0 && (
+      {!client.anonymizedAt && !client.mergedIntoId && (
+        <Section title={t("eraseTitle")} intro={t("eraseIntro")}>
+          <Confirm label={t("eraseLabel")} text={t("eraseText")} button={t("eraseYes")} action={eraseClientAction.bind(null, client.id)} />
+        </Section>
+      )}
+      {!client.anonymizedAt && client.mergedFrom.length > 0 && (
         <Section title={t("mergedFrom")}>
           <ul>
             {client.mergedFrom.map((m) => <li key={m.id} className="py-1">{`${m.name}, ${text.date(m.mergedAt!)}`}</li>)}

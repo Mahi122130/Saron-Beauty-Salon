@@ -1,0 +1,116 @@
+# The live website on one server. Read docs/deploy.md first. Settings are in .env and backup.env beside this file.
+name: saron-live
+
+x-hardened: &hardened
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+
+x-website: &website
+  APP_ENV: live
+  APP_URL: ${APP_URL:?}
+  DATABASE_URL: postgresql://saron:${DATABASE_PASSWORD:?}@db:5432/saron
+  BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+  JOB_SECRET: ${JOB_SECRET:?}
+  PAYMENT_MODE: ${PAYMENT_MODE:-disabled}
+  CHAPA_SECRET_KEY: ${CHAPA_SECRET_KEY:-}
+  CHAPA_WEBHOOK_SECRET: ${CHAPA_WEBHOOK_SECRET:-}
+  SMTP_HOST: ${SMTP_HOST:?}
+  SMTP_PORT: ${SMTP_PORT:?}
+  SMTP_SECURE: ${SMTP_SECURE:-false}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  MAIL_FROM: ${MAIL_FROM:?}
+
+x-database: &database
+  PGHOST: db
+  PGUSER: saron
+  PGPASSWORD: ${DATABASE_PASSWORD:?}
+  PGDATABASE: saron
+
+services:
+  proxy:
+    <<: *hardened
+    image: caddy:2-alpine
+    cap_add: [NET_BIND_SERVICE]
+    environment: { SITE_ADDRESS: "${SITE_ADDRESS:?}" }
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443", "${HTTPS_PORT:-443}:443/udp"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "certificates:/data"]
+    networks: [web]
+    depends_on: { app: { condition: service_healthy } }
+
+  app:
+    <<: *hardened
+    build: { context: .., target: app }
+    environment: *website
+    volumes: ["uploads:/data/uploads"]
+    networks: [web, data]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  # Every minute: messages, payments, refunds, expired holds, and details that are no longer kept.
+  jobs:
+    <<: *hardened
+    image: saron-tools # built for "migrate" below
+    pull_policy: never
+    command: ["node", "scripts/jobs.mjs"]
+    init: true
+    environment: { APP_URL: "http://app:3100", JOB_SECRET: "${JOB_SECRET:?}" }
+    networks: [data]
+    depends_on: { app: { condition: service_healthy } }
+
+  # Runs once at each start: updates the database and adds missing business data. It never overwrites.
+  migrate:
+    <<: *hardened
+    restart: "no"
+    build: { context: .., target: tools }
+    image: saron-tools
+    command: ["sh", "-c", "npm run db:deploy && npm run db:seed"]
+    environment: *website
+    networks: [data]
+    depends_on: { db: { condition: service_healthy } }
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    environment: { POSTGRES_USER: saron, POSTGRES_DB: saron, POSTGRES_PASSWORD: "${DATABASE_PASSWORD:?}" }
+    volumes: ["database:/var/lib/postgresql"]
+    networks: [data]
+    shm_size: 128m
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "saron", "-h", "127.0.0.1"], interval: 5s, timeout: 3s, retries: 20, start_period: 60s }
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+
+  backup:
+    <<: *hardened
+    build: ./backup
+    image: saron-backup
+    init: true
+    env_file: backup.env
+    environment: *database
+    volumes: ["uploads:/data/uploads:ro", "backups:/backups"]
+    networks: [web, data]
+    depends_on: { db: { condition: service_healthy } }
+
+  # Only started by hand. See "Restoring a backup" in docs/deploy.md.
+  restore:
+    image: saron-backup
+    pull_policy: never
+    profiles: [restore]
+    user: root
+    entrypoint: ["restore.sh"]
+    env_file: backup.env
+    environment: *database
+    volumes: ["uploads:/data/uploads", "backups:/backups"]
+    networks: [web, data]
+    depends_on: { db: { condition: service_healthy } }
+
+networks:
+  web:
+  data: { internal: true } # no way out to the internet, and none in
+
+volumes:
+  database:
+  uploads:
+  backups:
+  certificates:

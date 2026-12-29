@@ -9,7 +9,7 @@ import { getDb } from "./db";
 /** Shared by the header, footer and page within one request. */
 export const getSiteInfo = cache(async (locale: AppLocale) => {
   const [settings, text] = await Promise.all([
-    getDb().siteSettings.findUnique({ where: { id: 1 }, select: { phone: true, whatsapp: true, latitude: true, longitude: true } }),
+    getDb().siteSettings.findUnique({ where: { id: 1 }, select: { phone: true, whatsapp: true, latitude: true, longitude: true, keepClientsMonths: true } }),
     getDb().siteSettingsTranslation.findUnique({ where: { locale }, select: { address: true, aboutText: true } }),
   ]);
   if (!settings || !text) return null;

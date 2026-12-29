@@ -18,6 +18,7 @@ export async function findClients(_: Admin, { q = "", page = 1, not }: { q?: str
   const digits = phoneDigits(q);
   const where: Prisma.ClientWhereInput = {
     mergedIntoId: null,
+    anonymizedAt: null,
     ...(not && { id: { not } }),
     ...(q && {
       OR: [
@@ -52,6 +53,7 @@ export type ClientDetails = { name: string; phone: string; email: string | null;
 /** Past bookings keep the contact details they were made with. */
 export async function saveClient(admin: Admin, id: string, details: ClientDetails) {
   return changeBooking<void, "invalid">(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "Client" WHERE "id" = ${id} FOR UPDATE`;
     const before = await tx.client.findUnique({ where: { id } });
     if (!before || before.mergedIntoId || before.anonymizedAt) throw new Refusal("invalid");
     // The address of someone with an account is the one they sign in with, and only they can change it.

@@ -1,0 +1,27 @@
+{
+	admin off
+	# There is no log of visits. Errors are logged without the address, because private links are secrets.
+	log {
+		format filter {
+			wrap json
+			fields {
+				request delete
+			}
+		}
+	}
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	header -Server
+	request_body {
+		max_size 5MB
+	}
+	# Only the job runner needs it, and that is on the inside.
+	respond /api/jobs* 404
+	reverse_proxy app:3100 {
+		# Replaces whatever the visitor sent. The limits on sign-in and booking rely on it.
+		header_up X-Forwarded-For {remote_host}
+	}
+}

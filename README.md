@@ -2,9 +2,9 @@
 
 Website and online booking in English, Amharic and Afaan Oromo.
 
-**Status:** Phases 1 to 5 of 6 are built: accounts, the public pages, online booking with private links, deposits
-with test payments, booking emails, and the dashboards for the salon and its stylists. Backups, the security review and
-the preparation for a server come next, so it must not go live yet.
+**Status:** All 6 phases are built: accounts, the public pages, online booking with private links, deposits
+with test payments, booking emails, the dashboards for the salon and its stylists, backups and the setup for a server.
+It is not live. [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) lists what is still needed.
 
 ## Set up
 
@@ -56,6 +56,7 @@ Photos added in the admin are kept in the folder `UPLOAD_DIR` (`./uploads`).
 npm run check                      # translations, lint, types, unit and database tests
 npx playwright install chromium    # once
 npm run build && npm run e2e       # browser tests
+bash deploy/rehearse.sh            # live setup, backup and restore, with Docker
 ```
 
 The tests use the separate databases `saron_test` and `saron_e2e`, and erase them on each run.
@@ -74,5 +75,7 @@ PostgreSQL                        SMTP server
 
 - [Architecture](docs/architecture.md): design, database rules, page map, payments, security
 - [Database schema](prisma/schema.prisma)
+- [Running it on a server](docs/deploy.md): first start, updates, backups, restoring
+- [Security review](docs/security-review.md)
 - [Launch checklist](LAUNCH_CHECKLIST.md): sample data and decisions to confirm
 - [Project rules](CLAUDE.md)

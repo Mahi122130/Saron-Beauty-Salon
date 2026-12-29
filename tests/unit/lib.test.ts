@@ -7,6 +7,7 @@ import { checkTranslations } from "@/lib/i18n-check";
 import { displayPhone, normalizePhone, whatsappUrl } from "@/lib/phone";
 import { checkAccess } from "@/server/auth/session";
 import { buildAuthEmail } from "@/server/email/auth-emails";
+import { clientIp } from "@/server/rate-limit";
 
 describe("phone numbers", () => {
   test.each([
@@ -64,4 +65,15 @@ test("a name cannot put HTML into an email", async () => {
   const email = await buildAuthEmail("verify", "en", `<img src=x onerror="a">`, "https://example.com/?a=1&b=2");
   expect(email.html).not.toContain("<img");
   expect(email.text).toContain("https://example.com/?a=1&b=2");
+});
+
+test("the limits count an IPv6 connection, not each of its addresses, and trust one address only", () => {
+  const ip = (value?: string) => clientIp(new Headers(value ? { "x-forwarded-for": value } : {}));
+  expect(ip("196.188.1.2")).toBe("196.188.1.2");
+  expect(ip("::ffff:196.188.1.2")).toBe("::ffff:196.188.1.2");
+  expect(ip("2001:db8:0:12::1")).toBe("2001:db8:0:12");
+  expect(ip("2001:0DB8:0000:0012:aaaa:bbbb:cccc:dddd")).toBe("2001:db8:0:12");
+  expect(ip("2001:db8::1")).toBe("2001:db8:0:0");
+  expect(ip("1.1.1.1, 2.2.2.2")).toBe("unknown");
+  expect(ip()).toBe("unknown");
 });

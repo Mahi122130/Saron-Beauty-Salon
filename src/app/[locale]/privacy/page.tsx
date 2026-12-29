@@ -17,7 +17,7 @@ export default async function PrivacyPage() {
         { id: "not-collected", title: t("title3"), body: t(deposits ? "body3Deposit" : "body3") },
         { id: "cookies", title: t("title4"), body: t("body4") },
         { id: "shared", title: t("title5"), body: t(deposits ? "body5Deposit" : "body5") },
-        { id: "kept", title: t("title6"), body: t("body6") },
+        { id: "kept", title: t("title6"), body: site?.keepClientsMonths ? t("body6Months", { months: String(site.keepClientsMonths) }) : t("body6") },
         { id: "choices", title: t("title7"), body: t("body7") },
       ]}
     />

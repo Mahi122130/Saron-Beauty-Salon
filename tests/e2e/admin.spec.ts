@@ -316,3 +316,27 @@ test("saving the hours and settings without a change says that they are saved", 
   await send(page, Admin.save);
   await expect(page.locator("main form [role=status]").first()).toHaveText(FormStatus.stored);
 });
+
+test("a client's details are deleted when asked, but not while a visit is coming", async ({ page }) => {
+  const [name, number] = [`Forget ${randomUUID().slice(0, 8)}`, phone()];
+  await bookForClient(page, { day: freshDay(27), name, number });
+  const visit = new URL(page.url()).pathname;
+  await page.getByRole("link", { name, exact: true }).click();
+  await expect(page.locator("h1")).toHaveText(name);
+  await confirm(page, Admin.clients.eraseLabel, Admin.clients.eraseYes);
+  await notice(page, Admin.notice.eraseRefused);
+  await expect(page.locator("h1")).toHaveText(name);
+  await page.goto(visit);
+  await confirm(page, Admin.bookings.cancel, Admin.bookings.cancelYes);
+  await notice(page, Admin.notice.cancelled);
+  await page.locator("main dl a[href*='/admin/clients/']").click();
+  await expect(page.locator("h1")).toHaveText(name);
+  await confirm(page, Admin.clients.eraseLabel, Admin.clients.eraseYes);
+  await notice(page, Admin.notice.erased);
+  await check(page, "deleted client");
+  for (const path of [new URL(page.url()).pathname, visit, `/en/admin/clients?q=${number}`, "/en/admin/audit-log"]) {
+    await page.goto(path);
+    await expect(page.locator("h1")).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(name);
+  }
+});
