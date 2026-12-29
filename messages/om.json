@@ -281,7 +281,7 @@
     "localTime": "Sa'aatii Itoophiyaa {time}",
     "localDate": "Lakkoofsa Itoophiyaa {date}",
     "taken": "Yeroon kun amma qabameera. Maaloo kan biraa filadhaa.",
-    "changed": "Gatiin yookaan yeroon tajaajila kanaa jijjiirameera. Osoo hin qabatin dura maaloo beellama ilaalaa.",
+    "changed": "Gatiin yookaan waliigalteen beellama kanaa jijjiirameera. Osoo hin qabatin dura maaloo ilaalaa.",
     "tooMany": "Quunnamtii kana irraa barbaachi baay'ateera. Maaloo daqiiqaa muraasa eegaa.",
     "phone": "Bilbila harkaa",
     "phoneHint": "Lakkoofsa kanaan kan bilbillu waa'ee beellama keessanii qofa.",
@@ -292,7 +292,9 @@
     "confirm": "Beellama kana qabadhaa",
     "agree": "Beellama yeroo qabattan waliigaltee fi beeksisa iccitii ni fudhattu.",
     "helpTitle": "Nu waliin haasa'uu filattuu?",
-    "prefill": "Akkam, beellama qabachuu nan barbaada. Tajaajila: … Guyyaa fi sa'aatii: …"
+    "prefill": "Akkam, beellama qabachuu nan barbaada. Tajaajila: … Guyyaa fi sa'aatii: …",
+    "email": "Imeelii (yoo barbaaddan)",
+    "emailHint": "Mirkaneessaaf, liinkii dhuunfaa keessanii fi yaadachiisaaf."
   },
   "Legal": {
     "draft": "Wixinee",
@@ -306,7 +308,7 @@
     "title1": "Eenyutu itti gaafatama",
     "body1": "Odeeffannoo marsariitii kana irratti sassaabamuuf kan itti gaafatamu Saaloonii Rifeensaa Saaroon, {address}.",
     "title2": "Maal sassaabna",
-    "body2": "Yeroo beellama qabattan, maqaa, lakkoofsa bilbilaa, beellama filattanii fi yaadannoo itti dabaltan ni qabna. Herrega yoo uumtan, maqaa, imeelii, afaan fi yoo galchitan lakkoofsa bilbilaa keessan ni qabna. Jechi darbii keessan bifa namni dubbisuu hin dandeenyeen qofa kuufama. Yeroo seentan, herrega keessan eeguuf teessoo IP fi gosa biraawzarii keessanii ni kuusna. Yoo nuuf bilbiltan yookaan nuuf barreessitan, waan nutti himtan beellama keessan qopheessuuf itti fayyadamna.",
+    "body2": "Yeroo beellama qabattan, maqaa, lakkoofsa bilbilaa, yoo kennitan teessoo imeelii, beellama filattanii fi yaadannoo itti dabaltan ni qabna. Herrega yoo uumtan, maqaa, imeelii, afaan fi yoo galchitan lakkoofsa bilbilaa keessan ni qabna. Jechi darbii keessan bifa namni dubbisuu hin dandeenyeen qofa kuufama. Yeroo seentan, herrega keessan eeguuf teessoo IP fi gosa biraawzarii keessanii ni kuusna. Yoo nuuf bilbiltan yookaan nuuf barreessitan, waan nutti himtan beellama keessan qopheessuuf itti fayyadamna.",
     "title3": "Maal hin sassaabnu",
     "body3": "Marsariitiin kun kaffaltii hin fudhatu; odeeffannoo kaardii yookaan maallaqa mobaayilaa gonkumaa hin gaafatu. Beeksisa yookaan hordoffii daawwattootaa hin qabu.",
     "title4": "Kukiiwwan",
@@ -316,7 +318,9 @@
     "title6": "Hammamiif qabna",
     "body6": "Ammatti hin murtoofne. Marsariitiin osoo hin banamin dura saaloonichi herregaa fi odeeffannoo beellamaa hammamiif akka qabu asitti ni ibsa.",
     "title7": "Maal gaafachuu dandeessu",
-    "body7": "Maqaa fi lakkoofsa bilbilaa keessan herrega keessan keessatti arguu fi sirreessuu, beellama keessan immoo liinkii dhuunfaa isaatiin arguu yookaan haquu dandeessu. Garagalcha odeeffannoo keessanii argachuuf, yookaan akka sirreeffamu yookaan haqamu saaloonicha qunnamaa."
+    "body7": "Maqaa fi lakkoofsa bilbilaa keessan herrega keessan keessatti arguu fi sirreessuu, beellama keessan immoo liinkii dhuunfaa isaatiin arguu yookaan haquu dandeessu. Garagalcha odeeffannoo keessanii argachuuf, yookaan akka sirreeffamu yookaan haqamu saaloonicha qunnamaa.",
+    "body3Deposit": "Marsariitiin kun odeeffannoo kaardii yookaan maallaqa mobaayilaa gonkumaa hin gaafatu. Kaffaltii duraa yoo kaffaltan, kan kaffaltan fuula dhaabbata kaffaltii Chapa irratti; nuti kan beeknu kaffalamuu isaa qofa. Marsariitiin beeksisa yookaan hordoffii daawwattootaa hin qabu.",
+    "body5Deposit": "Odeeffannoo keessan hin gurgurru. Dhaabbileen marsariitii keessummeessanii fi imeelii isaa ergan bakka keenya bu'anii itti fayyadamu; maqaan isaanii osoo hin banamin dura asitti ni dabalama. Kaffaltii duraa yoo kaffaltan, dhaabbanni kaffaltii Chapa maqaa, lakkoofsa bilbilaa, yoo kennitan imeelii keessanii fi hamma kaffaltichaa ni argata. Geessituuwwan WhatsApp fi Google Maps tajaajila seera iccitii ofii qaban banu."
   },
   "Terms": {
     "metaTitle": "Waliigaltee",
@@ -337,7 +341,8 @@
     "title7": "Suuraalee",
     "body7": "Suuraaleen marsariitii suuraa irraa fudhataman. Hojii, ogeeyyii yookaan maamiltoota saaloonichaa hin agarsiisan; akkaataan isaas rifeensa keessan irratti adda ta'uu danda'a.",
     "title8": "Seeraa fi komii",
-    "body8": "Rakkoon yoo uumame, maaloo jalqaba saaloonicha haasofsiisaa. Seeraa fi mana murtii ilaallatu gorsaan seeraa marsariitiin osoo hin banamin dura ni mirkaneessa."
+    "body8": "Rakkoon yoo uumame, maaloo jalqaba saaloonicha haasofsiisaa. Seeraa fi mana murtii ilaallatu gorsaan seeraa marsariitiin osoo hin banamin dura ni mirkaneessa.",
+    "body5Deposit": "Hunda saaloonichatti kaffaluu yookaan yeroo beellama qabattan kaffaltii duraa kaffaluu dandeessu. Kaffaltiin duraa qaama gatii ti. Osoo hin kaffalin dura marsariitiin yoom akka deebi'u ni agarsiisa; waliigalteen sunis beellama sanaaf hin jijjiiramu."
   },
   "Visit": {
     "confirmedTitle": "Beellamni keessan qabameera",
@@ -353,7 +358,7 @@
     "EXPIRED": "Yeroon isaa darbeera",
     "linkTitle": "Liinkii dhuunfaa keessan olkaa'aa",
     "linkBody": "Beellama keessan ilaaluuf, jijjiiruuf yookaan haquuf itti fayyadamaa. Namni liinkii kana qabu hundi akkasuma gochuu danda'a; kanaaf nama amantan qofaaf qoodaa.",
-    "noMessages": "Waa'ee beellamaa imeelii yookaan ergaa barreeffamaa ammallee hin erginu; kanaaf maaloo liinkii amma olkaa'aa.",
+    "noMessages": "Teessoo imeelii waan hin kennineef, ergaan isin hin gahu. Maaloo liinkii amma olkaa'aa.",
     "linkLabel": "Liinkii dhuunfaa",
     "copy": "Liinkii garagalchi",
     "copied": "Garagalfameera",
@@ -379,6 +384,71 @@
     "newTime": "Yeroo haaraa",
     "moveConfirm": "Beellama koo jijjiiri",
     "otherTime": "Yeroo biraa filadhaa",
+    "back": "Gara beellama keessaniitti deebi'aa",
+    "emailComes": "Liinkicha daqiiqaa muraasa keessatti imeeliidhaanis isiniif ergina. Imeeliin yoo hin geenye akka qabaattaniif, maaloo amma olkaa'aa."
+  },
+  "Deposit": {
+    "choose": "Akkamitti kaffaluu barbaaddu?",
+    "salon": "Saaloonichatti kaffaluu",
+    "salonHint": "Yeroo dhuftan {price} kaffaltu.",
+    "deposit": "Amma kaffaltii duraa {amount} kaffaluu",
+    "depositHint": "{rest} hafe saaloonichatti kaffaltu. Yeroo kaffaltan sa'aaticha daqiiqaa {minutes}f isiniif qabna.",
+    "test": "Kun kaffaltii yaalii ti. Maallaqni dhugaa hin socho'u.",
+    "policyTitle": "Kaffaltiin duraa yoom deebi'a",
+    "beforeYes": "Yoo xiqqaate beellamicha dura sa'aatii {hours} yoo haqxan, kaffaltiin duraa ni deebi'a.",
+    "beforeNo": "Beellamicha dura sa'aatii {hours} yookaan isaa ol yoo haqxanillee, kaffaltiin duraa hin deebi'u.",
+    "afterYes": "Sana booda yoo haqxanillee, kaffaltiin duraa ni deebi'a.",
+    "afterNo": "Sana booda yoo haqxan, kaffaltiin duraa hin deebi'u.",
+    "noShowYes": "Yoo hin dhufnellee, kaffaltiin duraa ni deebi'a.",
+    "noShowNo": "Yoo hin dhufne, kaffaltiin duraa hin deebi'u.",
+    "salonCancels": "Yoo saaloonichi haqe, kaffaltiin duraa yeroo hunda ni deebi'a.",
+    "waitingTitle": "Yeroo keessan tursuuf kaffaltii duraa kaffalaa",
+    "waitingBody": "Yeroo kana hanga {time} isiniif qabna. Beellamni keessan kan qabamu yeroo kaffaltiin duraa gahu.",
+    "payNow": "Amma {amount} kaffalaa",
+    "checking": "Duraan kaffaltanii? Fuulli kun yeroo baay'ee daqiiqaa tokko keessatti ofumaan agarsiisa.",
+    "startFailed": "Fuula kaffaltii banuun hin danda'amne. Maaloo irra deebi'aa yaalaa yookaan saaloonichatti bilbilaa.",
+    "paymentFailed": "Kaffaltichi hin milkoofne. Irra deebitanii yaaluu dandeessu.",
+    "lapsed": "Kaffaltiin duraa yeroon waan hin geenyeef, yeroon kun kana booda isiniif hin qabamne. Yoo kaffaltan, fuulli kun ni agarsiisa. Yeroon sun hanga sanatti yoo nama biraan qabame, saaloonichi maallaqa ni deebisa.",
+    "paid": "Kaffaltii duraa kaffalame",
+    "rest": "Kan saaloonichatti kaffalamu",
+    "refundDue": "Kan saaloonichi isiniif deebisu",
+    "refunded": "Kan isiniif deebi'e",
+    "cancelReturns": "Kaffaltiin duraa keessan {amount} ni deebi'a.",
+    "cancelKeeps": "Kaffaltiin duraa keessan {amount} hin deebi'u."
+  },
+  "TestCheckout": {
+    "title": "Kaffaltii yaalii",
+    "body": "Fuulli kun yaaliif qofa. Maallaqni dhugaa hin socho'u; odeeffannoon kaardii yookaan maallaqa mobaayilaas hin gaafatamu.",
+    "pay": "Kaffaltichi haa milkaa'u",
+    "fail": "Kaffaltichi haa kufu",
+    "closed": "Kaffaltiin yaalii kun xumurameera.",
     "back": "Gara beellama keessaniitti deebi'aa"
+  },
+  "VisitEmails": {
+    "keep": "Namni liinkii imeelii kana keessa jiru qabu hundi beellamicha arguu, jijjiiruu yookaan haquu danda'a; kanaaf nama amantan qofaaf qoodaa.",
+    "booked": {
+      "subject": "Beellamni keessan qabameera: {date}",
+      "body": "Beellamni keessan Saaloonii Rifeensaa Saaroonitti qabameera."
+    },
+    "moved": {
+      "subject": "Beellamni keessan jijjiirameera: {date}",
+      "body": "Beellamni keessan kan Saaloonii Rifeensaa Saaroon yeroo haaraa qaba."
+    },
+    "cancelled": {
+      "subject": "Beellamni keessan haqameera: {date}",
+      "body": "Beellamni keessan kun kan Saaloonii Rifeensaa Saaroon haqameera."
+    },
+    "reminder": {
+      "subject": "Yaadachiisa: beellama keessan {date}",
+      "body": "Isin eegaa jirra. Yoo dhufuu hin dandeenye, maaloo liinkii armaan gadiitiin beellamicha jijjiiraa yookaan haqaa, yookaan saaloonichatti bilbilaa."
+    },
+    "refunded": {
+      "subject": "Kaffaltiin duraa keessan deebi'eera",
+      "body": "Kaffaltiin duraa beellama kanaaf kaffaltan {amount} deebi'eera."
+    },
+    "refundDue": {
+      "subject": "Kaffaltiin duraa deebi'uu qabu jira",
+      "body": "Beellama kanaaf {amount} kaffalameera; maallaqichis maamilaaf deebi'uu qaba. Kaffaltichi mallatteeffameera; hanga ammaatti garuu homtuu hin deebine."
+    }
   }
 }

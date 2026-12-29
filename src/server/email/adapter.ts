@@ -14,6 +14,10 @@ class SmtpEmailAdapter implements EmailAdapter {
     host: this.env.SMTP_HOST,
     port: this.env.SMTP_PORT,
     secure: this.env.SMTP_SECURE,
+    // Well within the time for which a queued message is reserved (messages/send.ts).
+    connectionTimeout: 20_000,
+    greetingTimeout: 20_000,
+    socketTimeout: 60_000,
     auth: this.env.SMTP_USER ? { user: this.env.SMTP_USER, pass: this.env.SMTP_PASSWORD } : undefined,
   });
 

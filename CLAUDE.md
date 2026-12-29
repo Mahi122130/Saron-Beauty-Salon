@@ -38,6 +38,7 @@ The app runs on port 3100, PostgreSQL on 5433, and the mail catcher inbox is htt
 | `npm run lint`, `npm run typecheck`, `npm run i18n:check` | Static checks |
 | `npm test` | Unit and integration tests (Vitest) |
 | `npm run admin:create` | Create the first admin account |
+| `npm run jobs` | Every minute: messages, payments, refunds, expired holds. Runs beside the website |
 | `npm run e2e` | Browser tests (Playwright); run `npm run build` first |
 | `npm run build` | Production build |
 | `npm run check` | Static checks and Vitest, in parallel |

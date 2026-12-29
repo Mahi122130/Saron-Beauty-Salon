@@ -281,7 +281,7 @@
     "localTime": "Ethiopian time {time}",
     "localDate": "Ethiopian date {date}",
     "taken": "That time has just been taken. Please choose another one.",
-    "changed": "The price or length of this service has changed. Please check the visit before you book.",
+    "changed": "The price or terms of this visit have changed. Please check them before you book.",
     "tooMany": "Too many searches from this connection. Please wait a few minutes.",
     "phone": "Mobile phone",
     "phoneHint": "We call this number only about your visit.",
@@ -292,7 +292,9 @@
     "confirm": "Book this visit",
     "agree": "By booking you accept the terms and the privacy notice.",
     "helpTitle": "Would you rather talk to us?",
-    "prefill": "Hello, I would like to book a visit. Service: … Day and time: …"
+    "prefill": "Hello, I would like to book a visit. Service: … Day and time: …",
+    "email": "Email (optional)",
+    "emailHint": "For the confirmation, your private link and a reminder."
   },
   "Legal": {
     "draft": "Draft",
@@ -306,7 +308,7 @@
     "title1": "Who is responsible",
     "body1": "Saron Hair Salon, {address}, is responsible for the information collected on this website.",
     "title2": "What we collect",
-    "body2": "When you book, we keep your name, phone number, the visit you chose and any note you add. If you create an account, we keep your name, email address, language and, if you add it, your phone number. Your password is stored only in a form that nobody can read. When you sign in, we also store your IP address and browser type to protect your account. If you call or message us, we use what you tell us to arrange your visit.",
+    "body2": "When you book, we keep your name, phone number, your email address if you give it, the visit you chose and any note you add. If you create an account, we keep your name, email address, language and, if you add it, your phone number. Your password is stored only in a form that nobody can read. When you sign in, we also store your IP address and browser type to protect your account. If you call or message us, we use what you tell us to arrange your visit.",
     "title3": "What we do not collect",
     "body3": "This website does not take payments and never asks for card or mobile money details. It has no advertising and no visitor tracking.",
     "title4": "Cookies",
@@ -316,7 +318,9 @@
     "title6": "How long we keep it",
     "body6": "Not decided yet. The salon will state here how long it keeps accounts and visit details before the website opens.",
     "title7": "What you can ask for",
-    "body7": "You can see and correct your name and phone number in your account, and see or cancel a visit with its private link. To get a copy of your information, or to have it corrected or deleted, contact the salon."
+    "body7": "You can see and correct your name and phone number in your account, and see or cancel a visit with its private link. To get a copy of your information, or to have it corrected or deleted, contact the salon.",
+    "body3Deposit": "This website never asks for card or mobile money details. If you pay a deposit, you do that on the page of the payment company Chapa, and we learn only whether it was paid. The website has no advertising and no visitor tracking.",
+    "body5Deposit": "We do not sell your information. Companies that host the website and send its emails process it for us; their names will be added here before launch. If you pay a deposit, the payment company Chapa receives your name, phone number, email address if you gave it, and the amount. The WhatsApp and Google Maps links open services with their own privacy rules."
   },
   "Terms": {
     "metaTitle": "Terms",
@@ -337,7 +341,8 @@
     "title7": "Photos",
     "body7": "The photos are stock pictures. They do not show the salon's work, team or clients, and a style may look different on your hair.",
     "title8": "Law and complaints",
-    "body8": "If something goes wrong, please talk to the salon first. The legal adviser will confirm the law and the court that apply before the website opens."
+    "body8": "If something goes wrong, please talk to the salon first. The legal adviser will confirm the law and the court that apply before the website opens.",
+    "body5Deposit": "You can pay everything at the salon, or pay a deposit when you book. The deposit is part of the price. Before you pay, the website shows when it is returned, and those terms stay the same for that visit."
   },
   "Visit": {
     "confirmedTitle": "Your visit is booked",
@@ -353,7 +358,7 @@
     "EXPIRED": "No longer held",
     "linkTitle": "Keep your private link",
     "linkBody": "Use it to see, change or cancel your visit. Anyone who has the link can do the same, so share it only with people you trust.",
-    "noMessages": "We do not send emails or text messages about visits yet, so please save the link now.",
+    "noMessages": "You gave no email address, so no message will arrive. Please save the link now.",
     "linkLabel": "Private link",
     "copy": "Copy link",
     "copied": "Copied",
@@ -379,6 +384,71 @@
     "newTime": "New time",
     "moveConfirm": "Move my visit",
     "otherTime": "Choose another time",
+    "back": "Back to your visit",
+    "emailComes": "We will also email you the link in a few minutes. Please save it now, in case the email does not arrive."
+  },
+  "Deposit": {
+    "choose": "How would you like to pay?",
+    "salon": "Pay at the salon",
+    "salonHint": "You pay {price} when you come.",
+    "deposit": "Pay a deposit of {amount} now",
+    "depositHint": "You pay the other {rest} at the salon. We hold the time for {minutes} minutes while you pay.",
+    "test": "This is a test payment. No real money moves.",
+    "policyTitle": "When a deposit is returned",
+    "beforeYes": "If you cancel at least {hours} hours before the visit, the deposit is returned.",
+    "beforeNo": "If you cancel, the deposit is not returned, even if it is at least {hours} hours before the visit.",
+    "afterYes": "If you cancel later than that, the deposit is still returned.",
+    "afterNo": "If you cancel later than that, the deposit is not returned.",
+    "noShowYes": "If you do not come, the deposit is still returned.",
+    "noShowNo": "If you do not come, the deposit is not returned.",
+    "salonCancels": "If the salon cancels, the deposit is always returned.",
+    "waitingTitle": "Pay the deposit to keep your time",
+    "waitingBody": "We hold this time until {time}. Your visit is booked when the deposit arrives.",
+    "payNow": "Pay {amount} now",
+    "checking": "Have you already paid? This page shows it by itself, usually within a minute.",
+    "startFailed": "The payment page could not be opened. Please try again, or call the salon.",
+    "paymentFailed": "The payment did not go through. You can try again.",
+    "lapsed": "The deposit did not arrive in time, so this time is no longer held. If you did pay, this page will show it. When the time is gone by then, the salon returns the money.",
+    "paid": "Deposit paid",
+    "rest": "To pay at the salon",
+    "refundDue": "The salon owes you",
+    "refunded": "Returned to you",
+    "cancelReturns": "Your deposit of {amount} will be returned.",
+    "cancelKeeps": "Your deposit of {amount} will not be returned."
+  },
+  "TestCheckout": {
+    "title": "Test payment",
+    "body": "This page is only for testing. No real money moves, and nobody asks for card or mobile money details.",
+    "pay": "Let the payment succeed",
+    "fail": "Let the payment fail",
+    "closed": "This test payment is finished.",
     "back": "Back to your visit"
+  },
+  "VisitEmails": {
+    "keep": "Anyone who has the link in this email can see, change or cancel the visit, so share it only with people you trust.",
+    "booked": {
+      "subject": "Your visit is booked: {date}",
+      "body": "Your visit to Saron Hair Salon is booked."
+    },
+    "moved": {
+      "subject": "Your visit was moved: {date}",
+      "body": "Your visit to Saron Hair Salon has a new time."
+    },
+    "cancelled": {
+      "subject": "Your visit was cancelled: {date}",
+      "body": "This visit to Saron Hair Salon was cancelled."
+    },
+    "reminder": {
+      "subject": "Reminder: your visit on {date}",
+      "body": "We look forward to seeing you. If you cannot come, please change or cancel the visit with the link below, or call the salon."
+    },
+    "refunded": {
+      "subject": "Your deposit was returned",
+      "body": "Your deposit of {amount} for this visit was returned."
+    },
+    "refundDue": {
+      "subject": "A deposit must be returned",
+      "body": "{amount} was paid for this visit and has to go back to the client. The payment is marked and nothing has been sent back yet."
+    }
   }
 }

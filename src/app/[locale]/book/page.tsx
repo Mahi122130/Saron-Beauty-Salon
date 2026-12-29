@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { DepositPolicy } from "@/components/booking/deposit-policy";
 import { Notice } from "@/components/booking/notice";
 import { StepHeading } from "@/components/booking/step-heading";
 import { choiceClass, StylistChoice } from "@/components/booking/stylist-choice";
@@ -12,10 +13,12 @@ import { toClock } from "@/lib/slots";
 import { dateText, timeText } from "@/lib/time-text";
 import { getCurrentUser } from "@/server/auth/session";
 import { bookAction } from "@/server/booking/actions";
+import { HOLD_MINUTES } from "@/server/booking/create";
 import { ANY_STYLIST, choices, visitorWithin, withChoices } from "@/server/booking/params";
 import { bookableStylists, findSlots } from "@/server/booking/slots";
 import { getActiveServices, getActiveStylists, getBookingRules } from "@/server/content";
 import { getDb } from "@/server/db";
+import { getDepositOffer } from "@/server/payments/deposits";
 import { pageMetadata } from "@/server/seo";
 
 export const generateMetadata = () => pageMetadata("Book", "/book");
@@ -131,23 +134,41 @@ export default async function BookPage({ searchParams }: Props) {
   );
 
   async function Details({ service, stylist, date, time }: { service: (typeof services)[number]; stylist: string; date: string; time: string }) {
-    const [auth, user, rules] = await Promise.all([getTranslations("Auth"), getCurrentUser(), getBookingRules()]);
+    const [auth, deposit, user, rules, offer] = await Promise.all([getTranslations("Auth"), getTranslations("Deposit"), getCurrentUser(), getBookingRules(), getDepositOffer()]);
+    const now = offer?.amountFor(service.priceSantim) ?? 0;
     const own = user?.role === "CLIENT" ? user : null;
     const client = own && (await getDb().client.findUnique({ where: { userId: own.id }, select: { name: true, phone: true } }));
     const hours = String(Math.round(((rules?.changeCutoffMin ?? 0) / 60) * 10) / 10);
     return (
       <>
         <p className="mt-3 mb-7">
-          {t("payAtSalon")} {t("changeRule", { hours })}
+          {!now && t("payAtSalon")} {t("changeRule", { hours })}
         </p>
         <ActionForm
           action={bookAction}
           submit={t("confirm")}
-          hidden={{ requestId: randomUUID(), service: service.slug, stylist, date, time, price: String(service.priceSantim) }}
+          beforeSubmit={now > 0 && <DepositPolicy terms={offer!.terms} className="rounded-3xl bg-blush px-6 py-5" />}
+          hidden={{ requestId: randomUUID(), service: service.slug, stylist, date, time, price: String(service.priceSantim), ...(now && { deposit: String(now) }) }}
           fields={[
             { name: "name", label: auth("name"), autoComplete: "name", defaultValue: client?.name ?? own?.name },
             { name: "phone", label: t("phone"), hint: t("phoneHint"), type: "tel", inputMode: "tel", autoComplete: "tel", defaultValue: client?.phone ?? "" },
+            { name: "email", label: t("email"), hint: t("emailHint"), type: "email", autoComplete: "email", optional: true, defaultValue: own?.email },
             { name: "note", label: t("note"), hint: t("noteHint"), optional: true, multiline: true },
+            ...(now
+              ? [{
+                  name: "pay",
+                  label: deposit("choose"),
+                  defaultValue: "salon",
+                  choices: [
+                    { value: "salon", label: deposit("salon"), hint: deposit("salonHint", { price: price(service.priceSantim) }) },
+                    {
+                      value: "deposit",
+                      label: deposit("deposit", { amount: price(now) }),
+                      hint: [deposit("depositHint", { rest: price(service.priceSantim - now), minutes: String(HOLD_MINUTES) }), offer?.isTest && deposit("test")].filter(Boolean).join(" "),
+                    },
+                  ],
+                }]
+              : []),
           ]}
         >
           <p className="mt-5 text-sm text-mauve">{t("agree")}</p>

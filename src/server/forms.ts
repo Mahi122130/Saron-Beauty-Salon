@@ -17,6 +17,10 @@ export type FormState = {
 
 export const key = (k: FormErrorKey) => k;
 export const name = z.string().trim().min(1, key("nameRequired")).max(100, key("tooLong"));
+/** An empty field means that no address was given. */
+export const optionalEmail = z
+  .union([z.literal(""), z.email(key("emailInvalid")).max(200, key("tooLong"))], key("emailInvalid"))
+  .transform((v) => v.toLowerCase() || undefined);
 export const phone = z.string().transform((value, ctx) => {
   const phone = normalizePhone(value);
   if (phone) return phone;
@@ -26,7 +30,7 @@ export const phone = z.string().transform((value, ctx) => {
 
 export function parse<T extends z.ZodType>(schema: T, form: FormData) {
   const raw = Object.fromEntries([...form].filter((e): e is [string, string] => typeof e[1] === "string"));
-  const values = Object.fromEntries(Object.entries(raw).filter(([k]) => ["name", "email", "phone", "locale", "note"].includes(k)));
+  const values = Object.fromEntries(Object.entries(raw).filter(([k]) => ["name", "email", "phone", "locale", "note", "pay"].includes(k)));
   const result = schema.safeParse(raw);
   if (result.success) return { data: result.data, values };
   const fieldErrors: Record<string, FormErrorKey> = {};

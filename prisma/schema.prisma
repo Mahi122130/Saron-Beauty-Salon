@@ -297,28 +297,42 @@ model Booking {
 }
 
 model Payment {
-  id           String              @id @default(cuid())
-  bookingId    String
-  purpose      PaymentPurpose
-  provider     PaymentProviderName
-  salonMethod  SalonPaymentMethod? // only when provider is SALON
-  txRef        String              @unique
-  providerRef  String?
-  amountSantim Int
-  currency     String              @default("ETB")
-  status       PaymentStatus       @default(PENDING)
-  isTest       Boolean             @default(false) // left out of reports
-  recordedById String?
-  paidAt       DateTime?           @db.Timestamptz(3)
-  refundReason String?
-  refundedAt   DateTime?           @db.Timestamptz(3)
-  createdAt    DateTime            @default(now()) @db.Timestamptz(3)
-  updatedAt    DateTime            @updatedAt @db.Timestamptz(3)
-  booking      Booking             @relation(fields: [bookingId], references: [id])
-  recordedBy   User?               @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  id            String              @id @default(cuid())
+  bookingId     String
+  purpose       PaymentPurpose
+  provider      PaymentProviderName
+  salonMethod   SalonPaymentMethod? // only when provider is SALON
+  txRef         String              @unique
+  providerRef   String?
+  amountSantim  Int
+  currency      String              @default("ETB")
+  status        PaymentStatus       @default(PENDING)
+  isTest        Boolean             @default(false) // left out of reports
+  recordedById  String?
+  paidAt        DateTime?           @db.Timestamptz(3)
+  checkoutUrl   String?
+  checkedAt     DateTime?           @db.Timestamptz(3) // last time the provider was asked
+  refundReason  String? // why the money has to go back
+  refundAskedAt DateTime?           @db.Timestamptz(3) // the provider was asked to return it
+  refundRef     String? // the provider's reference for the refund
+  refundError   String? // REFUSED, UNCONFIRMED or REVERSED: someone has to look at it
+  refundedAt    DateTime?           @db.Timestamptz(3)
+  createdAt     DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime            @updatedAt @db.Timestamptz(3)
+  booking       Booking             @relation(fields: [bookingId], references: [id])
+  recordedBy    User?               @relation(fields: [recordedById], references: [id], onDelete: SetNull)
 
   @@index([bookingId])
   @@index([status, createdAt])
+}
+
+/// What the pretend payment company knows. Used only by MockChapaProvider, never on the live site.
+model MockCharge {
+  txRef        String   @id
+  amountSantim Int
+  status       String   @default("pending") // pending, success, failed, cancelled, refunded
+  returnUrl    String
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
 }
 
 model WebhookEvent {

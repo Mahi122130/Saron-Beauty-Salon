@@ -13,7 +13,8 @@ const csp = [
   `connect-src 'self'${isDev ? " ws:" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  // Chapa's payment page: without JavaScript the booking form leads straight to it.
+  "form-action 'self' https://checkout.chapa.co",
   "frame-ancestors 'none'",
 ].join("; ");
 

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: approved with changes on 27 December 2026. Phases 1 to 3 are built; later phases are design only.
+Status: approved with changes on 27 December 2026. Phases 1 to 4 are built; later phases are design only.
 
 ## 1. Overview
 
@@ -18,7 +18,7 @@ Status: approved with changes on 27 December 2026. Phases 1 to 3 are built; late
  Server modules (src/server)
    booking   payments   notifications   auth   content   audit
         |        |            |
-        |        |            +--> EmailAdapter (SMTP), SmsAdapter (off until connected)
+        |        |            +--> EmailAdapter (SMTP)
         |        +---------------> disabled | MockChapaProvider | ChapaProvider
         v
  PostgreSQL (bookings, content, notification queue, rate limits, audit log)
@@ -106,7 +106,7 @@ browser language, then English.
 | --- | --- |
 | Public | `/`, `/services`, `/stylists`, `/gallery`, `/about`, `/contact`, `/privacy`, `/terms` |
 | Booking | `/book` (service, stylist, date and time, details, payment), `/book/confirmation/[reference]` (details need the private cookie or link, see section 7) |
-| Test only | `/test-checkout/[txRef]` (404 unless payment mode is mock) |
+| Test only | `/test-checkout/[txRef]` (stands in for Chapa's page; 404 unless payment mode is mock) |
 | Guest link | `/manage/[token]` (view, reschedule, cancel) |
 | Sign-in | `/sign-in`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email` |
 | Client | `/account` (own bookings and contact details) |
@@ -135,6 +135,11 @@ Nothing is stored until the client confirms.
 
 ### Messages
 
+- Every message is an email, queued in the transaction of the change it tells about: booked, moved, cancelled,
+  reminder (24 hours before), deposit returned, and for the salon's own address "a deposit must be returned".
+  Text messages need a provider first; there is no SMS code yet.
+- `POST /api/jobs` with `JOB_SECRET` sends them. Two runs never take the same message. A failed one is tried again
+  after 1, 5, 30, 120 and 720 minutes. If the server stops in the middle of sending, a message can arrive twice.
 - Cancelling or rescheduling sets that booking's queued reminders to `CANCELLED` in the same transaction.
 - Reminder dedupe keys include the start time: `reminder:<bookingId>:<startsAt>:<channel>`.
 - Just before sending, the job rechecks that the booking is confirmed and the time is unchanged.
@@ -143,7 +148,21 @@ Nothing is stored until the client confirms.
 
 ## 6. Payments
 
-`PaymentProvider`: `initialize`, `verify`, `parseWebhook`, `cancel`, `refund`.
+`PaymentProvider`: `initialize`, `verify`, `parseWebhook`, `cancel`, `refund`, `verifyRefund`.
+
+The client chooses between paying at the salon and paying a deposit. A deposit holds the time, opens the provider's
+page, and the visit is booked when the provider itself confirms the money. That question is asked from three places,
+all through `checkPayment`: a webhook, the client coming back to the page, and the job every minute. It can run any
+number of times at once and acts once.
+
+- The job closes the payment page of a visit that is no longer held, and keeps asking about every unpaid payment for
+  24 hours, because money can still arrive. Late money books the visit if the time is free, and is due back otherwise.
+- An amount, currency or reference that does not match never books a visit; the money is due back.
+- `REFUND_DUE` waits for a person. `refundPayment` asks the provider once and writes the audit log; the job then
+  follows it to `REFUNDED`. `refundError` says what needs a look: `REFUSED`, `REVERSED` (both can be asked again) or
+  `UNCONFIRMED` (the answer was lost; asking again could pay twice, so the admin checks with the provider first).
+  The buttons for this come with the dashboards in Phase 5.
+- Payments made with a Chapa test key are `isTest`. The live site does not start with such a key.
 
 | Environment (`APP_ENV`) | Allowed payment modes | Default |
 | --- | --- | --- |
@@ -181,6 +200,11 @@ From developer.chapa.co: `POST /v1/transaction/initialize`, `GET /v1/transaction
 Webhooks use HMAC-SHA256 in `x-chapa-signature` and `chapa-signature` and are retried up to 10 times.
 The docs do not make clear whether the signing secret is the API key or the dashboard "secret hash",
 so it has its own environment variable and must be confirmed with a Chapa test account before launch.
+We accept only `x-chapa-signature`, which signs the message; `chapa-signature` is the same for every message. If the
+signature turns out to be made differently, webhooks answer 401 and payments are still found by the job.
+An unpaid transaction is a 404 when verified. Refunds use Chapa's own reference, saved when the payment is verified,
+and `GET /v1/refund/<ref_id>/verify` tells how far they are. `ChapaProvider` is tested against these documented
+answers only, not yet against Chapa itself.
 
 ## 7. Privacy and security
 

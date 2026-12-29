@@ -10,13 +10,16 @@ export async function whenText(time: Date) {
 }
 
 export async function VisitDetails({ visit }: { visit: Visit }) {
-  const [t, book, salon, format, when] = await Promise.all([
+  const [t, book, salon, deposit, format, when] = await Promise.all([
     getTranslations("Visit"),
     getTranslations("Book"),
     getTranslations("Salon"),
+    getTranslations("Deposit"),
     getFormatter(),
     whenText(visit.startsAt),
   ]);
+  const price = (santim: number) => salon("price", { amount: format.number(santim / 100) });
+  const { paidSantim, refundDueSantim, refundedSantim } = visit.deposit;
   const rows = [
     [t("status"), t(visit.status)],
     [book("service"), visit.serviceName],
@@ -24,10 +27,14 @@ export async function VisitDetails({ visit }: { visit: Visit }) {
     [book("time"), when.time],
     [book("stylist"), visit.stylistName],
     [salon("timeLabel"), salon("duration", { minutes: String(visit.durationMin) })],
-    [salon("priceLabel"), salon("price", { amount: format.number(visit.priceSantim / 100) })],
+    [salon("priceLabel"), price(visit.priceSantim)],
+    ...(paidSantim > 0 ? [[deposit("paid"), price(paidSantim)]] : []),
+    ...(paidSantim > 0 && visit.status === "CONFIRMED" ? [[deposit("rest"), price(visit.priceSantim - paidSantim)]] : []),
+    ...(refundDueSantim > 0 ? [[deposit("refundDue"), price(refundDueSantim)]] : []),
+    ...(refundedSantim > 0 ? [[deposit("refunded"), price(refundedSantim)]] : []),
     [t("name"), visit.contactName],
     [t("reference"), visit.reference],
-  ];
+  ] as [string, string][];
   return (
     <dl className="rounded-4xl bg-blush px-6 py-3 tabular-nums sm:px-8">
       {rows.map(([label, value]) => (

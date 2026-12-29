@@ -11,6 +11,8 @@ type FieldConfig = {
   hint?: string;
   defaultValue?: string;
   options?: { value: string; label: string }[];
+  /** Options shown as large buttons, each with room for an explanation. */
+  choices?: { value: string; label: string; hint: string }[];
   optional?: boolean;
   multiline?: boolean;
 } & Pick<ComponentProps<"input">, "type" | "autoComplete" | "inputMode">;
@@ -21,6 +23,7 @@ export function ActionForm({
   submit,
   hidden = {},
   hideWhenDone = false,
+  beforeSubmit,
   children,
 }: {
   action: Action;
@@ -28,6 +31,8 @@ export function ActionForm({
   submit: string;
   hidden?: Record<string, string>;
   hideWhenDone?: boolean;
+  /** What has to be read before the form is sent. */
+  beforeSubmit?: ReactNode;
   children?: ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
@@ -54,10 +59,29 @@ export function ActionForm({
           {Object.entries(hidden).map(([name, value]) => (
             <input key={name} type="hidden" name={name} value={value} />
           ))}
-          {fields.map(({ name, label, hint, options, optional, multiline, defaultValue, ...input }) => {
+          {fields.map(({ name, label, hint, options, choices, optional, multiline, defaultValue, ...input }) => {
             const error = state.fieldErrors?.[name];
             const value = state.values?.[name] ?? defaultValue;
             const describedBy = [error && `${name}-error`, hint && `${name}-hint`].filter(Boolean).join(" ");
+            if (choices) {
+              return (
+                <fieldset key={name}>
+                  <legend className="mb-2 font-semibold">{label}</legend>
+                  {/* The key brings the choice back after each submit, as with the list below. */}
+                  <div key={value} className="grid gap-3">
+                    {choices.map((c) => (
+                      <label key={c.value} className="flex cursor-pointer gap-3 rounded-3xl border border-mauve px-5 py-4 hover:border-plum has-checked:border-plum has-checked:bg-rose">
+                        <input type="radio" name={name} value={c.value} defaultChecked={c.value === value} className="mt-0.5 size-6 shrink-0 accent-plum" />
+                        <span>
+                          <span className="block font-semibold">{c.label}</span>
+                          <span className="block">{c.hint}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              );
+            }
             const shared = {
               id: name,
               name,
@@ -97,6 +121,7 @@ export function ActionForm({
               </div>
             );
           })}
+          {beforeSubmit}
           <button type="submit" className="btn" disabled={pending}>
             {pending ? auth("pending") : submit}
           </button>

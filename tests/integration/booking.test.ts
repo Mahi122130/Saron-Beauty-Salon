@@ -136,7 +136,10 @@ describe("booking", () => {
 
 describe("holds", () => {
   test("a hold saves the deposit and terms, blocks the time for ten minutes, then frees it", async () => {
-    const held = await book({ hold: true });
+    expect(await outcome({ depositSantim: 30000 })).toBe("changed"); // deposits are switched off
+    await db.siteSettings.update({ where: { id: 1 }, data: { depositsEnabled: true } });
+    expect(await outcome({ depositSantim: 29999 })).toBe("changed");
+    const held = await book({ depositSantim: 30000 }).finally(() => db.siteSettings.update({ where: { id: 1 }, data: { depositsEnabled: false } }));
     expect(held).toMatchObject({
       status: "HELD", depositSantim: 30000, holdExpiresAt: new Date(now.getTime() + 600_000),
       depositTerms: { changeCutoffMin: 240, refundBeforeCutoff: true, refundAfterCutoff: false, refundNoShow: false },

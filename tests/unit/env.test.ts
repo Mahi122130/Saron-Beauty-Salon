@@ -10,7 +10,7 @@ const base = {
   SMTP_PORT: "11025",
   MAIL_FROM: "a@example.com",
 };
-const live = { ...base, APP_ENV: "live", APP_URL: "https://example.com" };
+const live = { ...base, APP_ENV: "live", APP_URL: "https://example.com", JOB_SECRET: "j".repeat(32) };
 const chapa = { PAYMENT_MODE: "chapa", CHAPA_SECRET_KEY: "k", CHAPA_WEBHOOK_SECRET: "s" };
 
 describe("payment mode", () => {
@@ -29,6 +29,12 @@ describe("payment mode", () => {
     expect(() => parseEnv({ ...live, PAYMENT_MODE: "chapa" })).toThrow(/Chapa keys/);
     expect(() => parseEnv({ ...base, ...chapa, APP_ENV: "demo" })).toThrow(/not allowed/);
   });
+});
+
+test("live needs the job secret and refuses a Chapa test key", () => {
+  expect(() => parseEnv({ ...live, JOB_SECRET: "" })).toThrow(/JOB_SECRET/);
+  expect(() => parseEnv({ ...live, ...chapa, CHAPA_SECRET_KEY: "CHASECK_TEST-abc" })).toThrow(/test key/);
+  expect(parseEnv(base).JOB_SECRET).toBeUndefined();
 });
 
 test("live needs https, and errors never print secret values", () => {

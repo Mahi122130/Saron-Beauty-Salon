@@ -21,7 +21,10 @@
     "Legal": "needs-review",
     "Privacy": "needs-review",
     "Terms": "needs-review",
-    "Visit": "needs-review"
+    "Visit": "needs-review",
+    "Deposit": "needs-review",
+    "TestCheckout": "needs-review",
+    "VisitEmails": "needs-review"
   },
   "om": {
     "Common": "needs-review",
@@ -45,6 +48,9 @@
     "Legal": "needs-review",
     "Privacy": "needs-review",
     "Terms": "needs-review",
-    "Visit": "needs-review"
+    "Visit": "needs-review",
+    "Deposit": "needs-review",
+    "TestCheckout": "needs-review",
+    "VisitEmails": "needs-review"
   }
 }

@@ -61,6 +61,19 @@ The live site hides itself from search engines until both numbers are replaced.
 - [ ] Not refunded if the client cancels later than that
 - [ ] Not refunded if the client does not come
 - [ ] Always refunded if the salon cancels (fixed rule)
+- [ ] Clients may choose between a deposit and paying everything at the salon. Decide whether a deposit should be required
+
+Before deposits are switched on, with a Chapa test account:
+
+- [ ] Pay, let a payment fail, and pay after the 10 minutes are over
+- [ ] Webhooks arrive and are accepted (address: `/api/webhooks/chapa`)
+- [ ] A refund is made, and its result appears on the website
+
+## Messages (samples)
+
+- [ ] A reminder goes out 24 hours before the visit (`src/server/messages/queue.ts`)
+- [ ] The salon's email address in the settings. Without it nobody is told by email that a deposit must be returned
+- [ ] Wording of the booking emails, in all three languages
 
 ## Privacy and Terms (drafts)
 
@@ -74,7 +87,8 @@ Both pages say at the top that they are drafts. Remove that notice only after th
 - [ ] Terms: how long a visit is held for someone who is late (not decided)
 - [ ] Terms: the price paid is the one shown when booking, and long or thick hair may take longer
 - [ ] Both pages again: online booking was added to them on 28 December 2026
-- [ ] Both pages again, when deposits open
+- [ ] Both pages again: an optional email address was added on 29 December 2026
+- [ ] Both pages again, when deposits open. They then show other texts about payment, and name Chapa
 
 ## Languages
 
@@ -98,4 +112,5 @@ Interface text is in `messages/am.json` and `messages/om.json`. Record who revie
 - [ ] The salon can see new bookings (dashboards, Phase 5) before the website opens
 - [ ] `APP_ENV=live`, with its own database and its own new secrets
 - [ ] `PAYMENT_MODE=disabled` until Chapa is ready
+- [ ] `npm run jobs` runs beside the website and starts again by itself after a restart
 - [ ] No sample accounts (`admin@example.com`, `hanna@example.com`, `client@example.com`)

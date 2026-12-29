@@ -4,6 +4,7 @@ import am from "../../messages/am.json" with { type: "json" };
 import en from "../../messages/en.json" with { type: "json" };
 import om from "../../messages/om.json" with { type: "json" };
 import { addDays, addisDate } from "../../src/lib/slots";
+import { E2E_JOB_SECRET } from "./password";
 
 const messages = { en, am, om };
 const KEYS = /\b(Common|Book|Visit|Salon|Auth|FormErrors)\.\w+/;
@@ -92,6 +93,73 @@ for (const [i, locale] of (["en", "am", "om"] as const).entries()) {
     await check(page, "cancelled");
   });
 }
+
+/** What the scheduler does every minute. */
+const runJobs = async (page: Page) => {
+  const response = await page.request.post("/api/jobs", { headers: { Authorization: `Bearer ${E2E_JOB_SECRET}` } });
+  expect(response.status()).toBe(200);
+};
+const MAIL = process.env.MAILPIT_URL ?? "http://localhost:18025";
+
+for (const [i, locale] of (["en", "am", "om"] as const).entries()) {
+  test(`${locale}: a guest pays a deposit after a failed try, gets an email and cancels in time`, async ({ page }) => {
+    const { Deposit, TestCheckout, Visit, VisitEmails, FormErrors } = messages[locale];
+    const email = `deposit-${Math.random().toString(36).slice(2)}@example.com`;
+    await page.goto(`/${locale}/book?service=braids&stylist=chaltu&date=${freshDay(13 + i)}`);
+    await times(page).first().click();
+    await expect(page.getByRole("radio")).toHaveCount(2);
+    await expect(page.locator("[name=pay][value=salon]")).toBeChecked();
+    await expect(page.getByText(Deposit.salonCancels)).toBeVisible();
+    await page.locator("#name").fill("Almaz Test");
+    await page.locator("#phone").fill(phone());
+    await page.locator("#email").fill("not an address");
+    await page.locator("[name=pay][value=deposit]").check();
+    await page.locator("main form button[type=submit]").click();
+    await expect(page.locator("#email-error")).toHaveText(FormErrors.emailInvalid);
+    await expect(page.locator("[name=pay][value=deposit]")).toBeChecked();
+    await check(page, "details with deposit");
+    await page.locator("#email").fill(email);
+    await page.locator("main form button[type=submit]").click();
+
+    await expect(page.locator("h1")).toHaveText(TestCheckout.title);
+    await check(page, "test checkout");
+    await page.getByRole("button", { name: TestCheckout.fail }).click();
+    await expect(page.locator("h1")).toHaveText(Deposit.waitingTitle);
+    await expect(page.getByText(Deposit.paymentFailed)).toBeVisible();
+    await check(page, "waiting for the deposit");
+    await page.locator("main form button[type=submit]").click();
+    await page.getByRole("button", { name: TestCheckout.pay }).click();
+    await expect(page.locator("h1")).toHaveText(Visit.confirmedTitle);
+    await expect(page.locator("main dl")).toContainText(Deposit.paid);
+    await expect(page.getByText(Visit.emailComes)).toBeVisible();
+
+    await runJobs(page);
+    let id = "";
+    await expect.poll(async () => {
+      const found = (await (await page.request.get(`${MAIL}/api/v1/search?query=to:${email}`)).json()) as { messages: { ID: string; Subject: string }[] };
+      id = found.messages[0]?.ID ?? "";
+      return found.messages.map((m) => m.Subject.split(/[:፦]/)[0]);
+    }).toEqual([VisitEmails.booked.subject.split(/[:፦]/)[0]]);
+    const { Text } = (await (await page.request.get(`${MAIL}/api/v1/message/${id}`)).json()) as { Text: string };
+    const link = /https?:\/\/\S+\/manage\/\S+/.exec(Text)![0];
+    expect(link).toContain(`/${locale}/manage/`);
+
+    await page.goto(link);
+    await page.locator("main summary").click();
+    await expect(page.getByText(Deposit.cancelReturns.split("{amount}")[1]!.trim())).toBeVisible();
+    await check(page, "cancel with deposit");
+    await page.getByRole("button", { name: Visit.cancelYes }).click();
+    await expect(page.locator("main dl")).toContainText(Visit.CANCELLED);
+    await expect(page.locator("main dl")).toContainText(Deposit.refundDue);
+  });
+}
+
+test("the job address answers only with its secret", async ({ request }) => {
+  expect((await request.post("/api/jobs")).status()).toBe(404);
+  expect((await request.post("/api/jobs", { headers: { Authorization: "Bearer wrong" } })).status()).toBe(404);
+  expect((await request.post("/api/webhooks/mock-chapa", { data: { event: "charge.success", tx_ref: "x" } })).status()).toBe(401);
+  expect((await request.post("/api/webhooks/chapa", { data: {} })).status()).toBe(404); // no keys here
+});
 
 test("two people choose the same time: the second is told and offered other times", async ({ page, browser, baseURL }) => {
   const day = freshDay(7);

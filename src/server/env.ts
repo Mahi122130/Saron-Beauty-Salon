@@ -27,6 +27,7 @@ const schema = z
     PAYMENT_MODE: optional.pipe(z.enum(["disabled", "mock", "chapa"]).default("disabled")),
     CHAPA_SECRET_KEY: optional,
     CHAPA_WEBHOOK_SECRET: optional,
+    JOB_SECRET: optional.pipe(z.string().min(32).optional()),
     SMTP_HOST: z.string().min(1),
     SMTP_PORT: z.coerce.number().int().positive(),
     SMTP_SECURE: z.stringbool().default(false),
@@ -44,6 +45,12 @@ const schema = z
     }
     if (env.PAYMENT_MODE === "chapa" && !(env.CHAPA_SECRET_KEY && env.CHAPA_WEBHOOK_SECRET)) {
       ctx.addIssue({ code: "custom", path: ["CHAPA_SECRET_KEY"], message: "Chapa keys are required" });
+    }
+    if (env.APP_ENV === "live" && env.CHAPA_SECRET_KEY?.startsWith("CHASECK_TEST")) {
+      ctx.addIssue({ code: "custom", path: ["CHAPA_SECRET_KEY"], message: "a test key cannot be used on the live site" });
+    }
+    if (env.APP_ENV === "live" && !env.JOB_SECRET) {
+      ctx.addIssue({ code: "custom", path: ["JOB_SECRET"], message: "is required on the live site" });
     }
     if (env.APP_ENV === "live" && !env.APP_URL.startsWith("https://")) {
       ctx.addIssue({ code: "custom", path: ["APP_URL"], message: "must use https on the live site" });

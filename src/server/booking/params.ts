@@ -22,7 +22,7 @@ export const choices = z.object({
   date: date.optional().catch(undefined),
   time: time.optional().catch(undefined),
   part: z.enum(["morning", "afternoon", "evening"]).optional().catch(undefined),
-  notice: z.enum(["taken", "changed", "cancelled", "tooLate", "moved"]).optional().catch(undefined),
+  notice: z.enum(["taken", "changed", "cancelled", "tooLate", "moved", "payment"]).optional().catch(undefined),
 });
 
 /** Generous on purpose: in Ethiopia many phones share one address. */

@@ -1,10 +1,12 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import type { AppLocale } from "@/i18n/routing";
+import { depositFor } from "@/lib/deposit";
+import { announceVisit, scheduleReminder } from "../messages/queue";
 import { bookableStylists, findSlots, type Db } from "./slots";
 import { changeBooking, lockStylists, Refusal } from "./transaction";
 
-const HOLD_MINUTES = 10;
+export const HOLD_MINUTES = 10;
 /** Stops one number from filling the calendar. Listed in LAUNCH_CHECKLIST.md. */
 export const MAX_UPCOMING_PER_PHONE = 5;
 
@@ -30,12 +32,13 @@ export type NewBooking = {
   priceSantim: number;
   name: string;
   phone: string;
+  email?: string;
   note?: string;
   locale: AppLocale;
   /** A signed-in client. Never set for guests or staff. */
   account?: { id: string; email: string } | null;
-  /** Holds the time for a deposit instead of confirming the visit at once. */
-  hold?: boolean;
+  /** The deposit the client saw and chose to pay. The time is then held instead of booked at once. */
+  depositSantim?: number;
   now?: Date;
 };
 
@@ -72,6 +75,10 @@ export async function createBooking(input: NewBooking) {
     const candidates = await bookableStylists(tx, input.serviceId, input.stylistId);
     if (!service || candidates.length === 0) throw new Refusal("unavailable");
     if (service.priceSantim !== input.priceSantim) throw new Refusal("changed");
+    const settings = await tx.siteSettings.findUniqueOrThrow({ where: { id: 1 } });
+    const hold = input.depositSantim !== undefined;
+    const deposit = settings.depositsEnabled ? depositFor(service.priceSantim, settings.depositPercent) : 0;
+    if (hold && (deposit === 0 || deposit !== input.depositSantim)) throw new Refusal("changed");
     const upcoming = await tx.booking.count({
       where: {
         contactPhone: input.phone,
@@ -87,9 +94,8 @@ export async function createBooking(input: NewBooking) {
     const slot = slots.find((s) => s.minutes === input.minutes);
     if (!slot) throw new Refusal("taken");
 
-    const settings = await tx.siteSettings.findUniqueOrThrow({ where: { id: 1 } });
     const client = await clientFor(tx, input);
-    return tx.booking.create({
+    const booking = await tx.booking.create({
       data: {
         id: input.requestId,
         reference: await newReference(tx),
@@ -101,17 +107,17 @@ export async function createBooking(input: NewBooking) {
         endsAt: new Date(slot.startsAt.getTime() + service.durationMin * 60_000),
         contactName: input.name,
         contactPhone: input.phone,
-        contactEmail: input.account?.email,
+        contactEmail: input.email ?? input.account?.email,
         serviceNames: Object.fromEntries(service.translations.map((t) => [t.locale, t.name])),
         priceSantim: service.priceSantim,
         durationMin: service.durationMin,
         locale: input.locale,
         clientNote: input.note,
-        ...(input.hold
+        ...(hold
           ? {
               status: "HELD" as const,
               holdExpiresAt: new Date(now.getTime() + HOLD_MINUTES * 60_000),
-              depositSantim: Math.round((service.priceSantim * settings.depositPercent) / 100),
+              depositSantim: deposit,
               depositTerms: {
                 changeCutoffMin: settings.changeCutoffMin,
                 refundBeforeCutoff: settings.refundBeforeCutoff,
@@ -122,5 +128,11 @@ export async function createBooking(input: NewBooking) {
           : { status: "CONFIRMED" as const }),
       },
     });
+    // A held visit is announced once its deposit has arrived.
+    if (!hold) {
+      await announceVisit(tx, "booked", booking, now);
+      await scheduleReminder(tx, booking, now);
+    }
+    return booking;
   });
 }

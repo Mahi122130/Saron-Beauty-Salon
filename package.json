@@ -16,6 +16,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx --conditions=react-server prisma/seed.ts",
     "admin:create": "tsx --conditions=react-server scripts/create-admin.ts",
+    "jobs": "node scripts/jobs.mjs",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
     "i18n:check": "tsx scripts/i18n-check.ts",

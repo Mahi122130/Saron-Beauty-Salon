@@ -2,9 +2,9 @@
 
 Website and online booking in English, Amharic and Afaan Oromo.
 
-**Status:** Phases 1 to 3 of 6 are built: accounts, the public pages and online booking with private links.
-Payments, booking messages and the dashboards come later. Until the dashboards exist, the salon cannot see new
-bookings on the website, so it must not go live yet.
+**Status:** Phases 1 to 4 of 6 are built: accounts, the public pages, online booking with private links, deposits
+with test payments, and booking emails. The dashboards come next. Until they exist, the salon cannot see new bookings
+or return deposits on the website, so it must not go live yet.
 
 ## Set up
 
@@ -16,7 +16,7 @@ docker compose up -d --wait
 cp .env.example .env
 ```
 
-In `.env`, fill in `BETTER_AUTH_SECRET` (the file shows how to create one) and `SEED_USER_PASSWORD` (at
+In `.env`, fill in `BETTER_AUTH_SECRET` and `JOB_SECRET` (the file shows how to create them) and `SEED_USER_PASSWORD` (at
 least 10 characters). Then:
 
 ```sh
@@ -27,6 +27,22 @@ npm run dev
 
 - Website: http://localhost:3100
 - Emails sent by the website: http://localhost:18025
+
+Booking emails, reminders and the release of unpaid times need a second window that stays open:
+
+```sh
+npm run jobs
+```
+
+### Try a deposit
+
+Set `PAYMENT_MODE=mock` in `.env`, restart the website and switch deposits on in the local database:
+
+```sh
+docker compose exec db psql -U saron -c 'UPDATE "SiteSettings" SET "depositsEnabled" = true'
+```
+
+The payment step then opens a test page where no money moves. This never works on the live site.
 
 Sample accounts, all with your `SEED_USER_PASSWORD`: `admin@example.com`, `hanna@example.com` (stylist)
 and `client@example.com`.
@@ -48,7 +64,7 @@ Browser (/en, /am, /om)
    |
 Next.js app: pages, server actions, sign-in
    |
-src/server: booking, accounts, content, email, rate limits
+src/server: booking, payments, messages, accounts, content
    |                              |
 PostgreSQL                        SMTP server
 ```

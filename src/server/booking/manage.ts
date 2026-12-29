@@ -1,6 +1,10 @@
 import "server-only";
 import type { AppLocale } from "@/i18n/routing";
+import { changeUntil as lastChange, isRefundable } from "@/lib/deposit";
 import { getDb } from "../db";
+import { announceVisit, scheduleReminder, stopReminders } from "../messages/queue";
+import { checkBookingPayments } from "../payments/deposits";
+import { markRefundDue } from "../payments/settle";
 import { readManageToken } from "./link";
 import { bookableStylists, findSlots, type Db } from "./slots";
 import { changeBooking, lockStylists, Refusal } from "./transaction";
@@ -14,13 +18,17 @@ export async function openManageLink(token: string, locale: AppLocale, now = new
   const [booking, settings] = await Promise.all([
     getDb().booking.findUnique({
       where: { id: link.id, manageTokenVersion: link.version },
-      include: { stylist: { select: { slug: true, translations: { where: { locale }, select: { name: true } } } } },
+      include: {
+        stylist: { select: { slug: true, translations: { where: { locale }, select: { name: true } } } },
+        payments: { where: { purpose: "DEPOSIT" }, orderBy: { createdAt: "desc" }, select: { status: true, amountSantim: true } },
+      },
     }),
     getDb().siteSettings.findUniqueOrThrow({ where: { id: 1 }, select: { changeCutoffMin: true } }),
   ]);
   if (!booking) return null;
-  const { stylist, serviceNames, ...visit } = booking;
-  const changeUntil = new Date(visit.startsAt.getTime() - settings.changeCutoffMin * 60_000);
+  const { stylist, serviceNames, payments, ...visit } = booking;
+  const changeUntil = lastChange(visit.startsAt, visit.depositTerms, settings.changeCutoffMin);
+  const total = (status: "PAID" | "REFUND_DUE" | "REFUNDED") => payments.filter((p) => p.status === status).reduce((sum, p) => sum + p.amountSantim, 0);
   const status = visit.status === "HELD" && visit.holdExpiresAt! <= now ? ("EXPIRED" as const) : visit.status;
   const inTime = now < changeUntil;
   return {
@@ -31,6 +39,16 @@ export async function openManageLink(token: string, locale: AppLocale, now = new
     durationMin: visit.durationMin,
     priceSantim: visit.priceSantim,
     contactName: visit.contactName,
+    hasEmail: visit.contactEmail !== null,
+    holdExpiresAt: status === "HELD" ? visit.holdExpiresAt : null,
+    deposit: {
+      askedSantim: visit.depositSantim,
+      paidSantim: total("PAID"),
+      refundDueSantim: total("REFUND_DUE"),
+      refundedSantim: total("REFUNDED"),
+      lastFailed: payments[0]?.status === "FAILED",
+      isRefundable: isRefundable(visit.depositTerms, { by: "CLIENT", at: now, startsAt: visit.startsAt }),
+    },
     serviceId: visit.serviceId,
     serviceName: (serviceNames as Record<string, string>)[locale] ?? "",
     anyStylist: visit.anyStylist,
@@ -43,6 +61,13 @@ export async function openManageLink(token: string, locale: AppLocale, now = new
   };
 }
 
+/** For the pages a client comes back to after paying: looks up an open payment first. */
+export async function openPaidVisit(token: string, locale: AppLocale) {
+  const link = readManageToken(token);
+  if (link) await checkBookingPayments(link.id);
+  return openManageLink(token, locale);
+}
+
 export type Visit = NonNullable<Awaited<ReturnType<typeof openManageLink>>>;
 
 /** Reads the booking again under a lock, so that a link replaced a moment ago no longer works. */
@@ -53,17 +78,11 @@ async function lockVisit(tx: Db, token: string, now: Date) {
   const booking = await tx.booking.findUnique({ where: { id: link.id, manageTokenVersion: link.version } });
   if (!booking) throw new Refusal("invalid");
   const { changeCutoffMin } = await tx.siteSettings.findUniqueOrThrow({ where: { id: 1 } });
-  const inTime = now.getTime() < booking.startsAt.getTime() - changeCutoffMin * 60_000;
+  const inTime = now < lastChange(booking.startsAt, booking.depositTerms, changeCutoffMin);
   return { booking, inTime };
 }
 
-const stopReminders = (tx: Db, bookingId: string, now: Date) =>
-  tx.message.updateMany({
-    where: { bookingId, status: "QUEUED", dedupeKey: { startsWith: "reminder:" } },
-    data: { status: "CANCELLED", cancelledAt: now },
-  });
-
-/** Cancelling twice changes nothing the second time. */
+/** Cancelling twice changes nothing the second time. A paid deposit follows the terms the client accepted. */
 export async function cancelVisit(token: string, now = new Date()) {
   return changeBooking<void, Change>(async (tx) => {
     const { booking, inTime } = await lockVisit(tx, token, now);
@@ -72,6 +91,12 @@ export async function cancelVisit(token: string, now = new Date()) {
     if (!inTime) throw new Refusal("tooLate");
     await tx.booking.update({ where: { id: booking.id }, data: { status: "CANCELLED", cancelledAt: now, cancelledBy: "CLIENT" } });
     await stopReminders(tx, booking.id, now);
+    if (isRefundable(booking.depositTerms, { by: "CLIENT", at: now, startsAt: booking.startsAt })) {
+      const paid = await tx.payment.findMany({ where: { bookingId: booking.id, purpose: "DEPOSIT", status: "PAID" } });
+      for (const payment of paid) await markRefundDue(tx, payment, "CANCELLED_IN_TIME");
+    }
+    // Someone who left before paying already knows, and never had a booked visit.
+    if (booking.status === "CONFIRMED") await announceVisit(tx, "cancelled", booking, now);
   });
 }
 
@@ -102,7 +127,7 @@ export async function moveVisit(
     if (!slot) throw new Refusal("taken");
     // With "any stylist" the client keeps the one they have, if possible.
     const stylistId = slot.stylistIds.includes(booking.stylistId) ? booking.stylistId : slot.stylistIds[0]!;
-    await tx.booking.update({
+    const moved = await tx.booking.update({
       where: { id: booking.id },
       data: {
         stylistId,
@@ -112,6 +137,8 @@ export async function moveVisit(
       },
     });
     await stopReminders(tx, booking.id, now);
+    await announceVisit(tx, "moved", moved, now);
+    await scheduleReminder(tx, moved, now);
   });
 }
 
