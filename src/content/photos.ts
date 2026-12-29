@@ -7,6 +7,7 @@ import colour from "@/assets/photos/colour.jpg";
 import colourCutout from "@/assets/photos/colour-cutout.webp";
 import cornrows from "@/assets/photos/cornrows.jpg";
 import curls from "@/assets/photos/curls.jpg";
+import interior from "@/assets/photos/interior.jpg";
 import pin from "@/assets/photos/pin.jpg";
 import portrait from "@/assets/photos/portrait.jpg";
 import profile from "@/assets/photos/profile.jpg";
@@ -115,6 +116,13 @@ export const photos = {
     photographer: "Gabriela Brasiliano",
     source: "https://www.pexels.com/photo/smiling-woman-with-curly-hair-in-soft-lighting-33202157/",
     license: PEXELS,
+  },
+  /** This license asks for the credit that About shows under the photo. */
+  interior: {
+    image: interior,
+    photographer: "Anna Tesar",
+    source: "https://www.flickr.com/photos/41894140117@N01/6846513858",
+    license: "https://creativecommons.org/licenses/by/2.0/",
   },
 } satisfies Record<string, Photo>;
 

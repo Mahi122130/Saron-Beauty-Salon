@@ -3,8 +3,9 @@
 All photos are stock placeholders. None of them shows Saron Hair Salon, its work, team or clients, and the
 website says so wherever they appear. Replace them with the salon's own photos before or after launch.
 
-Checked on 27 December 2026. Both licenses allow free commercial use and editing without attribution. Pexels
-also forbids implying that people in a photo endorse the business.
+Checked on 27 December 2026, `interior.jpg` on 29 December 2026. The Pexels and Unsplash licenses allow free
+commercial use and editing without attribution. Pexels also forbids implying that people in a photo endorse the
+business. CC BY 2.0 allows the same, but only with the credit and links shown under `interior.jpg` on About.
 
 | File | Photographer | Source | License |
 | --- | --- | --- | --- |
@@ -23,8 +24,9 @@ also forbids implying that people in a photo endorse the business.
 | `profile.jpg` | Mikhail Nilov | [Pexels 6932096](https://www.pexels.com/photo/close-up-photo-of-a-woman-with-afro-hair-6932096/) | [Pexels](https://www.pexels.com/license/) |
 | `colour.jpg` | Gabriela Brasiliano | [Pexels 33202157](https://www.pexels.com/photo/smiling-woman-with-curly-hair-in-soft-lighting-33202157/) | [Pexels](https://www.pexels.com/license/) |
 | `colour-cutout.webp` | Gabriela Brasiliano | [Pexels 33202157](https://www.pexels.com/photo/smiling-woman-with-curly-hair-in-soft-lighting-33202157/) | [Pexels](https://www.pexels.com/license/) |
+| `interior.jpg` | Anna Tesar | [Flickr 6846513858](https://www.flickr.com/photos/41894140117@N01/6846513858) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 
 Files are in `src/assets/photos/`, resized and compressed, otherwise unedited, except that the background
-of `colour-cutout.webp` was removed. Where the source page names a
+of `colour-cutout.webp` was removed and `interior.jpg` was cropped. Where the source page names a
 place: `curls.jpg` was taken in Berrien Springs, United States, `pin.jpg` in Jos, Nigeria, and
 `smile.jpg` in São Paulo, Brazil.

@@ -43,9 +43,10 @@ The live site hides itself from search engines until both numbers are replaced.
 
 ## Photos (stock placeholders)
 
-- [ ] Replace the 14 stock photos with the salon's own, with written consent from anyone recognisable. They are on
+- [ ] Replace the 15 stock photos with the salon's own, with written consent from anyone recognisable. They are on
       Home, Services, Gallery and About. Photos of services, stylists and
-      the gallery are changed in the admin; the others are in `src/content/photos.ts`. Sources are in `PHOTO_CREDITS.md`. Keep the notes about stock photos on
+      the gallery are changed in the admin; the others are in `src/content/photos.ts`. Sources are in `PHOTO_CREDITS.md`. The first one to replace is
+      `interior.jpg` on About, which shows another salon. Keep the notes about stock photos on
       those pages, and in the terms, until every stock photo is gone.
 
 ## Booking rules (samples)

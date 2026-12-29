@@ -68,7 +68,8 @@
     "colour": "Smiling woman with bouncy, copper-toned curls",
     "colourCutout": "Smiling woman with bouncy, copper-toned curls",
     "profile": "Woman in profile with a rounded afro and a feather earring, against pink",
-    "smile": "Smiling woman touching her full, dark curls against a bright pink background"
+    "smile": "Smiling woman touching her full, dark curls against a bright pink background",
+    "interior": "Dark red salon chairs in front of wash basins, mirrors and wood panels"
   },
   "Auth": {
     "signIn": "Sign in",
@@ -724,6 +725,8 @@
     "factServices": "services to choose from",
     "factDays": "days a week",
     "factLanguages": "languages",
+    "homeTitle": "Our home is in Legetafo",
+    "homeNote": "Example photo, not our own salon. Photo: <photo>Anna Tesar</photo>, <license>CC BY 2.0</license>, cropped.",
     "planTitle": "Easy to plan",
     "point1Title": "Prices you can see",
     "point1Body": "Every service on this website shows its price in birr before you book.",
