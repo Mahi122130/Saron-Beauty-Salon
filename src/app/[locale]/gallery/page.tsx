@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { ClosingCall } from "@/components/closing-call";
+import { Facts } from "@/components/facts";
 import { Photo } from "@/components/photo";
 import { PhotoColumns, PhotoWall } from "@/components/photo-wall";
 import { StoredPhoto } from "@/components/stored-photo";
@@ -27,8 +28,6 @@ const WALL: { name: PhotoName; kind: (typeof KINDS)[number]; position?: string }
   { name: "portrait", kind: "natural", position: "object-[50%_20%]" },
 ];
 const SIZES = "(min-width: 76rem) 15rem, (min-width: 64rem) 21vw, 46vw";
-/** Two photos can have the same source, such as one with and one without its background. */
-const CREDITS = [...new Map(Object.values(photos).map((p) => [p.source, p])).values()];
 
 export default async function GalleryPage() {
   const [t, salon, { own, showsStock }] = await Promise.all([getTranslations("Gallery"), getTranslations("Salon"), getGallery(await getLocale())]);
@@ -82,18 +81,7 @@ export default async function GalleryPage() {
           </div>
         </section>
       )}
-      {showsStock && <section className="page py-12 lg:py-16">
-        <h2 className="font-sans text-lg font-semibold">{t("credits")}</h2>
-        <ul className="mt-2 flex flex-wrap gap-x-6">
-          {CREDITS.map(({ photographer, source }) => (
-            <li key={source}>
-              <a href={source} className="flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline">
-                {photographer}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>}
+      <Facts />
       <ClosingCall />
     </>
   );

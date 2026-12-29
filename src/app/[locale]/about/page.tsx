@@ -1,31 +1,22 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { ClosingCall } from "@/components/closing-call";
+import { Facts } from "@/components/facts";
 import { ChatIcon, ClockIcon, TagIcon } from "@/components/icons";
 import { Photo } from "@/components/photo";
 import { StructuredData } from "@/components/structured-data";
 import { Link } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
-import { getActiveServices, getOpening, getSiteInfo } from "@/server/content";
+import { getSiteInfo } from "@/server/content";
 import { pageMetadata } from "@/server/seo";
 
 export const generateMetadata = () => pageMetadata("About", "/about");
 
 export default async function AboutPage() {
-  const locale = await getLocale();
-  const [t, salon, common, site, services, opening] = await Promise.all([
+  const [t, salon, common, site] = await Promise.all([
     getTranslations("About"),
     getTranslations("Salon"),
     getTranslations("Common"),
-    getSiteInfo(locale),
-    getActiveServices(locale),
-    getOpening(new Date()),
+    getSiteInfo(await getLocale()),
   ]);
-  // Counted from what the salon has entered, never claims.
-  const facts = [
-    [services.length, t("factServices")],
-    [opening.hours.length, t("factDays")],
-    [routing.locales.length, t("factLanguages")],
-  ] as const;
   const points = [
     { icon: <TagIcon />, title: t("point1Title"), body: t("point1Body") },
     { icon: <ClockIcon />, title: t("point2Title"), body: t("point2Body") },
@@ -64,16 +55,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="on-dark bg-deep text-white">
-        <dl className="page grid py-6 sm:grid-cols-3 sm:py-12">
-          {facts.map(([count, label]) => (
-            <div key={label} className="flex flex-row-reverse items-center justify-end gap-5 py-4 sm:flex-col-reverse sm:justify-start sm:gap-2 sm:border-l sm:border-plum sm:px-4 sm:py-0 sm:text-center sm:first:border-l-0">
-              <dt className="text-rose">{label}</dt>
-              <dd className="min-w-12 font-serif text-display">{count}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <Facts />
 
       <section className="page section">
         <h2 className="text-title">{t("planTitle")}</h2>

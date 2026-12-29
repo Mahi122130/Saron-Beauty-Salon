@@ -23,7 +23,7 @@ test.each([
   ["deep", "white"], ["deep", "blush"], ["deep", "rose"], ["deep", "petal"],
   ["plum", "white"], ["plum", "blush"], ["plum", "rose"], ["plum", "petal"],
   ["mauve", "white"], ["mauve", "blush"],
-  ["white", "plum"], ["white", "deep"], ["rose", "deep"],
+  ["white", "plum"], ["white", "deep"], ["white", "berry"], ["rose", "deep"],
   ["danger", "white"], ["danger", "blush"], ["success", "white"],
 ])("%s text on %s has enough contrast (4.5:1)", (text, background) =>
   expect(ratio(text, background)).toBeGreaterThanOrEqual(4.5));
