@@ -54,7 +54,7 @@ The app runs on port 3100, PostgreSQL on 5433, and the mail catcher inbox is htt
 
 ## Design
 - Soft, feminine, modern and premium. Original work, never a copy of an existing site.
-- Tokens are in `src/app/globals.css`: white and blush backgrounds, rose tint, plum for buttons and links, deep
+- Tokens are in `src/app/globals.css`: white and blush backgrounds, rose tint, petal pink header, plum for buttons and links, deep
   plum for text and the footer. No beige, brown or gold. Sections alternate white, blush and rose, with one deep
   plum section. Every text and background pair is listed in `tests/unit/contrast.test.ts` and passes WCAG AA.
 - Prata for headings, Instrument Sans for the rest, matching Noto Ethiopic for Amharic. Body text is at least

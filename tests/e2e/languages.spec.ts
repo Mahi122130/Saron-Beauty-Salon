@@ -46,7 +46,7 @@ for (const locale of ["en", "am", "om"] as const) {
     for (const l of ["en", "am", "om"]) {
       await expect(page.locator(`link[rel=alternate][hreflang=${l}]`)).toHaveAttribute("href", new RegExp(`/${l}$`));
     }
-    await expect(page.locator("#services li")).toHaveCount(4);
+    await expect(page.locator("#services li")).toHaveCount(6);
     await expect(page.locator("#stylists").getByText(messages[locale].Salon.sample, { exact: true })).toHaveCount(3);
     await page.goto(`/${locale}/register`);
     await page.locator("main form button[type=submit]").click();
@@ -71,6 +71,17 @@ test("Home is honest about photos, and Book now is always in reach and leads to 
     await expect(page.locator("main a[href^='https://wa.me/']")).toBeVisible();
     await expect(page.locator(".booking-bar")).toBeHidden();
   }
+});
+
+test("the buttons above the services on Home show one kind at a time", async ({ page }) => {
+  await page.goto("/en");
+  await page.getByRole("button", { name: en.Home.filterCare }).click();
+  await expect(page.locator("#services li")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: en.Home.filterCare })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: en.Home.filterAll }).click();
+  await expect(page.locator("#services li")).toHaveCount(6);
+  await page.locator("#services li a").nth(2).click();
+  await expect(page).toHaveURL(/\/en\/book\?service=/);
 });
 
 test("See all services opens the Services page with every service", async ({ page }) => {

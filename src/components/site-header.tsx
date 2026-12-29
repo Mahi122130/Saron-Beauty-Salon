@@ -15,24 +15,28 @@ export const MENU = [
 
 export function SiteHeader() {
   const t = useTranslations("Common");
+  const menuLink = ([key, href]: (typeof MENU)[number]) => (
+    <NavLink key={key} href={href} className="flex min-h-11 min-w-11 items-center justify-center hover:text-plum">
+      {t(key)}
+    </NavLink>
+  );
   return (
-    <header className="relative z-20 bg-white">
-      <div className="page flex items-center justify-between gap-x-3 py-3 lg:gap-x-6 lg:py-4">
-        <Link href="/" className="min-w-0 py-2.5 font-serif text-xl leading-snug 2xl:text-2xl">
+    <header className="relative z-20 rounded-b-[1.75rem] bg-petal">
+      <div className="mx-auto flex max-w-[90rem] items-center justify-between gap-x-3 px-5 py-3 sm:px-10 lg:gap-x-6">
+        <nav aria-label={t("mainNavigation")} className="hidden min-w-max flex-1 basis-0 items-center gap-x-5 nav:flex 2xl:gap-x-7">
+          {MENU.slice(0, 3).map(menuLink)}
+        </nav>
+        <Link href="/" className="min-w-0 py-2.5 font-serif text-xl leading-snug nav:text-center 2xl:text-2xl">
           {t("salonName")}
         </Link>
-        <nav aria-label={t("mainNavigation")} className="hidden shrink-0 items-center gap-x-4 nav:flex 2xl:gap-x-7">
-          {MENU.map(([key, href]) => (
-            <NavLink key={key} href={href} className="flex min-h-11 min-w-11 items-center justify-center hover:text-plum">
-              {t(key)}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="flex shrink-0 items-center gap-1 lg:gap-4">
+        <div className="flex shrink-0 items-center justify-end gap-1 lg:gap-4 nav:min-w-max nav:flex-1 nav:basis-0">
+          <nav aria-label={t("visit")} className="hidden items-center gap-x-5 nav:flex 2xl:gap-x-7">
+            {MENU.slice(3).map(menuLink)}
+          </nav>
           <Suspense>
             <LanguageSwitcher />
           </Suspense>
-          <Link href="/book" className="btn hidden lg:inline-flex">
+          <Link href="/book" className="btn hidden bg-deep hover:bg-plum lg:inline-flex">
             {t("bookNow")}
           </Link>
           <MobileMenu>

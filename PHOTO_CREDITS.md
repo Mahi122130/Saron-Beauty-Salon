@@ -22,7 +22,9 @@ also forbids implying that people in a photo endorse the business.
 | `pin.jpg` | Chidi Young | [Pexels 31141639](https://www.pexels.com/photo/elegant-bride-getting-ready-for-wedding-ceremony-31141639/) | [Pexels](https://www.pexels.com/license/) |
 | `profile.jpg` | Mikhail Nilov | [Pexels 6932096](https://www.pexels.com/photo/close-up-photo-of-a-woman-with-afro-hair-6932096/) | [Pexels](https://www.pexels.com/license/) |
 | `colour.jpg` | Gabriela Brasiliano | [Pexels 33202157](https://www.pexels.com/photo/smiling-woman-with-curly-hair-in-soft-lighting-33202157/) | [Pexels](https://www.pexels.com/license/) |
+| `colour-cutout.webp` | Gabriela Brasiliano | [Pexels 33202157](https://www.pexels.com/photo/smiling-woman-with-curly-hair-in-soft-lighting-33202157/) | [Pexels](https://www.pexels.com/license/) |
 
-Files are in `src/assets/photos/`, resized and compressed, otherwise unedited. Where the source page names a
+Files are in `src/assets/photos/`, resized and compressed, otherwise unedited, except that the background
+of `colour-cutout.webp` was removed. Where the source page names a
 place: `curls.jpg` was taken in Berrien Springs, United States, `pin.jpg` in Jos, Nigeria, and
 `smile.jpg` in São Paulo, Brazil.
