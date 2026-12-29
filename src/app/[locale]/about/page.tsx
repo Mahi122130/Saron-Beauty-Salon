@@ -1,5 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { ClosingCall } from "@/components/closing-call";
+import { BookingBand } from "@/components/booking-band";
+import { Facts } from "@/components/facts";
+import { FlowerBadge, FlowerBranch } from "@/components/flowers";
+import { ChatIcon, ClockIcon, TagIcon } from "@/components/icons";
 import { Photo } from "@/components/photo";
 import { StructuredData } from "@/components/structured-data";
 import { Link } from "@/i18n/navigation";
@@ -9,45 +12,85 @@ import { pageMetadata } from "@/server/seo";
 export const generateMetadata = () => pageMetadata("About", "/about");
 
 export default async function AboutPage() {
-  const [t, salon, common, site] = await Promise.all([
+  const [t, common, site] = await Promise.all([
     getTranslations("About"),
-    getTranslations("Salon"),
     getTranslations("Common"),
     getSiteInfo(await getLocale()),
   ]);
   const points = [
-    [t("point1Title"), t("point1Body")],
-    [t("point2Title"), t("point2Body")],
-    [t("point3Title"), t("point3Body")],
+    { icon: <TagIcon />, title: t("point1Title"), body: t("point1Body") },
+    { icon: <ClockIcon />, title: t("point2Title"), body: t("point2Body") },
+    { icon: <ChatIcon />, title: t("point3Title"), body: t("point3Body") },
   ];
   return (
     <>
       <StructuredData />
-      <div className="page pt-4 lg:pt-8">
-        <div className="frame aspect-5/4 rounded-4xl sm:aspect-2/1 lg:aspect-[3/1]">
-          <Photo name="brush" priority sizes="(min-width: 76rem) 75rem, 94vw" className="object-[40%_50%]" />
-        </div>
-        <div className="relative mx-3 -mt-16 rounded-4xl bg-white p-6 shadow-soft sm:p-10 lg:mx-auto lg:-mt-24 lg:max-w-[52rem] lg:p-12">
-          <h1 className="text-display">{t("title")}</h1>
-          {site && <p className="mt-6 max-w-[40rem] text-lead">{site.aboutText}</p>}
-          <Link href="/contact" className="btn btn-line mt-8">
-            {common("visit")}
-          </Link>
-        </div>
-        <p className="mt-6 text-sm text-mauve lg:mx-auto lg:max-w-[52rem]">{salon("stockShort")}</p>
-      </div>
-      <section className="page section grid gap-x-20 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
-        <h2 className="text-title">{t("planTitle")}</h2>
-        <dl>
-          {points.map(([title, body]) => (
-            <div key={title} className="grid gap-x-10 gap-y-2 border-t border-rose py-7 first:border-t-0 first:pt-0 sm:grid-cols-2 lg:first:pt-2">
-              <dt className="font-serif text-item">{title}</dt>
-              <dd className="text-mauve">{body}</dd>
+      <section className="-mt-7 overflow-hidden bg-rose pt-7">
+        <div className="page grid items-center gap-x-16 gap-y-12 py-12 md:grid-cols-2 lg:py-16">
+          <div>
+            <h1 className="text-display">{t("title")}</h1>
+            {site && <p className="mt-6 max-w-[34rem] text-lead">{site.aboutText}</p>}
+            <div className="mt-8 flex flex-wrap gap-3 max-sm:*:grow">
+              <Link href="/book" className="btn">
+                {common("bookNow")}
+              </Link>
+              <Link href="/contact" className="btn btn-line">
+                {common("visit")}
+              </Link>
             </div>
-          ))}
-        </dl>
+          </div>
+          <div>
+            <div className="relative mx-auto w-full max-w-[30rem] pb-10 pl-[22%]">
+              <div className="frame arch">
+                <Photo name="pin" priority sizes="(min-width: 48rem) 24rem, 72vw" className="object-[62%_50%]" />
+              </div>
+              <div className="absolute bottom-0 left-0 w-[44%] rounded-b-[2.25rem] rounded-t-full bg-rose p-2">
+                <div className="frame arch">
+                  <Photo name="brush" sizes="(min-width: 48rem) 13rem, 40vw" className="object-[45%_50%]" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
-      <ClosingCall />
+
+      <Facts />
+
+      <section className="page pt-12 lg:pt-16">
+        <div className="on-dark relative overflow-clip rounded-4xl bg-deep text-white">
+          <div className="zoom relative aspect-3/2 overflow-clip md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[72%]">
+            <Photo name="interior" sizes="(min-width: 48rem) 50rem, 100vw" />
+            <div className="absolute inset-0 bg-linear-to-t from-deep to-transparent to-40% md:bg-linear-to-r md:to-55%" />
+          </div>
+          <div className="relative px-6 pt-4 pb-8 sm:px-10 md:flex md:min-h-[25rem] md:items-center md:py-10 lg:px-14">
+            <div className="rise md:w-[36%]">
+              <h2 className="text-title">{t("homeTitle")}</h2>
+              {site && <p className="mt-4 text-lead text-rose">{site.address}</p>}
+              <Link href="/contact" className="btn mt-7">
+                {common("visit")}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="relative overflow-clip bg-linear-to-b from-white to-blush">
+        <FlowerBranch className="top-0 -right-20 w-44 -scale-x-100 sm:w-56 lg:top-6 lg:right-(--branch) lg:w-80" />
+        <FlowerBranch className="-bottom-16 -left-20 hidden w-56 md:block lg:-bottom-24 lg:left-(--branch) lg:w-80" />
+        <div className="page section relative">
+          <h2 className="text-title max-md:pr-20">{t("planTitle")}</h2>
+          <ul className="mt-8 grid gap-5 md:grid-cols-3 lg:mt-10 lg:gap-6">
+            {points.map(({ icon, title, body }) => (
+              <li key={title} className="rise lift rounded-4xl bg-white p-7 shadow-pink ring-1 ring-rose lg:p-9">
+                <FlowerBadge>{icon}</FlowerBadge>
+                <h3 className="mt-6 text-item">{title}</h3>
+                <p className="mt-3 text-mauve">{body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <BookingBand />
     </>
   );
 }

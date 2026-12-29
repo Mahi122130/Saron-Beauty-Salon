@@ -6,10 +6,10 @@ export const choiceClass =
   "flex h-full min-h-16 items-center justify-between gap-4 rounded-3xl border border-mauve px-5 py-4 hover:border-plum hover:bg-rose";
 
 export async function StylistChoice({ stylists, href }: {
-  stylists: readonly { slug: string; name: string; isSample: boolean }[];
+  stylists: readonly { slug: string; name: string }[];
   href: (stylist: string) => string;
 }) {
-  const [t, salon] = await Promise.all([getTranslations("Book"), getTranslations("Salon")]);
+  const t = await getTranslations("Book");
   return (
     <ul className="mt-6 grid gap-3 sm:grid-cols-2">
       <li className="sm:col-span-2">
@@ -24,7 +24,6 @@ export async function StylistChoice({ stylists, href }: {
         <li key={s.slug}>
           <Link href={href(s.slug)} prefetch={false} className={choiceClass}>
             <span className="font-semibold">{s.name}</span>
-            {s.isSample && <span className="rounded-full bg-blush px-3 py-0.5 text-sm font-semibold text-plum">{salon("sample")}</span>}
           </Link>
         </li>
       ))}

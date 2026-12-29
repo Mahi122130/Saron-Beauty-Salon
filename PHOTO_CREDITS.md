@@ -3,8 +3,9 @@
 All photos are stock placeholders. None of them shows Saron Hair Salon, its work, team or clients, and the
 website says so wherever they appear. Replace them with the salon's own photos before or after launch.
 
-Checked on 27 December 2026. Both licenses allow free commercial use and editing without attribution. Pexels
-also forbids implying that people in a photo endorse the business.
+Checked on 27 December 2026, `interior.jpg` on 29 December 2026. The Pexels and Unsplash licenses allow free
+commercial use and editing without attribution. Pexels also forbids implying that people in a photo endorse the
+business. CC BY 2.0 allows the same, but only with the credit and links shown on the Terms page under Photos.
 
 | File | Photographer | Source | License |
 | --- | --- | --- | --- |
@@ -23,8 +24,12 @@ also forbids implying that people in a photo endorse the business.
 | `profile.jpg` | Mikhail Nilov | [Pexels 6932096](https://www.pexels.com/photo/close-up-photo-of-a-woman-with-afro-hair-6932096/) | [Pexels](https://www.pexels.com/license/) |
 | `colour.jpg` | Gabriela Brasiliano | [Pexels 33202157](https://www.pexels.com/photo/smiling-woman-with-curly-hair-in-soft-lighting-33202157/) | [Pexels](https://www.pexels.com/license/) |
 | `colour-cutout.webp` | Gabriela Brasiliano | [Pexels 33202157](https://www.pexels.com/photo/smiling-woman-with-curly-hair-in-soft-lighting-33202157/) | [Pexels](https://www.pexels.com/license/) |
+| `interior.jpg` | Shixart1985 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Interior_view_of_modern_beauty_salon.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| `wash.jpg` | Jonathan L. Correa, U.S. Navy | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Flickr_-_Official_U.S._Navy_Imagery_-_An_officer_shampoos_the_hair_of_a_Sailor_in_the_new_beauty_salon_aboard_USS_Iwo_Jima..jpg) | Public domain |
 
 Files are in `src/assets/photos/`, resized and compressed, otherwise unedited, except that the background
-of `colour-cutout.webp` was removed. Where the source page names a
+of `colour-cutout.webp` was removed and that
+`interior.jpg` and `wash.jpg` were cropped, `wash.jpg` so that nobody can
+be recognised. `wash.jpg` was also made brighter. Where the source page names a
 place: `curls.jpg` was taken in Berrien Springs, United States, `pin.jpg` in Jos, Nigeria, and
 `smile.jpg` in São Paulo, Brazil.

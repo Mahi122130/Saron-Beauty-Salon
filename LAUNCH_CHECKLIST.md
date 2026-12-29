@@ -33,20 +33,21 @@ The live site hides itself from search engines until both numbers are replaced.
 - [ ] Service descriptions
 - [ ] Service in the small card at the top of Home (sample choice): braids
 
-## Stylists (samples, not real people)
+## Stylists
 
-- [ ] Replace Hanna, Meron and Chaltu with the real stylists, their profiles and photos. The "Sample" label on Home
-      disappears for each stylist when the profile text is changed
-- [ ] Which services each stylist offers
+- [ ] The names Alem, Nardos, Makeda and Swenet came from the owner. Confirm how each is written in Amharic
+- [ ] A photo and a few words about each stylist, with their consent (until then: an initial and one plain line)
+- [ ] Which services each stylist offers (samples)
 - [ ] A sign-in for each stylist, made under Admin, Stylists, with their own email address
 - [ ] Each stylist's working hours (samples: the same as the salon's opening hours)
 
 ## Photos (stock placeholders)
 
-- [ ] Replace the 14 stock photos with the salon's own, with written consent from anyone recognisable. They are on
+- [ ] Replace the 16 stock photos with the salon's own, with written consent from anyone recognisable. They are on
       Home, Services, Gallery and About. Photos of services, stylists and
-      the gallery are changed in the admin; the others are in `src/content/photos.ts`. Sources are in `PHOTO_CREDITS.md`. Keep the notes about stock photos on
-      those pages, and in the terms, until every stock photo is gone.
+      the gallery are changed in the admin; the others are in `src/content/photos.ts`. Sources are in `PHOTO_CREDITS.md`. The first one to replace is
+      `interior.jpg` on About, which shows another salon. The footer no longer says
+      that the photos are stock pictures, so replace them before launch. Keep the note in the terms until every one is gone.
 
 ## Booking rules (samples)
 
@@ -129,4 +130,4 @@ Tick it only when that is true.
 - [ ] `APP_ENV=live`, with its own database and its own new secrets
 - [ ] `PAYMENT_MODE=disabled` until Chapa is ready
 - [ ] `npm run jobs` runs beside the website and starts again by itself after a restart
-- [ ] No sample accounts (`admin@example.com`, `hanna@example.com`, `client@example.com`)
+- [ ] No sample accounts (`admin@example.com`, `alem@example.com`, `client@example.com`)

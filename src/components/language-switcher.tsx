@@ -2,9 +2,9 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useRef } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
+import { Dropdown } from "./dropdown";
 import { ChevronIcon } from "./icons";
 
 // Each language is written in its own name, so people can find theirs from any page.
@@ -40,32 +40,17 @@ export function LanguageLinks({ className = "", linkClassName = "" }: { classNam
 export function LanguageSwitcher() {
   const t = useTranslations("Common");
   const current = useLocale();
-  const details = useRef<HTMLDetailsElement>(null);
-  const close = () => {
-    if (details.current) details.current.open = false;
-  };
   return (
-    <details
-      ref={details}
-      className="relative"
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && close()}
-      onKeyDown={(e) => {
-        if (e.key !== "Escape") return;
-        close();
-        details.current?.querySelector("summary")?.focus();
-      }}
+    <Dropdown
+      label={`${NAMES[current]}. ${t("language")}`}
+      button={
+        <>
+          {SHORT[current]}
+          <ChevronIcon />
+        </>
+      }
     >
-      <summary
-        aria-label={`${NAMES[current]}. ${t("language")}`}
-        className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center gap-1 rounded-full px-3 font-semibold hover:bg-rose [&::-webkit-details-marker]:hidden"
-      >
-        {SHORT[current]}
-        <ChevronIcon />
-      </summary>
-      <LanguageLinks
-        className="absolute top-full right-0 z-20 mt-2 w-max rounded-3xl bg-white p-3 shadow-soft ring-1 ring-rose"
-        linkClassName="px-4"
-      />
-    </details>
+      <LanguageLinks linkClassName="px-4" />
+    </Dropdown>
   );
 }

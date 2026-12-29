@@ -19,7 +19,7 @@ import { seedBusinessData } from "@/server/seed";
 const db = getDb();
 const MIN = 60_000;
 let service: { id: string; priceSantim: number };
-let meron: string;
+let nardos: string;
 let inbox: Email[] = [];
 
 /** A payment company whose answers the tests decide. */
@@ -55,7 +55,7 @@ beforeAll(async () => {
   await seedBusinessData();
   await db.siteSettings.update({ where: { id: 1 }, data: { depositsEnabled: true, email: "salon@example.com" } });
   service = await db.service.findUniqueOrThrow({ where: { slug: "braids" } });
-  meron = (await db.stylist.findUniqueOrThrow({ where: { slug: "meron" } })).id;
+  nardos = (await db.stylist.findUniqueOrThrow({ where: { slug: "nardos" } })).id;
   setPaymentProvider(provider);
   setEmailAdapter({ send: async (email) => void inbox.push(email) });
 });
@@ -85,7 +85,7 @@ let phones = 0;
 /** Each visit starts at 11:00 on that day, so that several compete for one time. */
 async function hold({ email = "almaz@example.com", deposit = true, minutes = 11 * 60, at = now } = {}) {
   const result = await createBooking({
-    requestId: randomUUID(), serviceId: service.id, stylistId: meron, date: DAY, minutes, priceSantim: service.priceSantim,
+    requestId: randomUUID(), serviceId: service.id, stylistId: nardos, date: DAY, minutes, priceSantim: service.priceSantim,
     name: "Depositor", phone: `+2517${String(10_000_000 + phones++)}`, email: email || undefined, locale: "en", now: at, ...(deposit && { depositSantim: 30000 }),
   });
   if (!result.ok) throw new Error(result.reason);
@@ -337,7 +337,7 @@ describe("emails", () => {
     expect(inbox).toHaveLength(1);
     const token = manageToken(await booking(id));
     expect(inbox[0]).toMatchObject({ to: "almaz@example.com", subject: expect.stringContaining("Your visit is booked") });
-    for (const text of ["Hello Depositor", "Braids", "11:00", "Meron", (await booking(id)).reference, token]) expect(inbox[0]!.text).toContain(text);
+    for (const text of ["Hello Depositor", "Braids", "11:00", "Nardos", (await booking(id)).reference, token]) expect(inbox[0]!.text).toContain(text);
     expect(JSON.stringify(await db.message.findMany())).not.toContain(token.split(".")[2]);
   });
 
@@ -355,7 +355,7 @@ describe("emails", () => {
   test("after moving away and back there is one reminder for the final time, and no news about the old one", async () => {
     const id = await plain();
     const token = manageToken(await booking(id));
-    for (const [i, minutes] of [14 * 60, 11 * 60].entries()) expect(await moveVisit(token, { stylistId: meron, date: DAY, minutes }, later(i + 1))).toMatchObject({ ok: true });
+    for (const [i, minutes] of [14 * 60, 11 * 60].entries()) expect(await moveVisit(token, { stylistId: nardos, date: DAY, minutes }, later(i + 1))).toMatchObject({ ok: true });
     const reminders = await db.message.findMany({ where: { bookingId: id, template: "reminder" } });
     expect(reminders.map((r) => r.status).sort()).toEqual(["CANCELLED", "QUEUED"]);
     await sendDueMessages(later(3));
@@ -396,7 +396,7 @@ describe("emails", () => {
 test("a held time is not offered, and is offered again once released", async () => {
   const id = await hold();
   const free = async (at: Date) =>
-    (await findSlots(db, { stylistIds: [meron], durationMin: 180, now: at, date: DAY })).some((s) => s.minutes === 11 * 60);
+    (await findSlots(db, { stylistIds: [nardos], durationMin: 180, now: at, date: DAY })).some((s) => s.minutes === 11 * 60);
   expect([await free(later(9)), await free(later(10))]).toEqual([false, true]);
   await releaseExpiredHolds(later(10));
   expect((await booking(id)).status).toBe("EXPIRED");

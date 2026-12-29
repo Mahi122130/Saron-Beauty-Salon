@@ -47,7 +47,7 @@ for (const locale of ["en", "am", "om"] as const) {
       await expect(page.locator(`link[rel=alternate][hreflang=${l}]`)).toHaveAttribute("href", new RegExp(`/${l}$`));
     }
     await expect(page.locator("#services li")).toHaveCount(6);
-    await expect(page.locator("#stylists").getByText(messages[locale].Salon.sample, { exact: true })).toHaveCount(3);
+    await expect(page.locator("#stylists h3")).toHaveCount(4);
     await page.goto(`/${locale}/register`);
     await page.locator("main form button[type=submit]").click();
     await expect(page.locator("#name-error")).toHaveText(messages[locale].FormErrors.nameRequired);
@@ -55,11 +55,10 @@ for (const locale of ["en", "am", "om"] as const) {
   });
 }
 
-test("Home is honest about photos, and Book now is always in reach and leads to the booking page", async ({ page }) => {
+test("Book now is always in reach and leads to the booking page", async ({ page }) => {
   for (const locale of ["en", "am", "om"] as const) {
     await page.goto(`/${locale}`);
     const t = messages[locale];
-    await expect(page.getByText(t.Salon.photoNote)).toBeVisible();
     await page.evaluate(() => window.scrollTo({ top: 1500, behavior: "instant" }));
     if (test.info().project.name === "mobile") {
       await expect(page.getByRole("link", { name: t.Common.bookNow }).last()).toBeInViewport();
@@ -84,6 +83,13 @@ test("the buttons above the services on Home show one kind at a time", async ({ 
   await expect(page).toHaveURL(/\/en\/book\?service=/);
 });
 
+test("the gallery shows one kind of photo at a time", async ({ page }) => {
+  await page.goto("/en/gallery");
+  await expect(page.locator("main .frame")).toHaveCount(13);
+  await page.getByRole("button", { name: en.Gallery.bridal }).click();
+  await expect(page.locator("main .frame")).toHaveCount(3);
+});
+
 test("See all services opens the Services page with every service", async ({ page }) => {
   await page.goto("/en");
   await page.getByRole("link", { name: en.Home.allServices }).click();
@@ -92,17 +98,18 @@ test("See all services opens the Services page with every service", async ({ pag
   await expect(page.locator("main article").first()).toContainText("500 ETB");
 });
 
-test("Privacy and Terms are marked as drafts, and photo pages say what the photos are", async ({ page }) => {
+test("Privacy and Terms are marked as drafts, and Terms says what the photos are", async ({ page }) => {
   for (const locale of ["en", "am", "om"] as const) {
     for (const path of ["privacy", "terms"]) {
       await page.goto(`/${locale}/${path}`);
       await expect(page.getByText(messages[locale].Legal.draftBody)).toBeVisible();
     }
     await expect(page.locator("#changes")).toContainText("4");
-    for (const [path, note] of [["gallery", "photoNote"], ["services", "stockShort"], ["about", "stockShort"]] as const) {
-      await page.goto(`/${locale}/${path}`);
-      await expect(page.getByText(messages[locale].Salon[note])).toBeVisible();
-    }
+    // The license of the salon photo on About asks for this credit.
+    await page.goto(`/${locale}/terms`);
+    await expect(page.locator("#photos")).toContainText(messages[locale].Terms.body7);
+    await expect(page.locator("#photos").getByRole("link", { name: "Shixart1985" })).toBeVisible();
+    await expect(page.locator("#photos").getByRole("link", { name: "CC BY 2.0" })).toBeVisible();
   }
 });
 
@@ -154,14 +161,35 @@ test("the language switcher keeps the page and remembers the choice", async ({ p
   await page.goto("/");
   await expect(page).toHaveURL(/\/en$/);
   await page.goto("/en/register");
-  await page.locator("header summary").click();
-  await page.locator("header details").getByRole("link", { name: "አማርኛ" }).click();
+  await page.locator("header summary").last().click();
+  await page.locator("header").getByRole("link", { name: "አማርኛ" }).click();
   await expect(page).toHaveURL(/\/am\/register$/);
   await expect(page.locator("h1")).toHaveText(am.Auth.register);
   await page.goto("/");
   await expect(page).toHaveURL(/\/am$/);
   const cookie = (await page.context().cookies()).find((c) => c.name === "NEXT_LOCALE");
   expect(cookie!.expires).toBeGreaterThan(Date.now() / 1000 + 300 * 24 * 3600);
+});
+
+test("a visitor chooses the colour of the site, and it stays on every page and in every language", async ({ page }) => {
+  await page.goto("/en");
+  const html = page.locator("html");
+  const button = (name: string) => page.locator("footer").getByRole("button", { name });
+  await expect(html).toHaveAttribute("data-colour", "pink");
+  await expect(button(en.Common.pink)).toHaveAttribute("aria-pressed", "true");
+  for (const colour of ["purple", "green", "blue"] as const) {
+    await button(en.Common[colour]).click();
+    await expect(html).toHaveAttribute("data-colour", colour);
+    await expect(button(en.Common[colour])).toHaveAttribute("aria-pressed", "true");
+    const { violations } = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+    expect(violations.map((v) => `${colour} ${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+  }
+  await page.locator("footer").getByRole("link", { name: "አማርኛ" }).click();
+  await expect(page).toHaveURL(/\/am$/);
+  await expect(html).toHaveAttribute("data-colour", "blue");
+  await page.goto("/om/services");
+  await expect(html).toHaveAttribute("data-colour", "blue");
+  await expect(button(om.Common.blue)).toHaveAttribute("aria-pressed", "true");
 });
 
 test("a new visitor gets the language of their browser", async ({ browser, baseURL }) => {
@@ -187,4 +215,13 @@ test("security headers are present and test sites stay out of search results", a
   expect(await (await request.get("/robots.txt")).text()).not.toContain("Sitemap");
   expect(await (await request.get("/sitemap.xml")).text()).not.toContain("<url>");
   expect((await request.get("/en/reset-password?token=x")).headers()["referrer-policy"]).toBe("no-referrer");
+});
+
+test("an open page asks for fresh content by itself when the salon opens or closes", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/en/contact");
+  await expect(page.locator("svg[data-open]")).toBeVisible();
+  const fresh = page.waitForRequest((request) => new URL(request.url()).pathname === "/en/contact" && request.headers()["rsc"] === "1");
+  await page.clock.runFor("24:00:00"); // every day has at least one change, so this passes it whatever the time is now
+  expect((await (await fresh).response())!.status()).toBe(200);
 });

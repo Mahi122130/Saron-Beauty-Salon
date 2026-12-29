@@ -109,37 +109,44 @@ export const services: { slug: string; priceEtb: number; durationMin: number; te
   },
 ];
 
-/** Home marks a stylist as a sample for as long as the profile still has this text. */
-export const sampleBio: Texts<string> = {
-  en: "Sample profile. The salon will add details before launch.",
-  am: "የናሙና መግለጫ። ሳሎኑ ከመክፈቱ በፊት ዝርዝሩን ይጨምራል።",
-  om: "Ibsa fakkeenyaa. Saaloonichi osoo hin eegalin bal'ina isaa ni dabala.",
+/** True for every stylist. The salon can write more about each of them in the admin. */
+export const stylistBio: Texts<string> = {
+  en: "Stylist at Saron Hair Salon",
+  am: "የሳሮን የፀጉር ሳሎን ባለሙያ",
+  om: "Ogeessa Saaloonii Rifeensaa Saaroon",
 };
 
+/** The real team. Which services each of them offers is still a sample. */
 export const stylists: { slug: string; names: Texts<string>; bio: Texts<string>; services: string[] }[] = [
   {
-    slug: "hanna",
-    names: { en: "Hanna", am: "ሐና", om: "Haannaa" },
-    bio: sampleBio,
+    slug: "alem",
+    names: { en: "Alem", am: "ዓለም", om: "Alem" },
+    bio: stylistBio,
     services: ["wash-and-blow-dry", "haircut-and-styling", "hair-colouring", "hair-treatment"],
   },
   {
-    slug: "meron",
-    names: { en: "Meron", am: "ሜሮን", om: "Meeroon" },
-    bio: sampleBio,
+    slug: "nardos",
+    names: { en: "Nardos", am: "ናርዶስ", om: "Nardos" },
+    bio: stylistBio,
     services: ["wash-and-blow-dry", "braids", "hair-treatment", "bridal-styling"],
   },
   {
-    slug: "chaltu",
-    names: { en: "Chaltu", am: "ጫልቱ", om: "Caaltuu" },
-    bio: sampleBio,
+    slug: "makeda",
+    names: { en: "Makeda", am: "ማኬዳ", om: "Makeda" },
+    bio: stylistBio,
     services: ["wash-and-blow-dry", "haircut-and-styling", "braids", "bridal-styling"],
+  },
+  {
+    slug: "swenet",
+    names: { en: "Swenet", am: "ሰውነት", om: "Swenet" },
+    bio: stylistBio,
+    services: ["wash-and-blow-dry", "haircut-and-styling", "hair-colouring", "hair-treatment"],
   },
 ];
 
 /** Sample sign-ins for development, tests and the demo site. Never created on the live site. */
 export const sampleUsers = [
   { email: "admin@example.com", name: "Sample Admin", role: "ADMIN" },
-  { email: "hanna@example.com", name: "Hanna", role: "STYLIST", stylistSlug: "hanna" },
+  { email: "alem@example.com", name: "Alem", role: "STYLIST", stylistSlug: "alem" },
   { email: "client@example.com", name: "Sample Client", role: "CLIENT" },
 ] as const;

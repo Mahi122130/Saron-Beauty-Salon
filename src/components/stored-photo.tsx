@@ -2,7 +2,7 @@ import Image from "next/image";
 import { servicePhotos } from "@/content/home";
 import { mediaUrl } from "@/lib/media";
 import { Photo } from "./photo";
-import { StylistArch } from "./stylist-arch";
+import { StylistInitial } from "./stylist-initial";
 
 type Look = { sizes: string; className?: string };
 
@@ -18,14 +18,11 @@ export function ServicePhoto({ service, priority, ...look }: { service: { slug: 
   return stock && <Photo name={stock} priority={priority} {...look} />;
 }
 
-/** For the note that every page with stock photos carries. */
-export const usesStock = (services: readonly { slug: string; image: string | null }[]) => services.some((s) => !s.image && servicePhotos[s.slug]);
-
 /** The stylist's portrait, or an initial. Never a stock photo of somebody else. */
 export function Portrait({ stylist, index, className, sizes }: { stylist: { name: string; photo: string | null }; index: number; className: string; sizes: string }) {
-  if (!stylist.photo) return <StylistArch name={stylist.name} index={index} className={className} />;
+  if (!stylist.photo) return <StylistInitial name={stylist.name} index={index} className={className} />;
   return (
-    <span className={`relative block overflow-hidden rounded-t-full ${className}`}>
+    <span className={`relative block overflow-hidden rounded-full ${className}`}>
       <StoredPhoto path={stylist.photo} alt={stylist.name} sizes={sizes} />
     </span>
   );

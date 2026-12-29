@@ -71,6 +71,19 @@ export const EyeOffIcon = () => (
   </svg>
 );
 
+export const TagIcon = () => (
+  <svg {...base}>
+    <path d="M4 4.500h7.500L20 13l-7 7-9-8.500Z" />
+    <circle cx="8.500" cy="8.500" r="1.200" />
+  </svg>
+);
+
+export const ArrowIcon = () => (
+  <svg {...base}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
+
 export const ClockIcon = () => (
   <svg {...base}>
     <circle cx="12" cy="12" r="8.500" />

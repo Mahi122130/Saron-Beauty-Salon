@@ -60,7 +60,7 @@ afterAll(clear);
 
 async function book(extra: Partial<NewBooking> = {}) {
   const result = await createBooking({
-    requestId: randomUUID(), serviceId: braids.id, stylistId: stylist.meron!, date: DATE, minutes: NINE, priceSantim: braids.priceSantim,
+    requestId: randomUUID(), serviceId: braids.id, stylistId: stylist.nardos!, date: DATE, minutes: NINE, priceSantim: braids.priceSantim,
     name: "Almaz", phone: newPhone(), email: "almaz@example.com", locale: "en", now, ...extra,
   });
   if (!result.ok) throw new Error(`refused: ${result.reason}`);
@@ -75,8 +75,8 @@ const actions = async () => (await db.auditLog.findMany({ orderBy: { createdAt: 
 const templates = async (id: string) => (await db.message.findMany({ where: { bookingId: id }, orderBy: { template: "asc" } })).map((m) => `${m.template}:${m.status}`);
 
 test("only an admin passes the check", async () => {
-  const [client, hanna] = await Promise.all(["client@example.com", "hanna@example.com"].map((email) => db.user.findUniqueOrThrow({ where: { email } })));
-  for (const user of [null, client!, hanna!]) expect(() => assertAdmin(user)).toThrow("Not an admin");
+  const [client, alem] = await Promise.all(["client@example.com", "alem@example.com"].map((email) => db.user.findUniqueOrThrow({ where: { email } })));
+  for (const user of [null, client!, alem!]) expect(() => assertAdmin(user)).toThrow("Not an admin");
   expect(assertAdmin(admin)).toBe(admin);
 });
 
@@ -107,14 +107,14 @@ describe("visits", () => {
     const phone = newPhone();
     const soon = addisTime(DATE, NINE - 10);
     for (let i = 0; i < MAX_UPCOMING_PER_PHONE; i++) {
-      await book({ phone, stylistId: i % 2 ? stylist.meron! : stylist.chaltu!, date: `2032-08-${10 + Math.floor(i / 2)}` });
+      await book({ phone, stylistId: i % 2 ? stylist.nardos! : stylist.makeda!, date: `2032-08-${10 + Math.floor(i / 2)}` });
     }
     const visit = await book({ phone, now: soon, staffId: admin.id });
     expect(visit.startsAt).toEqual(addisTime(DATE, NINE));
     await book({ minutes: TWO });
-    expect(await moveBySalon(admin, visit.id, { stylistId: stylist.meron!, date: DATE, minutes: TWO }, soon)).toMatchObject({ reason: "taken" });
+    expect(await moveBySalon(admin, visit.id, { stylistId: stylist.nardos!, date: DATE, minutes: TWO }, soon)).toMatchObject({ reason: "taken" });
     expect(await moveBySalon(admin, visit.id, { stylistId: null, date: DATE, minutes: TWO }, soon)).toMatchObject({ ok: true });
-    expect(await booking(visit.id)).toMatchObject({ stylistId: stylist.chaltu, startsAt: addisTime(DATE, TWO) });
+    expect(await booking(visit.id)).toMatchObject({ stylistId: stylist.makeda, startsAt: addisTime(DATE, TWO) });
     expect(await templates(visit.id)).toContain("moved:QUEUED");
     expect(await actions()).toEqual(["booking.create", "booking.move"]);
   });
@@ -153,7 +153,7 @@ describe("visits", () => {
     for (const q of [visit.reference.toLowerCase(), "tigist", "0977 000", "+251 977 000 111"]) {
       expect((await findBookings(admin, { q, page: 1 })).rows.map((r) => r.id), q).toEqual([visit.id]);
     }
-    expect((await findBookings(admin, { from: DATE, to: DATE, stylist: "meron", status: "CONFIRMED", page: 1 })).rows).toHaveLength(2);
+    expect((await findBookings(admin, { from: DATE, to: DATE, stylist: "nardos", status: "CONFIRMED", page: 1 })).rows).toHaveLength(2);
     expect((await findBookings(admin, { from: "2032-08-04", to: "2032-08-04", page: 1 })).rows).toHaveLength(0);
   });
 });
@@ -166,7 +166,7 @@ describe("hours, time off and stylists", () => {
 
   test("time off first shows the visits in it, and a confirmation covers only those", async () => {
     const visit = await book();
-    const off = { stylistId: stylist.meron!, startsAt: addisTime(DATE), endsAt: addisTime(DATE, 1440), reason: "Family" };
+    const off = { stylistId: stylist.nardos!, startsAt: addisTime(DATE), endsAt: addisTime(DATE, 1440), reason: "Family" };
     const asked = await addTimeOff(admin, off, undefined, now);
     expect(asked).toMatchObject({ reason: "affected", visits: [{ id: visit.id }] });
     const digest = visitsDigest(asked.ok ? [] : asked.visits);
@@ -188,7 +188,7 @@ describe("hours, time off and stylists", () => {
     const off = { stylistId: null, startsAt: addisTime(DATE), endsAt: addisTime(DATE, 1440) };
     const [closed, ...visits] = await Promise.all([
       addTimeOff(admin, off, undefined, now),
-      ...[stylist.meron!, stylist.chaltu!].map((stylistId) => book({ stylistId }).then((b) => b.id, () => null)),
+      ...[stylist.nardos!, stylist.makeda!].map((stylistId) => book({ stylistId }).then((b) => b.id, () => null)),
     ]);
     const booked = visits.filter(Boolean);
     // Either the closure came first and nobody could book, or the visits that came first were shown.
@@ -220,32 +220,32 @@ describe("hours, time off and stylists", () => {
 
   test("a stylist's change shows the visits it touches: leaving, other hours, a service less", async () => {
     const visit = await book();
-    const details = await detailsOf(stylist.meron!);
+    const details = await detailsOf(stylist.nardos!);
     const cases: Partial<StylistDetails>[] = [
       { isActive: false },
       { shifts: details.shifts.filter((s) => s.weekday !== 2) },
       { serviceIds: details.serviceIds.filter((id) => id !== braids.id) },
     ];
-    for (const change of cases) expect(await reasonOf(saveStylist(admin, stylist.meron!, { ...details, ...change }, undefined, now))).toEqual(["affected", visit.id]);
-    expect(await reasonOf(saveStylist(admin, stylist.meron!, { ...details, shifts: details.shifts.filter((s) => s.weekday !== 3) }, undefined, now))).toBe("ok");
-    expect(await reasonOf(saveStylist(admin, stylist.meron!, details, undefined, now))).toBe("ok");
+    for (const change of cases) expect(await reasonOf(saveStylist(admin, stylist.nardos!, { ...details, ...change }, undefined, now))).toEqual(["affected", visit.id]);
+    expect(await reasonOf(saveStylist(admin, stylist.nardos!, { ...details, shifts: details.shifts.filter((s) => s.weekday !== 3) }, undefined, now))).toBe("ok");
+    expect(await reasonOf(saveStylist(admin, stylist.nardos!, details, undefined, now))).toBe("ok");
     expect(await actions()).toEqual(["stylist.save", "stylist.save"]);
-    expect((await getStylist(admin, stylist.meron!))!.translations.find((t) => t.locale === "am")!.needsReview).toBe(true);
+    expect((await getStylist(admin, stylist.nardos!))!.translations.find((t) => t.locale === "am")!.needsReview).toBe(true);
   });
 
   test("a stylist gets a sign-in by email and loses it at once", async () => {
     const inbox: Email[] = [];
     setEmailAdapter({ send: async (mail) => void inbox.push(mail) });
     try {
-      expect(await createStylistAccount(admin, stylist.meron!, "client@example.com")).toBe("emailUnusable");
-      expect(await createStylistAccount(admin, stylist.hanna!, "other@example.com"), "has one already").toBe("invalid");
-      expect(await createStylistAccount(admin, stylist.meron!, "Meron@example.com")).toBe("created");
-      expect(await db.user.findUniqueOrThrow({ where: { email: "meron@example.com" }, include: { stylist: true } })).toMatchObject({ role: "STYLIST", stylist: { id: stylist.meron } });
-      await expect.poll(() => inbox.map((m) => m.to)).toEqual(["meron@example.com"]);
+      expect(await createStylistAccount(admin, stylist.nardos!, "client@example.com")).toBe("emailUnusable");
+      expect(await createStylistAccount(admin, stylist.alem!, "other@example.com"), "has one already").toBe("invalid");
+      expect(await createStylistAccount(admin, stylist.nardos!, "Nardos@example.com")).toBe("created");
+      expect(await db.user.findUniqueOrThrow({ where: { email: "nardos@example.com" }, include: { stylist: true } })).toMatchObject({ role: "STYLIST", stylist: { id: stylist.nardos } });
+      await expect.poll(() => inbox.map((m) => m.to)).toEqual(["nardos@example.com"]);
       expect(inbox[0]!.text).toContain("/reset-password?token=");
-      expect(await removeStylistAccount(admin, stylist.meron!)).toBe(true);
-      expect(await db.user.findUnique({ where: { email: "meron@example.com" } })).toBeNull();
-      expect(await removeStylistAccount(admin, stylist.meron!)).toBe(false);
+      expect(await removeStylistAccount(admin, stylist.nardos!)).toBe(true);
+      expect(await db.user.findUnique({ where: { email: "nardos@example.com" } })).toBeNull();
+      expect(await removeStylistAccount(admin, stylist.nardos!)).toBe(false);
     } finally {
       setEmailAdapter(undefined);
     }
@@ -253,11 +253,11 @@ describe("hours, time off and stylists", () => {
 
   test("a stylist sees only their own visits, without phone numbers or emails", async () => {
     const hair = await db.service.findUniqueOrThrow({ where: { slug: "hair-colouring" } });
-    const own = await book({ serviceId: hair.id, priceSantim: hair.priceSantim, stylistId: stylist.hanna!, phone: "+251977123123" });
+    const own = await book({ serviceId: hair.id, priceSantim: hair.priceSantim, stylistId: stylist.alem!, phone: "+251977123123" });
     await book();
-    await addTimeOff(admin, { stylistId: stylist.meron!, startsAt: addisTime(DATE, TWO), endsAt: addisTime(DATE, TWO + 60), reason: "Meron's own" }, undefined, now);
-    const hanna = await db.user.findUniqueOrThrow({ where: { email: "hanna@example.com" } });
-    const schedule = await getOwnSchedule(hanna, { from: DATE, to: DATE }, "en");
+    await addTimeOff(admin, { stylistId: stylist.nardos!, startsAt: addisTime(DATE, TWO), endsAt: addisTime(DATE, TWO + 60), reason: "Nardos's own" }, undefined, now);
+    const alem = await db.user.findUniqueOrThrow({ where: { email: "alem@example.com" } });
+    const schedule = await getOwnSchedule(alem, { from: DATE, to: DATE }, "en");
     expect(schedule).toMatchObject({ visits: [{ id: own.id, serviceName: "Hair colouring" }], timeOff: [] });
     expect(JSON.stringify(schedule)).not.toMatch(/977123123|almaz@/);
     await expect(getOwnSchedule(admin, { from: DATE, to: DATE }, "en")).rejects.toThrow("Not a stylist");

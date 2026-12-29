@@ -50,3 +50,24 @@ export function openingStatus(hours: readonly DayHours[], closures: readonly Clo
   }
   return { state: "closed" };
 }
+
+/** The week from Monday, with neighbouring days that have the same hours taken together. */
+export function weekInShort(hours: readonly DayHours[]) {
+  const groups: { first: number; last: number; open: { from: number; to: number } | null }[] = [];
+  for (const weekday of [1, 2, 3, 4, 5, 6, 0]) {
+    const day = hours.find((h) => h.weekday === weekday);
+    const open = day ? { from: day.openMin, to: day.closeMin } : null;
+    const previous = groups.at(-1);
+    if (previous && previous.open?.from === open?.from && previous.open?.to === open?.to) previous.last = weekday;
+    else groups.push({ first: weekday, last: weekday, open });
+  }
+  return groups;
+}
+
+/** The next moment at which the page would read differently: the salon opens or closes, or a new day starts. */
+export function nextChange(hours: readonly DayHours[], closures: readonly Closure[], now: Date): Date {
+  const { midnight, periods } = openPeriods(hours, closures, now);
+  const minutes = (now.getTime() - midnight.getTime()) / MINUTE;
+  const next = Math.min(...periods.flatMap(({ from, to }) => [from, to]).filter((m) => m > minutes), DAY / MINUTE);
+  return new Date(midnight.getTime() + next * MINUTE);
+}

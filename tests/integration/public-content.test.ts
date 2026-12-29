@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
-import { getActiveStylists, getOpening } from "@/server/content";
+import { firstFreeTimes } from "@/server/booking/first-free";
+import { getOpening } from "@/server/content";
 import { getDb } from "@/server/db";
 import * as env from "@/server/env";
 import { isIndexable } from "@/server/indexing";
@@ -32,12 +33,16 @@ test("a salon closure changes the opening status, and a stylist's day off does n
   expect((await getOpening(at("04T08:30:00"))).status).toEqual({ state: "open", until: 1170 });
 });
 
-test("a stylist counts as a sample until the profile text is changed", async () => {
-  const where = { stylist: { slug: "hanna" }, locale: "en" as const };
-  const { bio } = await db.stylistTranslation.findFirstOrThrow({ where });
-  await db.stylistTranslation.updateMany({ where, data: { bio: "Hanna's real profile." } });
-  expect((await getActiveStylists("en")).map((s) => s.isSample)).toEqual([false, true, true]);
-  await db.stylistTranslation.updateMany({ where, data: { bio } });
+test("the first free time of a stylist skips time off and is the first that can be booked", async () => {
+  const mondayMorning = at("04T06:00:00");
+  const alem = await db.stylist.findUniqueOrThrow({ where: { slug: "alem" } });
+  const nardos = await db.stylist.findUniqueOrThrow({ where: { slug: "nardos" } });
+  const { minNoticeMin } = await db.siteSettings.findUniqueOrThrow({ where: { id: 1 } });
+  expect(minNoticeMin).toBeLessThanOrEqual(150);
+  await db.timeOff.create({ data: { stylistId: alem.id, startsAt: at("04T00:00:00"), endsAt: at("05T00:00:00") } });
+  const free = await firstFreeTimes(mondayMorning);
+  expect(free.get(nardos.id)?.startsAt).toEqual(at("04T08:30:00"));
+  expect(free.get(alem.id)?.startsAt).toEqual(at("05T08:30:00"));
 });
 
 test("search engines are let in only on the live site with real numbers", async () => {

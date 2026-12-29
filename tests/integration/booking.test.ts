@@ -14,7 +14,7 @@ const db = getDb();
 const DATE = "2032-03-02"; // a Tuesday that no other test file uses
 const now = addisTime("2032-03-01", 12 * 60);
 const [NINE, TEN] = [9 * 60, 10 * 60];
-let braids: { id: string; priceSantim: number }; // 180 minutes, by Meron and Chaltu
+let braids: { id: string; priceSantim: number }; // 180 minutes, by Nardos and Makeda
 let stylist: Record<string, string>;
 let phones = 0;
 const newPhone = () => `+2519${String(10_000_000 + phones++)}`;
@@ -34,7 +34,7 @@ beforeEach(clear);
 afterEach(clear);
 
 const request = (extra: Partial<NewBooking> = {}): NewBooking => ({
-  requestId: randomUUID(), serviceId: braids.id, stylistId: stylist.meron!, date: DATE, minutes: NINE, priceSantim: braids.priceSantim,
+  requestId: randomUUID(), serviceId: braids.id, stylistId: stylist.nardos!, date: DATE, minutes: NINE, priceSantim: braids.priceSantim,
   name: "Almaz", phone: newPhone(), locale: "en", now, ...extra,
 });
 const book = async (extra: Partial<NewBooking> = {}) => {
@@ -52,7 +52,7 @@ describe("booking", () => {
   test("saves the details, names, price and length on the booking", async () => {
     const booking = await book({ note: "Thin braids", locale: "am" });
     expect(booking).toMatchObject({
-      status: "CONFIRMED", stylistId: stylist.meron, anyStylist: false, contactName: "Almaz", clientNote: "Thin braids", locale: "am",
+      status: "CONFIRMED", stylistId: stylist.nardos, anyStylist: false, contactName: "Almaz", clientNote: "Thin braids", locale: "am",
       priceSantim: braids.priceSantim, durationMin: 180, depositSantim: 0, depositTerms: null, holdExpiresAt: null,
       startsAt: addisTime(DATE, NINE), endsAt: addisTime(DATE, NINE + 180),
     });
@@ -71,12 +71,12 @@ describe("booking", () => {
     expect(results.filter((r) => r.ok)).toHaveLength(2);
     expect(new Set(reasons(results))).toEqual(new Set(["taken"]));
     const booked = await db.booking.findMany({ where: { startsAt: addisTime(DATE, NINE) } });
-    expect(booked.map((b) => b.stylistId).sort()).toEqual([stylist.meron, stylist.chaltu].sort());
+    expect(booked.map((b) => b.stylistId).sort()).toEqual([stylist.nardos, stylist.makeda].sort());
   });
 
   test("any stylist means the one with the fewest visits that day", async () => {
-    await book({ stylistId: stylist.meron, minutes: 15 * 60 });
-    expect((await book({ stylistId: null })).stylistId).toBe(stylist.chaltu);
+    await book({ stylistId: stylist.nardos, minutes: 15 * 60 });
+    expect((await book({ stylistId: null })).stylistId).toBe(stylist.makeda);
   });
 
   test("a time taken outside this code is refused by the database and reported as taken", async () => {
@@ -108,22 +108,22 @@ describe("booking", () => {
   });
 
   test("a stylist who does not offer the service, a changed price and an inactive stylist are refused", async () => {
-    expect(await outcome({ stylistId: stylist.hanna })).toBe("unavailable");
+    expect(await outcome({ stylistId: stylist.alem })).toBe("unavailable");
     expect(await outcome({ priceSantim: braids.priceSantim - 1 })).toBe("changed");
-    await db.stylist.update({ where: { id: stylist.meron }, data: { isActive: false } });
+    await db.stylist.update({ where: { id: stylist.nardos }, data: { isActive: false } });
     try {
       expect(await outcome()).toBe("unavailable");
     } finally {
-      await db.stylist.update({ where: { id: stylist.meron }, data: { isActive: true } });
+      await db.stylist.update({ where: { id: stylist.nardos }, data: { isActive: true } });
     }
   });
 
   test("closures block everyone and time off blocks one stylist", async () => {
-    await db.timeOff.create({ data: { stylistId: stylist.meron, startsAt: addisTime(DATE), endsAt: addisTime(DATE, 24 * 60) } });
+    await db.timeOff.create({ data: { stylistId: stylist.nardos, startsAt: addisTime(DATE), endsAt: addisTime(DATE, 24 * 60) } });
     expect(await outcome()).toBe("taken");
-    expect((await book({ stylistId: null })).stylistId).toBe(stylist.chaltu);
+    expect((await book({ stylistId: null })).stylistId).toBe(stylist.makeda);
     await db.timeOff.create({ data: { startsAt: addisTime(DATE, 14 * 60), endsAt: addisTime(DATE, 24 * 60) } });
-    expect(await outcome({ stylistId: stylist.chaltu, minutes: 14 * 60 })).toBe("taken");
+    expect(await outcome({ stylistId: stylist.makeda, minutes: 14 * 60 })).toBe("taken");
   });
 
   test("one number has a limited number of coming visits, also when they arrive together", async () => {
@@ -148,7 +148,7 @@ describe("holds", () => {
     });
     const later = (ms: number) => new Date(now.getTime() + ms);
     expect(await outcome({ now: later(599_999) })).toBe("taken");
-    const slots = async (time: Date) => findSlots(db, { stylistIds: [stylist.meron!], durationMin: 180, now: time, date: DATE });
+    const slots = async (time: Date) => findSlots(db, { stylistIds: [stylist.nardos!], durationMin: 180, now: time, date: DATE });
     expect((await slots(later(599_999))).some((s) => s.minutes === NINE)).toBe(false);
     expect((await slots(later(600_000))).some((s) => s.minutes === NINE)).toBe(true);
     expect(await outcome({ now: later(600_000) })).toBe("booked");
@@ -182,7 +182,7 @@ describe("private links", () => {
     const booking = await book();
     const token = manageToken(booking);
     expect(await openManageLink(token, "om", now)).toMatchObject({
-      reference: booking.reference, status: "CONFIRMED", serviceName: "Shurrubbaa", stylistName: "Meeroon", canCancel: true, canMove: true,
+      reference: booking.reference, status: "CONFIRMED", serviceName: "Shurrubbaa", stylistName: "Nardos", canCancel: true, canMove: true,
     });
     const [id, version, signature] = token.split(".") as [string, string, string];
     const forged = signature.slice(0, -2) + (signature.endsWith("AA") ? "BB" : "AA");
@@ -237,7 +237,7 @@ describe("cancelling and moving", () => {
     await db.service.update({ where: { id: braids.id }, data: { priceSantim: 999_00, durationMin: 60 } });
     try {
       // Overlapping its own old time is fine.
-      expect(await moveVisit(manageToken(booking), { stylistId: stylist.meron!, date: DATE, minutes: TEN }, now)).toMatchObject({ ok: true });
+      expect(await moveVisit(manageToken(booking), { stylistId: stylist.nardos!, date: DATE, minutes: TEN }, now)).toMatchObject({ ok: true });
     } finally {
       await db.service.update({ where: { id: braids.id }, data: { priceSantim: braids.priceSantim, durationMin: 180 } });
     }
@@ -252,15 +252,15 @@ describe("cancelling and moving", () => {
   test("when the new time is taken the visit stays where it was", async () => {
     const booking = await book();
     await book({ minutes: 14 * 60 });
-    expect(await moveVisit(manageToken(booking), { stylistId: stylist.meron!, date: DATE, minutes: 14 * 60 }, now)).toMatchObject({ reason: "taken" });
+    expect(await moveVisit(manageToken(booking), { stylistId: stylist.nardos!, date: DATE, minutes: 14 * 60 }, now)).toMatchObject({ reason: "taken" });
     expect(await db.booking.findUniqueOrThrow({ where: { id: booking.id } })).toEqual(booking);
   });
 
   test("two visits swapping stylists at the same moment do not block each other, 10 rounds in a row", async () => {
-    const a = await book({ stylistId: stylist.meron });
-    const b = await book({ stylistId: stylist.chaltu, minutes: 14 * 60 });
+    const a = await book({ stylistId: stylist.nardos });
+    const b = await book({ stylistId: stylist.makeda, minutes: 14 * 60 });
     for (let round = 0; round < 10; round++) {
-      const [toA, toB] = round % 2 ? [stylist.meron!, stylist.chaltu!] : [stylist.chaltu!, stylist.meron!];
+      const [toA, toB] = round % 2 ? [stylist.nardos!, stylist.makeda!] : [stylist.makeda!, stylist.nardos!];
       const moves = [
         moveVisit(manageToken(a), { stylistId: toA, date: DATE, minutes: NINE }, now),
         moveVisit(manageToken(b), { stylistId: toB, date: DATE, minutes: 14 * 60 }, now),

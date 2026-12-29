@@ -56,16 +56,19 @@ The app runs on port 3100, PostgreSQL on 5433, and the mail catcher inbox is htt
 - Soft, feminine, modern and premium. Original work, never a copy of an existing site.
 - Tokens are in `src/app/globals.css`: white and blush backgrounds, rose tint, petal pink header, plum for buttons and links, deep
   plum for text and the footer. No beige, brown or gold. Sections alternate white, blush and rose, with one deep
-  plum section. Every text and background pair is listed in `tests/unit/contrast.test.ts` and passes WCAG AA.
+  plum section, and the booking band (`booking-band.tsx`) that joins the footer on public pages. Every text and background pair is listed in `tests/unit/contrast.test.ts` and passes WCAG AA.
 - Prata for headings, Instrument Sans for the rest, matching Noto Ethiopic for Amharic. Body text is at least
   16px and small labels at least 14px.
 - Arched photo frames (`.arch`) are the signature: at most three on a page. Pill buttons, softly rounded cards,
-  very light shadows, fades on photos only. No zigzag or braid lines.
+  very light shadows, fades on photos only. About, Home and Contact have pink card shadows and drawn flowers (`flowers.tsx`); movement
+  there follows scrolling or hover, and text never fades. No zigzag or braid lines.
 - Touch targets are at least 44px. Design for 360 and 390px first, then 768 and 1440px.
 - Stylists without a real photo get initials, never a stock photo of a person.
 - Amharic and Afaan Oromo have their own type sizes there. Do not set font sizes for headings elsewhere.
-- Photos come from `src/content/photos.ts` and `PHOTO_CREDITS.md`. Any page with stock photos says that they
-  do not show the salon's work, team or clients.
+- Photos come from `src/content/photos.ts` and `PHOTO_CREDITS.md`. Terms says that stock
+  photos do not show the salon, its work, team or clients; the owner had this removed from the footer.
+- Visitors can choose pink (the default), purple, green or blue (`src/lib/colour.ts`, blocks in `globals.css`). Use the colour
+  tokens everywhere, drawings included, never a fixed colour.
 - Search engines are let in only by `isIndexable` (`src/server/indexing.ts`): the live site, with real phone numbers.
 - Privacy and Terms stay marked as drafts until the owner and a local legal adviser have approved them.
 

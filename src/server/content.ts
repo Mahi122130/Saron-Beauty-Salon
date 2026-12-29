@@ -1,9 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import type { AppLocale } from "@/i18n/routing";
-import { addisNow, openingStatus, openPeriods } from "@/lib/opening";
+import { addisNow, nextChange, openingStatus, openPeriods } from "@/lib/opening";
 import { addDays, addisDate, addisTime } from "@/lib/slots";
-import { sampleBio } from "../../prisma/seed-data";
 import { getDb } from "./db";
 
 /** Shared by the header, footer and page within one request. */
@@ -17,7 +16,10 @@ export const getSiteInfo = cache(async (locale: AppLocale) => {
   return { ...contact, ...text, position: latitude && longitude ? { latitude: latitude.toNumber(), longitude: longitude.toNumber() } : null };
 });
 
-export async function getActiveServices(locale: AppLocale) {
+/** The weekly hours. Shared by the footer and page within one request, like the services. */
+export const getWeek = cache(() => getDb().businessHours.findMany());
+
+export const getActiveServices = cache(async (locale: AppLocale) => {
   const rows = await getDb().serviceTranslation.findMany({
     where: { locale, service: { isActive: true } },
     orderBy: { service: { sortOrder: "asc" } },
@@ -28,18 +30,20 @@ export async function getActiveServices(locale: AppLocale) {
     },
   });
   return rows.map(({ service: { image, ...service }, name, description }) => ({ ...service, image: image?.path ?? null, name, description }));
-}
+});
 
 /** The weekly hours, today's hours after closures, and whether the salon is open now. */
 export async function getOpening(now: Date) {
   const [hours, closures] = await Promise.all([
-    getDb().businessHours.findMany(),
+    getWeek(),
     getDb().timeOff.findMany({ where: { stylistId: null, endsAt: { gt: now } }, select: { startsAt: true, endsAt: true } }),
   ]);
   return {
     hours,
     today: { weekday: addisNow(now).weekday, periods: openPeriods(hours, closures, now).periods },
     status: openingStatus(hours, closures, now),
+    now,
+    nextChange: nextChange(hours, closures, now),
   };
 }
 
@@ -47,7 +51,7 @@ export async function getOpening(now: Date) {
 export async function getOpenDays(now: Date) {
   const [settings, hours, closures] = await Promise.all([
     getDb().siteSettings.findUnique({ where: { id: 1 }, select: { maxAdvanceDays: true } }),
-    getDb().businessHours.findMany(),
+    getWeek(),
     getDb().timeOff.findMany({ where: { stylistId: null, endsAt: { gt: now } }, select: { startsAt: true, endsAt: true } }),
   ]);
   return Array.from({ length: (settings?.maxAdvanceDays ?? -1) + 1 }, (_, i) => addDays(addisDate(now), i)).filter(
@@ -103,7 +107,6 @@ export async function getActiveStylists(locale: AppLocale) {
     photo: stylist.photo?.path ?? null,
     name,
     bio,
-    isSample: bio === sampleBio[locale],
     services: stylist.services.flatMap((s) => s.service.translations.map((text) => ({ slug: s.service.slug, name: text.name }))),
   }));
 }
