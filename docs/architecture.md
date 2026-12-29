@@ -1,6 +1,6 @@
 # Architecture
 
-Status: approved with changes on 27 December 2026. All six phases are built. Nothing is deployed.
+Status: approved with changes on 27 December 2026. All six phases are built. Live is not deployed; a free demo is described in `docs/demo.md`.
 
 ## 1. Overview
 
