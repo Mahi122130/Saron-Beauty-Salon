@@ -49,7 +49,7 @@ for (const locale of ["en", "am", "om"] as const) {
     await expect(page.locator("#services li")).toHaveCount(4);
     await expect(page.locator("#stylists").getByText(messages[locale].Salon.sample, { exact: true })).toHaveCount(3);
     await page.goto(`/${locale}/register`);
-    await page.locator("main form button").click();
+    await page.locator("main form button[type=submit]").click();
     await expect(page.locator("#name-error")).toHaveText(messages[locale].FormErrors.nameRequired);
     await expect(page.locator("#name")).toBeFocused();
   });

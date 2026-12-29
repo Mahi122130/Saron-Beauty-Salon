@@ -266,7 +266,7 @@ test("a stylist gets a sign-in by email and sees only their own schedule", async
   const own = await context.newPage();
   await own.goto(await linkFromEmail(request, email, en.Emails.reset.subject));
   await own.locator("#password").fill(E2E_PASSWORD);
-  await own.locator("main form button").click();
+  await own.locator("main form button[type=submit]").click();
   await expect(own.getByRole("status")).toHaveText(en.FormStatus.passwordChanged);
   await signIn(own, email);
   await expect(own).toHaveURL(/\/en\/stylist$/);

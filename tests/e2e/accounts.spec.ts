@@ -11,7 +11,7 @@ test("register in Amharic, confirm, save details, reset the password and sign in
   await page.locator("#name").fill("ሙከራ");
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(E2E_PASSWORD);
-  await page.locator("main form button").click();
+  await page.locator("main form button[type=submit]").click();
   await expect(page.getByRole("status")).toHaveText(am.FormStatus.registered);
 
   await page.goto(await linkFromEmail(request, email, am.Emails.verify.subject));
@@ -34,11 +34,11 @@ test("register in Amharic, confirm, save details, reset the password and sign in
 
   await page.goto("/am/forgot-password");
   await page.locator("#email").fill(email);
-  await page.locator("main form button").click();
+  await page.locator("main form button[type=submit]").click();
   await expect(page.getByRole("status")).toHaveText(am.FormStatus.resetRequested);
   await page.goto(await linkFromEmail(request, email, am.Emails.reset.subject));
   await page.locator("#password").fill("a different password");
-  await page.locator("main form button").click();
+  await page.locator("main form button[type=submit]").click();
   await expect(page.getByRole("status")).toHaveText(am.FormStatus.passwordChanged);
   await signIn(page, email, E2E_PASSWORD, "am");
   await expect(page.locator("main [role=alert]")).toHaveText(am.FormErrors.credentials);
@@ -74,3 +74,14 @@ for (const { email, home, title, forbidden } of roles) {
     }
   });
 }
+
+test("the password can be shown and hidden, and showing it does not send the form", async ({ page }) => {
+  await page.goto("/en/sign-in");
+  await page.locator("#password").fill("something long");
+  await page.getByRole("button", { name: en.Auth.showPassword }).click();
+  await expect(page.locator("#password")).toHaveAttribute("type", "text");
+  await expect(page.locator("#password")).toHaveValue("something long");
+  await page.getByRole("button", { name: en.Auth.hidePassword }).click();
+  await expect(page.locator("#password")).toHaveAttribute("type", "password");
+  await expect(page.locator("main [role=alert]")).toBeEmpty();
+});
