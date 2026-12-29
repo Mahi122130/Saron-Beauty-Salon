@@ -31,7 +31,7 @@ The live site hides itself from search engines until both numbers are replaced.
 | [ ] | Bridal styling | 6,000 ETB | 180 min |
 
 - [ ] Service descriptions
-- [ ] Popular services on Home (sample choice): braids, hair colouring, hair treatment, bridal styling
+- [ ] Service in the small card at the top of Home (sample choice): braids
 
 ## Stylists (samples, not real people)
 

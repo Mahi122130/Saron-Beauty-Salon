@@ -20,8 +20,8 @@ const ratio = (a: string, b: string) => {
 };
 
 test.each([
-  ["deep", "white"], ["deep", "blush"], ["deep", "rose"],
-  ["plum", "white"], ["plum", "blush"], ["plum", "rose"],
+  ["deep", "white"], ["deep", "blush"], ["deep", "rose"], ["deep", "petal"],
+  ["plum", "white"], ["plum", "blush"], ["plum", "rose"], ["plum", "petal"],
   ["mauve", "white"], ["mauve", "blush"],
   ["white", "plum"], ["white", "deep"], ["rose", "deep"],
   ["danger", "white"], ["danger", "blush"], ["success", "white"],

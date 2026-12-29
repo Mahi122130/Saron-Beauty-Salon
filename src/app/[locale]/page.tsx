@@ -5,9 +5,10 @@ import { ContactButtons } from "@/components/contact-buttons";
 import { PinIcon } from "@/components/icons";
 import { OpeningHours, OpeningNow } from "@/components/opening";
 import { Photo } from "@/components/photo";
+import { ServiceFilter } from "@/components/service-filter";
 import { StructuredData } from "@/components/structured-data";
 import { Portrait, ServicePhoto, usesStock } from "@/components/stored-photo";
-import { mapUrl, popularServices } from "@/content/home";
+import { featuredService, kindOfService, mapUrl, serviceKinds } from "@/content/home";
 import type { PhotoName } from "@/content/photos";
 import { localeAlternates } from "@/i18n/metadata";
 import { Link } from "@/i18n/navigation";
@@ -32,10 +33,11 @@ const GALLERY: { name: PhotoName; className: string; position: string; sizes: st
 
 export default async function HomePage() {
   const locale = await getLocale();
-  const [t, salon, common, format, site, services, stylists, opening] = await Promise.all([
+  const [t, salon, common, servicesText, format, site, services, stylists, opening] = await Promise.all([
     getTranslations("Home"),
     getTranslations("Salon"),
     getTranslations("Common"),
+    getTranslations("Services"),
     getFormatter(),
     getSiteInfo(locale),
     getActiveServices(locale),
@@ -43,8 +45,9 @@ export default async function HomePage() {
     getOpening(new Date()),
   ]);
 
-  const usual = services.filter((s) => popularServices.includes(s.slug));
-  const popular = usual.length > 0 ? usual : services.slice(0, 4);
+  const featured = services.find((s) => s.slug === featuredService) ?? services[0];
+  const price = (santim: number) => salon("price", { amount: format.number(santim / 100) });
+  const kinds = serviceKinds.filter((kind) => services.some((s) => kindOfService[s.slug] === kind));
   const steps = [
     [t("step1Title"), t("step1Body")],
     [t("step2Title"), t("step2Body")],
@@ -52,71 +55,88 @@ export default async function HomePage() {
   ];
 
   const serviceCard = (s: (typeof services)[number]) => (
-    <li key={s.id} className="group flex flex-col rounded-4xl bg-blush p-3">
-      <div className="frame fade aspect-5/4 rounded-3xl sm:aspect-square">
-        <ServicePhoto service={s} sizes="(min-width: 64rem) 18rem, (min-width: 40rem) 45vw, 90vw" className="object-[50%_25%]" />
-      </div>
-      <div className="flex flex-1 flex-col px-3 pt-5 pb-3">
-        <h3 className="text-item">{s.name}</h3>
-        <p className="mt-2 mb-5 text-mauve">{s.description}</p>
-        <p className="mt-auto flex flex-wrap items-baseline justify-between gap-x-4 border-t border-rose pt-4 tabular-nums">
-          <span className="text-lead font-semibold text-plum">{salon("price", { amount: format.number(s.priceSantim / 100) })}</span>
+    <Link href={`/book?service=${s.slug}`} className="group flex h-full flex-col rounded-4xl bg-blush p-3">
+      <span className="frame fade block aspect-5/4 rounded-3xl">
+        <ServicePhoto service={s} sizes="(min-width: 64rem) 24rem, (min-width: 40rem) 45vw, 90vw" className="object-[50%_25%]" />
+      </span>
+      <span className="flex flex-1 flex-col px-3 pt-5 pb-3">
+        <span className="font-serif text-item group-hover:text-plum">{s.name}</span>
+        <span className="mt-auto flex flex-wrap items-baseline justify-between gap-x-4 pt-2 tabular-nums">
+          <span className="font-semibold text-plum">{price(s.priceSantim)}</span>
           <span className="text-mauve">{salon("duration", { minutes: String(s.durationMin) })}</span>
-        </p>
-      </div>
-    </li>
+        </span>
+      </span>
+    </Link>
   );
 
   return (
     <>
       <StructuredData />
-      <section id="hero" className="overflow-hidden bg-blush">
-        <div className="page grid items-center gap-x-16 gap-y-10 pt-10 pb-12 md:grid-cols-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:pt-14 lg:pb-16">
-          <div>
-            <h1 className="text-display">{t("title")}</h1>
-            <p className="mt-5 max-w-[32rem] text-lead text-mauve lg:mt-7">{t("intro")}</p>
-            <div className="mt-7 flex flex-wrap gap-3 max-sm:*:grow lg:mt-10">
-              <Link href="/book" className="btn">
+      <section id="hero" className="-mt-7 overflow-hidden bg-rose pt-7">
+        <div className="relative mx-auto max-w-[90rem] nav:h-[min(47vw,42.5rem)]">
+          <div aria-hidden className="glow absolute top-0 left-1/2 h-[min(110vw,40rem)] w-[min(130vw,48rem)] -translate-x-1/2" />
+          <p aria-hidden className="word relative pt-3 nav:absolute nav:inset-x-0 nav:top-0 nav:pt-2">
+            {t("shortName")}
+          </p>
+          <div className="relative mx-auto -mt-[6vw] aspect-[984/936] w-[min(92vw,30rem)] nav:absolute nav:bottom-0 nav:left-1/2 nav:mt-0 nav:h-[min(44vw,40rem)] nav:w-auto nav:-translate-x-1/2">
+            <Photo name="colourCutout" priority sizes="(min-width: 77rem) 42rem, (min-width: 33rem) 30rem, 92vw" />
+          </div>
+          <div className="relative flex flex-col gap-5 bg-rose px-5 pt-6 pb-8 sm:px-10 md:flex-row md:items-center md:justify-between nav:static nav:bg-transparent nav:p-0">
+            <div className="flex flex-col gap-5 nav:absolute nav:right-10 nav:bottom-14 nav:max-w-[18rem] nav:items-end nav:text-right">
+              <h1 className="text-title">{t("title")}</h1>
+              <Link href="/book" className="btn sm:self-start nav:self-end">
                 {common("bookNow")}
               </Link>
-              <a href="#services" className="btn btn-line">
-                {t("viewServices")}
-              </a>
             </div>
+            {featured && (
+              <Link
+                href={`/book?service=${featured.slug}`}
+                className="group flex items-center gap-4 rounded-[4rem] bg-blush p-3 pr-8 shadow-soft nav:absolute nav:bottom-14 nav:left-10 nav:max-w-[19rem]"
+              >
+                <span className="relative size-20 shrink-0 overflow-hidden rounded-full bg-rose">
+                  <ServicePhoto service={featured} sizes="5rem" />
+                </span>
+                <span>
+                  <span className="block font-serif text-item">{featured.name}</span>
+                  <span className="block tabular-nums">{price(featured.priceSantim)}</span>
+                  <span className="block font-semibold text-plum underline decoration-1 underline-offset-[0.35em] group-hover:decoration-2">{servicesText("book")}</span>
+                </span>
+              </Link>
+            )}
           </div>
-          <div className="relative mx-auto w-full max-w-(--hero-photo) pr-4 lg:pr-6">
-            <div aria-hidden className="arch absolute inset-x-0 top-5 ml-4 bg-rose lg:top-7 lg:ml-6" />
-            <div className="frame arch">
-              <Photo name="curls" priority sizes="(min-width: 96rem) 24rem, (min-width: 24rem) 21rem, 90vw" />
-            </div>
-            <div className="relative -mt-12 ml-4 w-fit max-w-[90%] rounded-3xl bg-white px-6 py-4 shadow-soft lg:-mt-16 lg:-ml-10">
-              <OpeningNow opening={opening} />
-              {site && <p className="mt-1 ml-8 text-mauve">{site.address}</p>}
-            </div>
-          </div>
-        </div>
-        <div className="page pb-14 lg:pb-20">
-          <BookingCard services={services} stylists={stylists} />
         </div>
       </section>
 
-      <section id="services" className="section page scroll-mt-4">
-        <div className="mb-10 max-w-[40rem] lg:mb-14">
-          <h2 className="text-title">{t("popularTitle")}</h2>
-          <p className="mt-4 text-lead text-mauve">{t("popularIntro")}</p>
+      <section id="services" className="scroll-mt-4 bg-rose lg:px-4">
+        <div className="mx-auto max-w-[88rem] rounded-t-[2.75rem] bg-white">
+          <div className="page py-12 lg:py-14">
+            <h2 className="text-title">{t("servicesTitle")}</h2>
+            <p className="mt-3 max-w-[40rem] text-lead text-mauve">{t("servicesIntro")}</p>
+            {services.length === 0 ? (
+              <p className="mt-6">{salon("noServices")}</p>
+            ) : (
+              <>
+                <ServiceFilter
+                  label={t("filter")}
+                  all={t("filterAll")}
+                  kinds={kinds.map((kind) => ({ kind, label: t(kind) }))}
+                  items={services.map((s) => ({ id: s.id, kind: kindOfService[s.slug], card: serviceCard(s) }))}
+                />
+                <Link href="/services" className="btn btn-line mx-auto mt-10 flex w-full sm:w-fit">
+                  {t("allServices")}
+                </Link>
+                {usesStock(services) && <p className="mt-6 text-sm text-mauve">{salon("stockShort")}</p>}
+              </>
+            )}
+          </div>
         </div>
-        {services.length === 0 ? (
-          <p>{salon("noServices")}</p>
-        ) : (
-          <>
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{popular.map(serviceCard)}</ul>
-            <Link href="/services" className="btn btn-line mx-auto mt-10 flex w-full sm:w-fit">
-              {t("allServices")}
-            </Link>
-            {usesStock(popular) && <p className="mt-6 text-sm text-mauve">{salon("stockShort")}</p>}
-          </>
-        )}
       </section>
+
+      <div className="bg-blush">
+        <div className="page py-12 lg:py-16">
+          <BookingCard services={services} stylists={stylists} />
+        </div>
+      </div>
 
       <section id="gallery" className="scroll-mt-0 bg-rose">
         <div className="section page">
@@ -231,7 +251,7 @@ export default async function HomePage() {
 
       <section className="bg-rose md:grid md:grid-cols-2">
         <div className="relative aspect-3/2 md:order-2 md:aspect-auto md:min-h-[22rem]">
-          <Photo name="colour" sizes="(min-width: 48rem) 50vw, 100vw" />
+          <Photo name="curls" sizes="(min-width: 48rem) 50vw, 100vw" className="object-[50%_35%]" />
         </div>
         <div className="flex flex-col items-start justify-center px-5 py-16 sm:px-10 md:py-16 lg:pr-16 lg:pl-[max(4rem,calc((100vw-var(--page))/2+4rem))]">
           <h2 className="text-title">{salon("ctaTitle")}</h2>

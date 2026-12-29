@@ -1,7 +1,18 @@
 import type { PhotoName } from "./photos";
 
-/** Which services Home shows first. A sample choice, listed in LAUNCH_CHECKLIST.md. */
-export const popularServices = ["braids", "hair-colouring", "hair-treatment", "bridal-styling"];
+/** The service in the small card at the top of Home. A sample choice, listed in LAUNCH_CHECKLIST.md. */
+export const featuredService = "braids";
+
+/** The buttons above the services on Home. A service the owner adds later is under "All" until it is added here. */
+export const serviceKinds = ["filterStyle", "filterBraids", "filterColour", "filterCare"] as const;
+export const kindOfService: Record<string, (typeof serviceKinds)[number] | undefined> = {
+  "haircut-and-styling": "filterStyle",
+  "bridal-styling": "filterStyle",
+  braids: "filterBraids",
+  "hair-colouring": "filterColour",
+  "hair-treatment": "filterCare",
+  "wash-and-blow-dry": "filterCare",
+};
 
 /** A service the owner adds later has no photo here, and its card then shows a plain rose panel. */
 export const servicePhotos: Record<string, PhotoName | undefined> = {

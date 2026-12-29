@@ -4,6 +4,7 @@ import blonde from "@/assets/photos/blonde.jpg";
 import bridal from "@/assets/photos/bridal.jpg";
 import brush from "@/assets/photos/brush.jpg";
 import colour from "@/assets/photos/colour.jpg";
+import colourCutout from "@/assets/photos/colour-cutout.webp";
 import cornrows from "@/assets/photos/cornrows.jpg";
 import curls from "@/assets/photos/curls.jpg";
 import pin from "@/assets/photos/pin.jpg";
@@ -104,6 +105,13 @@ export const photos = {
   },
   colour: {
     image: colour,
+    photographer: "Gabriela Brasiliano",
+    source: "https://www.pexels.com/photo/smiling-woman-with-curly-hair-in-soft-lighting-33202157/",
+    license: PEXELS,
+  },
+  /** The same photo without its background, for the top of Home. */
+  colourCutout: {
+    image: colourCutout,
     photographer: "Gabriela Brasiliano",
     source: "https://www.pexels.com/photo/smiling-woman-with-curly-hair-in-soft-lighting-33202157/",
     license: PEXELS,
