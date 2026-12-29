@@ -19,5 +19,5 @@ After that, every change on `main` that passes its checks is put on the demo by 
 - Photos uploaded in the admin are lost when it sleeps or is updated.
 - The database stops 30 days after it was made. Make a new one then, or move to the live setup.
 
-A line at the top of every page says that bookings are not real, and search engines are kept out. Do not enter the details
+The last booking step and the confirmation say that bookings are not real, and search engines are kept out. Do not enter the details
 of real clients.

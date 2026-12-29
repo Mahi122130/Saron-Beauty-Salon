@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { DepositPolicy } from "@/components/booking/deposit-policy";
+import { DemoNote } from "@/components/booking/demo-note";
 import { Notice } from "@/components/booking/notice";
 import { StepHeading } from "@/components/booking/step-heading";
 import { choiceClass, StylistChoice } from "@/components/booking/stylist-choice";
@@ -145,6 +146,7 @@ export default async function BookPage({ searchParams }: Props) {
     const hours = String(Math.round(((rules?.changeCutoffMin ?? 0) / 60) * 10) / 10);
     return (
       <>
+        <DemoNote className="mt-3" />
         <p className="mt-3 mb-7">
           {!now && t("payAtSalon")} {t("changeRule", { hours })}
         </p>
