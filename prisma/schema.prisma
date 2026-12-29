@@ -400,6 +400,7 @@ model SiteSettings {
   refundBeforeCutoff Boolean  @default(true)
   refundAfterCutoff  Boolean  @default(false)
   refundNoShow       Boolean  @default(false)
+  galleryShowsStock  Boolean  @default(true) // off once the salon has enough photos of its own
   updatedAt          DateTime @updatedAt @db.Timestamptz(3)
 }
 

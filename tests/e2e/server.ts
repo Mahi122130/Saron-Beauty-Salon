@@ -1,6 +1,7 @@
 /** Prepares an empty database with sample data, then runs the production build against it. */
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { resetDatabase } from "../reset-database";
 import { testDatabaseUrl } from "../test-env";
 import { E2E_JOB_SECRET, E2E_PASSWORD } from "./password";
@@ -13,6 +14,7 @@ Object.assign(process.env, {
   BETTER_AUTH_SECRET: "end-to-end-test-secret-end-to-end-test",
   PAYMENT_MODE: "mock",
   JOB_SECRET: E2E_JOB_SECRET,
+  UPLOAD_DIR: "test-results/uploads",
   // An IP address, because the mail library asks the network DNS server even for "localhost". A short loss of
   // the internet connection then stopped the emails these tests wait for.
   SMTP_HOST: "127.0.0.1",
@@ -24,6 +26,19 @@ await seedBusinessData();
 await seedSampleUsers(E2E_PASSWORD);
 const db = (await import("../../src/server/db")).getDb();
 await db.siteSettings.update({ where: { id: 1 }, data: { depositsEnabled: true } });
+
+// Visits that are over, one for each project, because nobody can book in the past.
+const { createBooking } = await import("../../src/server/booking/create");
+const { addDays, addisDate } = await import("../../src/lib/slots");
+const service = await db.service.findUniqueOrThrow({ where: { slug: "wash-and-blow-dry" } });
+const { id: stylistId } = await db.stylist.findUniqueOrThrow({ where: { slug: "chaltu" } });
+for (const [i, project] of ["mobile", "desktop"].entries()) {
+  const made = await createBooking({
+    requestId: randomUUID(), serviceId: service.id, stylistId, date: addDays(addisDate(new Date()), -1), minutes: (11 + i) * 60, priceSantim: service.priceSantim,
+    name: `Past ${project}`, phone: "+251911000100", locale: "en", now: new Date(Date.now() - 7 * 86_400_000),
+  });
+  if (!made.ok) throw new Error(`The past visit was refused: ${made.reason}`);
+}
 await db.$disconnect();
 
 const next = createRequire(import.meta.url).resolve("next/dist/bin/next");

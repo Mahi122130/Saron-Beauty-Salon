@@ -1,5 +1,6 @@
 import "server-only";
 import type { AppLocale } from "@/i18n/routing";
+import { manageToken } from "./booking/link";
 import { getDb } from "./db";
 
 /**
@@ -19,4 +20,18 @@ export async function saveOwnContactDetails(
       update: details,
     }),
   ]);
+}
+
+/** The visits of a signed-in client, with the private link for each: they already belong to this account. */
+export async function getOwnVisits(user: { id: string }, now = new Date()) {
+  const visits = await getDb().booking.findMany({
+    where: { client: { userId: user.id }, status: { not: "EXPIRED" } },
+    orderBy: { startsAt: "desc" },
+    take: 50,
+    select: { id: true, manageTokenVersion: true, startsAt: true, endsAt: true, status: true, holdExpiresAt: true, serviceNames: true },
+  });
+  const lapsed = (v: (typeof visits)[number]) => v.status === "HELD" && v.holdExpiresAt! <= now;
+  const coming = (v: Pick<(typeof visits)[number], "endsAt" | "status">) => v.endsAt > now && (v.status === "CONFIRMED" || v.status === "HELD");
+  const shown = visits.filter((v) => !lapsed(v)).map(({ manageTokenVersion, ...v }) => ({ ...v, token: manageToken({ id: v.id, manageTokenVersion }) }));
+  return { coming: shown.filter(coming).reverse(), past: shown.filter((v) => !coming(v)) };
 }

@@ -39,6 +39,8 @@ export type NewBooking = {
   account?: { id: string; email: string } | null;
   /** The deposit the client saw and chose to pay. The time is then held instead of booked at once. */
   depositSantim?: number;
+  /** The admin who books for someone on the phone or in the salon. The limits for visitors do not apply. */
+  staffId?: string;
   now?: Date;
 };
 
@@ -86,11 +88,11 @@ export async function createBooking(input: NewBooking) {
         OR: [{ status: "CONFIRMED" }, { status: "HELD", holdExpiresAt: { gt: now } }],
       },
     });
-    if (upcoming >= MAX_UPCOMING_PER_PHONE) throw new Refusal("limit");
+    if (!input.staffId && upcoming >= MAX_UPCOMING_PER_PHONE) throw new Refusal("limit");
 
     // For "any stylist" all of them are locked, so the least busy one who is still free gets the visit.
     await lockStylists(tx, candidates, now);
-    const slots = await findSlots(tx, { stylistIds: candidates, durationMin: service.durationMin, now, date: input.date });
+    const slots = await findSlots(tx, { stylistIds: candidates, durationMin: service.durationMin, now, date: input.date, byStaff: Boolean(input.staffId) });
     const slot = slots.find((s) => s.minutes === input.minutes);
     if (!slot) throw new Refusal("taken");
 
@@ -128,6 +130,7 @@ export async function createBooking(input: NewBooking) {
           : { status: "CONFIRMED" as const }),
       },
     });
+    if (input.staffId) await tx.auditLog.create({ data: { actorId: input.staffId, action: "booking.create", entity: "Booking", entityId: booking.id } });
     // A held visit is announced once its deposit has arrived.
     if (!hold) {
       await announceVisit(tx, "booked", booking, now);

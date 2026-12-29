@@ -4,26 +4,35 @@ import { logError } from "../log";
 import { announceVisit } from "../messages/queue";
 import { providerNamed, ProviderRefusal } from "./provider";
 
+/** An answer that has not come after this long will not come any more: the server stopped while it waited. */
+const LOST_AFTER_MS = 10 * 60_000;
+
+/** The refund was asked for, but nobody knows whether it was accepted. */
+export const lostAnswer = (p: { refundError: string | null; refundRef: string | null; refundAskedAt: Date | null }, now: Date) =>
+  p.refundRef === null && p.refundAskedAt !== null && (p.refundError === "UNCONFIRMED" || p.refundAskedAt.getTime() < now.getTime() - LOST_AFTER_MS);
+
 export type RefundResult = "asked" | "notDue" | "alreadyAsked" | "noProvider" | "refused" | "unconfirmed";
 
 /**
  * Asks the payment company to return money that is REFUND_DUE. The caller must have checked that `actorId` is an
  * admin. Two people pressing at once ask only once. When the answer is lost, it is not asked again by itself:
- * the payment is marked UNCONFIRMED, because asking twice could return the money twice.
+ * the payment is marked UNCONFIRMED, because asking twice could return the money twice. `again` asks once more,
+ * after an admin has made sure that the first request did not arrive.
  */
-export async function refundPayment(paymentId: string, actorId: string, now = new Date()): Promise<RefundResult> {
+export async function refundPayment(paymentId: string, actorId: string, now = new Date(), again = false): Promise<RefundResult> {
   const db = getDb();
   const payment = await db.payment.findUnique({ where: { id: paymentId } });
   if (payment?.status !== "REFUND_DUE") return "notDue";
   const provider = providerNamed(payment.provider);
   if (!provider) return "noProvider";
+  if (payment.refundAskedAt && !(again && lostAnswer(payment, now))) return "alreadyAsked";
   const claimed = await db.$transaction(async (tx) => {
     const { count } = await tx.payment.updateMany({
-      where: { id: paymentId, status: "REFUND_DUE", refundAskedAt: null },
-      data: { refundAskedAt: now, refundError: null },
+      where: { id: paymentId, status: "REFUND_DUE", refundRef: null, refundAskedAt: payment.refundAskedAt },
+      data: { refundAskedAt: now, refundError: null, checkedAt: null }, // from here on it tells when the refund was last looked at
     });
     if (count === 0) return false;
-    await tx.auditLog.create({ data: { actorId, action: "payment.refund", entity: "Payment", entityId: paymentId, changes: { amountSantim: payment.amountSantim } } });
+    await tx.auditLog.create({ data: { actorId, action: "payment.refund", entity: "Payment", entityId: paymentId, changes: { amountSantim: [null, payment.amountSantim] } } });
     return true;
   });
   if (!claimed) return "alreadyAsked";

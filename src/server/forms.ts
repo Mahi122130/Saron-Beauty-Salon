@@ -13,6 +13,8 @@ export type FormState = {
   fieldErrors?: Record<string, FormErrorKey>;
   /** What was typed, without passwords, so that the form can be shown again. */
   values?: Record<string, string>;
+  /** Booked visits that a change would touch. Sending the digest with the form confirms exactly these. */
+  affected?: { digest: string; visits: { id: string; text: string }[] };
 };
 
 export const key = (k: FormErrorKey) => k;

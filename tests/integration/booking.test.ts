@@ -3,9 +3,11 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest
 import { addisTime } from "@/lib/slots";
 import { createBooking, MAX_UPCOMING_PER_PHONE, type NewBooking } from "@/server/booking/create";
 import { manageToken, readManageToken } from "@/server/booking/link";
-import { cancelVisit, moveVisit, openManageLink, replaceManageLink } from "@/server/booking/manage";
+import { cancelVisit, moveVisit, openManageLink } from "@/server/booking/manage";
+import { replaceManageLink } from "@/server/booking/salon";
 import { bookableStylists, findSlots } from "@/server/booking/slots";
 import { getDb } from "@/server/db";
+import { sampleAdmin } from "./admin-user";
 import { seedBusinessData, seedSampleUsers } from "@/server/seed";
 
 const db = getDb();
@@ -196,7 +198,7 @@ describe("private links", () => {
   test("replacing a link stops the old one at once", async () => {
     const booking = await book();
     const old = manageToken(booking);
-    const fresh = manageToken(await replaceManageLink(booking.id));
+    const fresh = manageToken(await replaceManageLink(await sampleAdmin(), booking.id));
     expect(await openManageLink(old, "en", now)).toBeNull();
     expect(await cancelVisit(old, now)).toMatchObject({ reason: "invalid" });
     expect(await openManageLink(fresh, "en", now)).not.toBeNull();

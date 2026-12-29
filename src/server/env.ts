@@ -28,6 +28,7 @@ const schema = z
     CHAPA_SECRET_KEY: optional,
     CHAPA_WEBHOOK_SECRET: optional,
     JOB_SECRET: optional.pipe(z.string().min(32).optional()),
+    UPLOAD_DIR: optional.pipe(z.string().default("./uploads")),
     SMTP_HOST: z.string().min(1),
     SMTP_PORT: z.coerce.number().int().positive(),
     SMTP_SECURE: z.stringbool().default(false),

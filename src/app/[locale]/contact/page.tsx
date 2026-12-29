@@ -20,7 +20,7 @@ export default async function ContactPage() {
   const ways = site && [
     { icon: <PhoneIcon />, href: `tel:${site.phone}`, title: t("call"), text: displayPhone(site.phone) },
     { icon: <ChatIcon />, href: whatsappUrl(site.whatsapp), title: t("message"), text: common("whatsapp") },
-    { icon: <PinIcon />, href: mapUrl, title: t("find"), text: common("openMap") },
+    { icon: <PinIcon />, href: mapUrl(site?.position), title: t("find"), text: common("openMap") },
   ];
   return (
     <>

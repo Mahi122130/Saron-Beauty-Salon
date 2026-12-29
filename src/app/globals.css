@@ -170,7 +170,7 @@
 }
 
 /* Pages about booking need no bar that leads to booking. */
-main:has(#book, #visit-page) ~ .booking-bar {
+main:has(#book, #visit-page, #dashboard) ~ .booking-bar {
   display: none;
 }
 

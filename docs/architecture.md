@@ -1,6 +1,6 @@
 # Architecture
 
-Status: approved with changes on 27 December 2026. Phases 1 to 4 are built; later phases are design only.
+Status: approved with changes on 27 December 2026. Phases 1 to 5 are built; later phases are design only.
 
 ## 1. Overview
 
@@ -112,7 +112,7 @@ browser language, then English.
 | Client | `/account` (own bookings and contact details) |
 | Stylist | `/stylist` (own schedule, day and week) |
 | Admin | `/admin` (calendar), `/admin/bookings`, `services`, `stylists`, `hours`, `time-off`, `gallery`, `clients`, `payments`, `reports`, `settings`, `audit-log` |
-| No language | `/api/auth/*`, `/api/webhooks/chapa`, `/api/webhooks/mock-chapa` (404 unless payment mode is mock), `/api/jobs`, `/api/health`, `/sitemap.xml`, `/robots.txt` |
+| No language | `/api/auth/*`, `/api/webhooks/chapa`, `/api/webhooks/mock-chapa` (404 unless payment mode is mock), `/api/jobs`, `/api/media/[name]` (uploaded photos), `/api/health`, `/sitemap.xml`, `/robots.txt` |
 
 ## 5. Booking flow
 
@@ -128,7 +128,11 @@ browser language, then English.
 4. Adding time off takes the same lock and lists any bookings it conflicts with.
 5. Rescheduling updates the row in one step, so the old time is not lost if the new one is taken. When
    the stylist changes, both stylists are locked in ID order, so two reschedules cannot deadlock.
-6. Changing hours or deactivating a stylist first shows the admin the upcoming bookings affected.
+6. Changing hours or a stylist, or adding time off, first shows the admin the coming visits that no longer fit.
+   Saving again confirms exactly those visits; if the list has changed meanwhile, it is shown again. The visits
+   stay booked until the admin moves or cancels them.
+7. An admin uses `/book` too, for clients on the phone or in the salon: no shortest notice, no limit for one
+   phone number and no deposit. The booking is written to the audit log.
 
 The choices made on `/book` are kept in the address (`?service=…&stylist=…&date=…&time=…`), one step at a time.
 Nothing is stored until the client confirms.
@@ -161,7 +165,11 @@ number of times at once and acts once.
 - `REFUND_DUE` waits for a person. `refundPayment` asks the provider once and writes the audit log; the job then
   follows it to `REFUNDED`. `refundError` says what needs a look: `REFUSED`, `REVERSED` (both can be asked again) or
   `UNCONFIRMED` (the answer was lost; asking again could pay twice, so the admin checks with the provider first).
-  The buttons for this come with the dashboards in Phase 5.
+- In the admin, a refund offers only the steps that are safe: ask the provider (`ask`), record money given back by hand
+  (`byHand`), wait (`waiting`), or first check with the provider (`unconfirmed`, also when no answer is stored after
+  10 minutes). Only the last one can ask a second time.
+- A payment recorded by mistake at the salon is cancelled, not deleted. When a visit is cancelled, money paid at the
+  salon becomes `REFUND_DUE` too.
 - Payments made with a Chapa test key are `isTest`. The live site does not start with such a key.
 
 | Environment (`APP_ENV`) | Allowed payment modes | Default |
@@ -220,6 +228,10 @@ answers only, not yet against Chapa itself.
   links nothing. Only an admin merge joins earlier guest bookings to an account.
 - Registering with an email that already has an account shows the normal "check your email" page; only
   the address owner is told.
+- Every admin function takes an `Admin`, which only `requireAdmin` can make, so one that was not checked does not
+  compile. Actions and pages also start with `requireAdmin()`; a unit test looks for it. Other roles get a 404.
+- A stylist sees the name, service, time and note of their own visits, but no phone number, email or payment.
+- The audit log says which contact details of a client were changed, never what they were.
 - Every protected request reads the user from the database, so deactivation takes effect at once.
 - Rate limits cover sign-in, registration, reset, slot search, booking and guest links, plus a cap on
   upcoming bookings per phone number.
@@ -241,7 +253,9 @@ A phase is not complete until its items in bold are built and tested.
 - One Docker server runs the app, PostgreSQL, a reverse proxy with HTTPS, and the job scheduler. Nothing
   is deployed without the owner's approval.
 - Uploads go through a `FileStorage` interface. The first version uses a disk volume; another provider
-  can replace it without changing the features that use it.
+  can replace it without changing the features that use it. The folder is `UPLOAD_DIR`; it must survive a restart.
+- An uploaded photo is made smaller in the browser, then decoded and stored as a new WebP picture under a random name,
+  without hidden data such as the place. What does not decode as a photo is refused. `/api/media/[name]` serves it.
 - The database and uploads are encrypted and copied off the server daily. A restore into a clean
   environment is tested before launch and then on a schedule. Built in Phase 6.
 - The proxy must replace `X-Forwarded-For` (rate limits rely on it) and must not log private link URLs.

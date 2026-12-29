@@ -20,13 +20,15 @@ export async function bookableStylists(db: Db, serviceId: string, stylistId?: st
 /** Every time that can be booked now, over the whole period in which the salon takes bookings, or on one day of it. */
 export async function findSlots(
   db: Db,
-  { stylistIds, durationMin, now, date, ignoreBookingId }: {
+  { stylistIds, durationMin, now, date, ignoreBookingId, byStaff }: {
     stylistIds: readonly string[];
     durationMin: number;
     now: Date;
     date?: string;
     /** The visit being moved: its own time counts as free. */
     ignoreBookingId?: string;
+    /** The salon itself can also use a time that is about to start. */
+    byStaff?: boolean;
   },
 ): Promise<Slot[]> {
   const settings = await db.siteSettings.findUnique({ where: { id: 1 } });
@@ -51,7 +53,7 @@ export async function findSlots(
     select: { stylistId: true, startsAt: true, endsAt: true },
   });
 
-  const earliest = new Date(now.getTime() + settings.minNoticeMin * MINUTE);
+  const earliest = new Date(now.getTime() + (byStaff ? 0 : settings.minNoticeMin * MINUTE));
   const slots: Slot[] = [];
   for (let day = from; day <= to; day = addDays(day, 1)) {
     const byStart = new Map<number, string[]>();

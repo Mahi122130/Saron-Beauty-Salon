@@ -12,7 +12,8 @@ The live site hides itself from search engines until both numbers are replaced.
 
 - [ ] Opening hours: Monday to Saturday 8:30 AM to 7:30 PM, Sunday 10:00 AM to 5:00 PM
 - [ ] Address wording: "Legetafo, around Abakirose, Ethiopia"
-- [ ] Map location: exact position needed. The map link only searches for "Abakirose, Legetafo" (`src/content/home.ts`)
+- [ ] Map location: enter the exact position under Admin, Settings. Until then the map link only searches for
+      "Abakirose, Legetafo"
 - [ ] Contact email: not set yet
 - [ ] Salon name in Amharic (ሳሮን የፀጉር ሳሎን) and Afaan Oromo (Saaloonii Rifeensaa Saaroon)
 - [ ] "About" text, and the three points under it ("Easy to plan")
@@ -37,12 +38,14 @@ The live site hides itself from search engines until both numbers are replaced.
 - [ ] Replace Hanna, Meron and Chaltu with the real stylists, their profiles and photos. The "Sample" label on Home
       disappears for each stylist when the profile text is changed
 - [ ] Which services each stylist offers
+- [ ] A sign-in for each stylist, made under Admin, Stylists, with their own email address
 - [ ] Each stylist's working hours (samples: the same as the salon's opening hours)
 
 ## Photos (stock placeholders)
 
 - [ ] Replace the 14 stock photos with the salon's own, with written consent from anyone recognisable. They are on
-      Home, Services, Gallery and About. Sources are in `PHOTO_CREDITS.md`. Keep the notes about stock photos on
+      Home, Services, Gallery and About. Photos of services, stylists and
+      the gallery are changed in the admin; the others are in `src/content/photos.ts`. Sources are in `PHOTO_CREDITS.md`. Keep the notes about stock photos on
       those pages, and in the terms, until every stock photo is gone.
 
 ## Booking rules (samples)
@@ -88,6 +91,8 @@ Both pages say at the top that they are drafts. Remove that notice only after th
 - [ ] Terms: the price paid is the one shown when booking, and long or thick hair may take longer
 - [ ] Both pages again: online booking was added to them on 28 December 2026
 - [ ] Both pages again: an optional email address was added on 29 December 2026
+- [ ] Both pages again: what admins and stylists see, and the salon's own notes about clients, were added to Privacy on
+      29 December 2026
 - [ ] Both pages again, when deposits open. They then show other texts about payment, and name Chapa
 
 ## Languages
@@ -96,7 +101,8 @@ Both pages say at the top that they are drafts. Remove that notice only after th
 - [ ] A native Afaan Oromo speaker has reviewed the interface text, all public pages, service text and emails
 
 Interface text is in `messages/am.json` and `messages/om.json`. Record who reviewed each section in
-`messages/review-status.json`. Service and profile text is marked in the database.
+`messages/review-status.json`. Service, profile, gallery and address texts have a box in the admin that says a native speaker has approved them.
+Tick it only when that is true.
 
 ## Accounts and services needed
 
@@ -109,7 +115,10 @@ Interface text is in `messages/am.json` and `messages/om.json`. Record who revie
 
 ## Safety checks on the live site
 
-- [ ] The salon can see new bookings (dashboards, Phase 5) before the website opens
+- [ ] The salon has its own admin account (`npm run admin:create`), and has practised booking, moving, cancelling and
+      recording a payment in the admin
+- [ ] Somebody looks at the admin every day. New bookings are not announced to the salon by email
+- [ ] The folder for uploaded photos (`UPLOAD_DIR`) stays when the website is updated, and is in the backup
 - [ ] `APP_ENV=live`, with its own database and its own new secrets
 - [ ] `PAYMENT_MODE=disabled` until Chapa is ready
 - [ ] `npm run jobs` runs beside the website and starts again by itself after a restart

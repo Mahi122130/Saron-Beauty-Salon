@@ -1,4 +1,5 @@
 import "server-only";
+import type { Booking } from "@/generated/prisma/client";
 import type { AppLocale } from "@/i18n/routing";
 import { changeUntil as lastChange, isRefundable } from "@/lib/deposit";
 import { getDb } from "../db";
@@ -91,19 +92,43 @@ export async function cancelVisit(token: string, now = new Date()) {
     if (!inTime) throw new Refusal("tooLate");
     await tx.booking.update({ where: { id: booking.id }, data: { status: "CANCELLED", cancelledAt: now, cancelledBy: "CLIENT" } });
     await stopReminders(tx, booking.id, now);
-    if (isRefundable(booking.depositTerms, { by: "CLIENT", at: now, startsAt: booking.startsAt })) {
-      const paid = await tx.payment.findMany({ where: { bookingId: booking.id, purpose: "DEPOSIT", status: "PAID" } });
-      for (const payment of paid) await markRefundDue(tx, payment, "CANCELLED_IN_TIME");
-    }
+    const depositBack = isRefundable(booking.depositTerms, { by: "CLIENT", at: now, startsAt: booking.startsAt });
+    // The terms are about the deposit. Anything paid beyond it was for a visit that will not take place.
+    const paid = await tx.payment.findMany({ where: { bookingId: booking.id, status: "PAID", ...(!depositBack && { purpose: "BALANCE" }) } });
+    for (const payment of paid) await markRefundDue(tx, payment, payment.purpose === "DEPOSIT" ? "CANCELLED_IN_TIME" : "BOOKING_NOT_ACTIVE");
     // Someone who left before paying already knows, and never had a booked visit.
     if (booking.status === "CONFIRMED") await announceVisit(tx, "cancelled", booking, now);
   });
 }
 
+export type NewTime = { stylistId: string | null; date: string; minutes: number };
+
+/** Gives a visit its new time and tells the client. The caller holds the locks and has checked who is asking. */
+export async function placeVisit(tx: Db, booking: Booking, candidates: string[], to: NewTime, now: Date, byStaff = false) {
+  const slots = await findSlots(tx, { stylistIds: candidates, durationMin: booking.durationMin, now, date: to.date, ignoreBookingId: booking.id, byStaff });
+  const slot = slots.find((s) => s.minutes === to.minutes);
+  if (!slot) throw new Refusal("taken");
+  // With "any stylist" the client keeps the one they have, if possible.
+  const stylistId = slot.stylistIds.includes(booking.stylistId) ? booking.stylistId : slot.stylistIds[0]!;
+  const moved = await tx.booking.update({
+    where: { id: booking.id },
+    data: {
+      stylistId,
+      anyStylist: to.stylistId === null,
+      startsAt: slot.startsAt,
+      endsAt: new Date(slot.startsAt.getTime() + booking.durationMin * 60_000),
+    },
+  });
+  await stopReminders(tx, booking.id, now);
+  await announceVisit(tx, "moved", moved, now);
+  await scheduleReminder(tx, moved, now);
+  return moved;
+}
+
 /** Moves a visit in one step: if the new time is taken, the old one is kept. Price and length stay as booked. */
 export async function moveVisit(
   token: string,
-  to: { stylistId: string | null; date: string; minutes: number },
+  to: NewTime,
   now = new Date(),
 ) {
   return changeBooking<void, Change>(async (tx) => {
@@ -115,38 +140,6 @@ export async function moveVisit(
     const { booking, inTime } = await lockVisit(tx, token, now);
     if (booking.status !== "CONFIRMED") throw new Refusal("invalid");
     if (!inTime) throw new Refusal("tooLate");
-
-    const slots = await findSlots(tx, {
-      stylistIds: candidates,
-      durationMin: booking.durationMin,
-      now,
-      date: to.date,
-      ignoreBookingId: booking.id,
-    });
-    const slot = slots.find((s) => s.minutes === to.minutes);
-    if (!slot) throw new Refusal("taken");
-    // With "any stylist" the client keeps the one they have, if possible.
-    const stylistId = slot.stylistIds.includes(booking.stylistId) ? booking.stylistId : slot.stylistIds[0]!;
-    const moved = await tx.booking.update({
-      where: { id: booking.id },
-      data: {
-        stylistId,
-        anyStylist: to.stylistId === null,
-        startsAt: slot.startsAt,
-        endsAt: new Date(slot.startsAt.getTime() + booking.durationMin * 60_000),
-      },
-    });
-    await stopReminders(tx, booking.id, now);
-    await announceVisit(tx, "moved", moved, now);
-    await scheduleReminder(tx, moved, now);
-  });
-}
-
-/** Makes every earlier private link of a booking stop working. The caller must have checked who is asking. */
-export async function replaceManageLink(bookingId: string) {
-  return getDb().booking.update({
-    where: { id: bookingId },
-    data: { manageTokenVersion: { increment: 1 } },
-    select: { id: true, manageTokenVersion: true },
+    await placeVisit(tx, booking, candidates, to, now);
   });
 }

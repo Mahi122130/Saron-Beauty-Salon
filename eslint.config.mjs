@@ -6,6 +6,10 @@ const config = [
   ...nextTs,
   { ignores: [".next/**", "src/generated/**", "next-env.d.ts", "playwright-report/**", "test-results/**"] },
   {
+    // An admin function that takes an Admin only as proof of the check calls it "_".
+    rules: { "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_$", ignoreRestSiblings: true }] },
+  },
+  {
     // Interface text must come from messages/*.json.
     files: ["src/**/*.tsx"],
     rules: {

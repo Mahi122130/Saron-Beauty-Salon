@@ -6,8 +6,8 @@ import { PinIcon } from "@/components/icons";
 import { OpeningHours, OpeningNow } from "@/components/opening";
 import { Photo } from "@/components/photo";
 import { StructuredData } from "@/components/structured-data";
-import { StylistArch } from "@/components/stylist-arch";
-import { mapUrl, popularServices, servicePhotos } from "@/content/home";
+import { Portrait, ServicePhoto, usesStock } from "@/components/stored-photo";
+import { mapUrl, popularServices } from "@/content/home";
 import type { PhotoName } from "@/content/photos";
 import { localeAlternates } from "@/i18n/metadata";
 import { Link } from "@/i18n/navigation";
@@ -43,31 +43,29 @@ export default async function HomePage() {
     getOpening(new Date()),
   ]);
 
-  const popular = services.filter((s) => popularServices.includes(s.slug));
+  const usual = services.filter((s) => popularServices.includes(s.slug));
+  const popular = usual.length > 0 ? usual : services.slice(0, 4);
   const steps = [
     [t("step1Title"), t("step1Body")],
     [t("step2Title"), t("step2Body")],
     [t("step3Title"), t("step3Body")],
   ];
 
-  const serviceCard = (s: (typeof services)[number]) => {
-    const photo = servicePhotos[s.slug];
-    return (
-      <li key={s.id} className="group flex flex-col rounded-4xl bg-blush p-3">
-        <div className="frame fade aspect-5/4 rounded-3xl sm:aspect-square">
-          {photo && <Photo name={photo} sizes="(min-width: 64rem) 18rem, (min-width: 40rem) 45vw, 90vw" className="object-[50%_25%]" />}
-        </div>
-        <div className="flex flex-1 flex-col px-3 pt-5 pb-3">
-          <h3 className="text-item">{s.name}</h3>
-          <p className="mt-2 mb-5 text-mauve">{s.description}</p>
-          <p className="mt-auto flex flex-wrap items-baseline justify-between gap-x-4 border-t border-rose pt-4 tabular-nums">
-            <span className="text-lead font-semibold text-plum">{salon("price", { amount: format.number(s.priceSantim / 100) })}</span>
-            <span className="text-mauve">{salon("duration", { minutes: String(s.durationMin) })}</span>
-          </p>
-        </div>
-      </li>
-    );
-  };
+  const serviceCard = (s: (typeof services)[number]) => (
+    <li key={s.id} className="group flex flex-col rounded-4xl bg-blush p-3">
+      <div className="frame fade aspect-5/4 rounded-3xl sm:aspect-square">
+        <ServicePhoto service={s} sizes="(min-width: 64rem) 18rem, (min-width: 40rem) 45vw, 90vw" className="object-[50%_25%]" />
+      </div>
+      <div className="flex flex-1 flex-col px-3 pt-5 pb-3">
+        <h3 className="text-item">{s.name}</h3>
+        <p className="mt-2 mb-5 text-mauve">{s.description}</p>
+        <p className="mt-auto flex flex-wrap items-baseline justify-between gap-x-4 border-t border-rose pt-4 tabular-nums">
+          <span className="text-lead font-semibold text-plum">{salon("price", { amount: format.number(s.priceSantim / 100) })}</span>
+          <span className="text-mauve">{salon("duration", { minutes: String(s.durationMin) })}</span>
+        </p>
+      </div>
+    </li>
+  );
 
   return (
     <>
@@ -115,7 +113,7 @@ export default async function HomePage() {
             <Link href="/services" className="btn btn-line mx-auto mt-10 flex w-full sm:w-fit">
               {t("allServices")}
             </Link>
-            <p className="mt-6 text-sm text-mauve">{salon("stockShort")}</p>
+            {usesStock(popular) && <p className="mt-6 text-sm text-mauve">{salon("stockShort")}</p>}
           </>
         )}
       </section>
@@ -169,7 +167,7 @@ export default async function HomePage() {
             {stylists.map((s, i) => (
               <li key={s.id} className="flex gap-5 rounded-4xl bg-blush p-3 md:flex-col md:gap-0">
                 <div className="flex w-28 shrink-0 items-end justify-center rounded-3xl bg-rose px-4 pt-6 md:w-auto md:pt-10">
-                  <StylistArch name={s.name} index={i} className="h-32 w-full text-5xl md:h-40 md:w-32 md:text-6xl" />
+                  <Portrait stylist={s} index={i} sizes="10rem" className="h-32 w-full text-5xl md:h-40 md:w-32 md:text-6xl" />
                 </div>
                 <div className="py-3 pr-2 md:px-4 md:pt-6 md:pb-4">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -214,7 +212,7 @@ export default async function HomePage() {
             <>
               <h3 className="mt-8 font-sans text-lg font-semibold">{salon("addressTitle")}</h3>
               <p className="mt-1 text-lead">{site.address}</p>
-              <a href={mapUrl} className="link mt-1">
+              <a href={mapUrl(site.position)} className="link mt-1">
                 <PinIcon />
                 {common("openMap")}
               </a>

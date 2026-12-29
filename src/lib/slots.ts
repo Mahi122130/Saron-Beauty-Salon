@@ -61,3 +61,18 @@ export function freeStarts(day: {
   }
   return [...starts].sort((a, b) => a - b);
 }
+
+/** Whether a visit lies inside the salon's hours and one of the stylist's shifts on its day. */
+export function fitsHours(
+  visit: { startsAt: Date; endsAt: Date },
+  hours: readonly DayHours[],
+  shifts: readonly { weekday: number; startMin: number; endMin: number }[],
+) {
+  const midnight = addisTime(addisDate(visit.startsAt)).getTime();
+  const [from, to] = [(visit.startsAt.getTime() - midnight) / MINUTE, (visit.endsAt.getTime() - midnight) / MINUTE];
+  const weekday = new Date(midnight + OFFSET).getUTCDay();
+  return (
+    hours.some((h) => h.weekday === weekday && h.openMin <= from && to <= h.closeMin) &&
+    shifts.some((s) => s.weekday === weekday && s.startMin <= from && to <= s.endMin)
+  );
+}

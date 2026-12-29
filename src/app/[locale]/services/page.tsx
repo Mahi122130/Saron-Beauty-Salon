@@ -1,8 +1,7 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ContactButtons } from "@/components/contact-buttons";
-import { Photo } from "@/components/photo";
+import { ServicePhoto, usesStock } from "@/components/stored-photo";
 import { StructuredData } from "@/components/structured-data";
-import { servicePhotos } from "@/content/home";
 import { Link } from "@/i18n/navigation";
 import { getActiveServices } from "@/server/content";
 import { pageMetadata } from "@/server/seo";
@@ -38,37 +37,32 @@ export default async function ServicesPage() {
       <div className="page section">
         {services.length === 0 && <p>{salon("noServices")}</p>}
         <div className="grid gap-16 lg:gap-16">
-          {services.map((s, i) => {
-            const photo = servicePhotos[s.slug];
-            return (
-              <article key={s.id} id={s.slug} className="group grid scroll-mt-8 items-center gap-x-16 gap-y-6 md:grid-cols-2 xl:gap-x-24">
-                <div className={`frame fade aspect-3/2 rounded-4xl ${i % 2 ? "md:order-2" : ""}`}>
-                  {photo && (
-                    <Photo name={photo} priority={i === 0} sizes="(min-width: 76rem) 36rem, (min-width: 48rem) 46vw, 92vw" className="object-[50%_25%]" />
-                  )}
-                </div>
-                <div>
-                  <h2 className="text-title">{s.name}</h2>
-                  <p className="mt-3 max-w-[32rem] text-lead text-mauve">{s.description}</p>
-                  <dl className="mt-6 flex flex-wrap gap-x-12 gap-y-4 tabular-nums">
-                    <div>
-                      <dt className="text-sm text-mauve">{salon("priceLabel")}</dt>
-                      <dd className="font-serif text-item text-plum">{salon("price", { amount: format.number(s.priceSantim / 100) })}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-sm text-mauve">{salon("timeLabel")}</dt>
-                      <dd className="font-serif text-item">{salon("duration", { minutes: String(s.durationMin) })}</dd>
-                    </div>
-                  </dl>
-                  <Link href={`/book?service=${s.slug}`} aria-label={`${t("book")}: ${s.name}`} className="btn btn-line mt-7">
-                    {t("book")}
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
+          {services.map((s, i) => (
+            <article key={s.id} id={s.slug} className="group grid scroll-mt-8 items-center gap-x-16 gap-y-6 md:grid-cols-2 xl:gap-x-24">
+              <div className={`frame fade aspect-3/2 rounded-4xl ${i % 2 ? "md:order-2" : ""}`}>
+                <ServicePhoto service={s} priority={i === 0} sizes="(min-width: 76rem) 36rem, (min-width: 48rem) 46vw, 92vw" className="object-[50%_25%]" />
+              </div>
+              <div>
+                <h2 className="text-title">{s.name}</h2>
+                <p className="mt-3 max-w-[32rem] text-lead text-mauve">{s.description}</p>
+                <dl className="mt-6 flex flex-wrap gap-x-12 gap-y-4 tabular-nums">
+                  <div>
+                    <dt className="text-sm text-mauve">{salon("priceLabel")}</dt>
+                    <dd className="font-serif text-item text-plum">{salon("price", { amount: format.number(s.priceSantim / 100) })}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-mauve">{salon("timeLabel")}</dt>
+                    <dd className="font-serif text-item">{salon("duration", { minutes: String(s.durationMin) })}</dd>
+                  </div>
+                </dl>
+                <Link href={`/book?service=${s.slug}`} aria-label={`${t("book")}: ${s.name}`} className="btn btn-line mt-7">
+                  {t("book")}
+                </Link>
+              </div>
+            </article>
+          ))}
         </div>
-        <p className="mt-12 text-sm text-mauve">{salon("stockShort")}</p>
+        {usesStock(services) && <p className="mt-12 text-sm text-mauve">{salon("stockShort")}</p>}
       </div>
 
       <section className="bg-rose">

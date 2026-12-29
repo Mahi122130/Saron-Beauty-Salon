@@ -9,10 +9,12 @@ import { getDb } from "./db";
 /** Shared by the header, footer and page within one request. */
 export const getSiteInfo = cache(async (locale: AppLocale) => {
   const [settings, text] = await Promise.all([
-    getDb().siteSettings.findUnique({ where: { id: 1 }, select: { phone: true, whatsapp: true } }),
+    getDb().siteSettings.findUnique({ where: { id: 1 }, select: { phone: true, whatsapp: true, latitude: true, longitude: true } }),
     getDb().siteSettingsTranslation.findUnique({ where: { locale }, select: { address: true, aboutText: true } }),
   ]);
-  return settings && text ? { ...settings, ...text } : null;
+  if (!settings || !text) return null;
+  const { latitude, longitude, ...contact } = settings;
+  return { ...contact, ...text, position: latitude && longitude ? { latitude: latitude.toNumber(), longitude: longitude.toNumber() } : null };
 });
 
 export async function getActiveServices(locale: AppLocale) {
@@ -22,10 +24,10 @@ export async function getActiveServices(locale: AppLocale) {
     select: {
       name: true,
       description: true,
-      service: { select: { id: true, slug: true, priceSantim: true, durationMin: true } },
+      service: { select: { id: true, slug: true, priceSantim: true, durationMin: true, image: { select: { path: true } } } },
     },
   });
-  return rows.map(({ service, name, description }) => ({ ...service, name, description }));
+  return rows.map(({ service: { image, ...service }, name, description }) => ({ ...service, image: image?.path ?? null, name, description }));
 }
 
 /** The weekly hours, today's hours after closures, and whether the salon is open now. */
@@ -58,6 +60,22 @@ export async function getBookingRules() {
   return getDb().siteSettings.findUnique({ where: { id: 1 }, select: { changeCutoffMin: true } });
 }
 
+/** The salon's own photos, and whether the stock photos are still shown beside them. */
+export async function getGallery(locale: AppLocale) {
+  const [settings, items] = await Promise.all([
+    getDb().siteSettings.findUnique({ where: { id: 1 }, select: { galleryShowsStock: true } }),
+    getDb().galleryItem.findMany({
+      where: { isVisible: true },
+      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+      select: { id: true, media: { select: { path: true, width: true, height: true, translations: { where: { locale }, select: { alt: true } } } } },
+    }),
+  ]);
+  return {
+    showsStock: settings?.galleryShowsStock ?? true,
+    own: items.map(({ id, media: { translations, ...photo } }) => ({ id, ...photo, alt: translations[0]?.alt ?? "" })),
+  };
+}
+
 export async function getActiveStylists(locale: AppLocale) {
   const rows = await getDb().stylistTranslation.findMany({
     where: { locale, stylist: { isActive: true } },
@@ -69,6 +87,7 @@ export async function getActiveStylists(locale: AppLocale) {
         select: {
           id: true,
           slug: true,
+          photo: { select: { path: true } },
           services: {
             where: { service: { isActive: true } },
             orderBy: { service: { sortOrder: "asc" } },
@@ -81,6 +100,7 @@ export async function getActiveStylists(locale: AppLocale) {
   return rows.map(({ stylist, name, bio }) => ({
     id: stylist.id,
     slug: stylist.slug,
+    photo: stylist.photo?.path ?? null,
     name,
     bio,
     isSample: bio === sampleBio[locale],

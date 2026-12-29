@@ -44,13 +44,14 @@ export async function bookAction(_: FormState, form: FormData): Promise<FormStat
 
   const locale = await getLocale();
   const anyone = data.stylist === ANY_STYLIST;
-  const wantsDeposit = data.pay === "deposit";
   let result;
+  const user = await getCurrentUser();
+  const isStaff = user?.role === "ADMIN";
+  const wantsDeposit = data.pay === "deposit" && !isStaff;
   try {
-    const [service, stylist, user] = await Promise.all([
+    const [service, stylist] = await Promise.all([
       getDb().service.findUnique({ where: { slug: data.service }, select: { id: true } }),
       anyone ? null : getDb().stylist.findUnique({ where: { slug: data.stylist }, select: { id: true } }),
-      getCurrentUser(),
     ]);
     if (!service || !(anyone || stylist)) return { error: "bookingRefused", values };
     // An offer that has been withdrawn, or a changed amount, is shown again before anything is booked.
@@ -69,6 +70,7 @@ export async function bookAction(_: FormState, form: FormData): Promise<FormStat
       note: data.note,
       locale,
       account: user?.role === "CLIENT" ? user : null, // staff book for other people
+      ...(isStaff && { staffId: user.id }),
     });
   } catch (error) {
     logError("booking.create", error);
@@ -80,6 +82,7 @@ export async function bookAction(_: FormState, form: FormData): Promise<FormStat
     const made = { service, stylist, date, notice: result.reason, ...(result.reason === "changed" && { time: toClock(data.time) }) };
     return redirect({ href: withChoices("/book", made), locale });
   }
+  if (isStaff) return redirect({ href: `/admin/bookings/${result.value.id}?notice=booked`, locale });
   (await cookies()).set(VISIT_COOKIE, manageToken(result.value), {
     httpOnly: true,
     sameSite: "lax",

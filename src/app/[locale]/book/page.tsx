@@ -29,14 +29,16 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export default async function BookPage({ searchParams }: Props) {
   const made = choices.parse(await searchParams);
   const locale = await getLocale();
-  const [t, salon, common, format, services, stylists] = await Promise.all([
+  const [t, salon, common, format, services, stylists, user] = await Promise.all([
     getTranslations("Book"),
     getTranslations("Salon"),
     getTranslations("Common"),
     getFormatter(),
     getActiveServices(locale),
     getActiveStylists(locale),
+    getCurrentUser(),
   ]);
+  const isStaff = user?.role === "ADMIN";
   const price = (santim: number) => salon("price", { amount: format.number(santim / 100) });
   const duration = (minutes: number) => salon("duration", { minutes: String(minutes) });
 
@@ -52,6 +54,7 @@ export default async function BookPage({ searchParams }: Props) {
           stylistIds: await bookableStylists(getDb(), service.id, stylist?.id),
           durationMin: service.durationMin,
           now: new Date(),
+          byStaff: isStaff,
         })
       : [];
   const slot = slots.find((s) => s.date === made.date && s.minutes === made.time);
@@ -82,6 +85,7 @@ export default async function BookPage({ searchParams }: Props) {
         )}
         <div className="min-w-0 rounded-4xl bg-white p-5 shadow-soft sm:p-10 lg:col-start-1 lg:row-start-1">
           <p className="mb-2 text-sm text-mauve">{t("step", { step: String(step), total: "4" })}</p>
+          {isStaff && <p className="mb-6 rounded-3xl bg-blush px-6 py-4">{t("staff")}</p>}
           {missed && <Notice>{t("taken")}</Notice>}
           {made.notice === "changed" && slot && <Notice>{t("changed")}</Notice>}
           <StepHeading step={String(step)}>{question}</StepHeading>
@@ -134,7 +138,7 @@ export default async function BookPage({ searchParams }: Props) {
   );
 
   async function Details({ service, stylist, date, time }: { service: (typeof services)[number]; stylist: string; date: string; time: string }) {
-    const [auth, deposit, user, rules, offer] = await Promise.all([getTranslations("Auth"), getTranslations("Deposit"), getCurrentUser(), getBookingRules(), getDepositOffer()]);
+    const [auth, deposit, rules, offer] = await Promise.all([getTranslations("Auth"), getTranslations("Deposit"), getBookingRules(), isStaff ? null : getDepositOffer()]);
     const now = offer?.amountFor(service.priceSantim) ?? 0;
     const own = user?.role === "CLIENT" ? user : null;
     const client = own && (await getDb().client.findUnique({ where: { userId: own.id }, select: { name: true, phone: true } }));

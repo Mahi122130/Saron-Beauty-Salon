@@ -26,6 +26,7 @@ export async function StructuredData() {
     description: site.aboutText,
     url: `${base}${getPathname({ locale, href: "/" })}`,
     address: { "@type": "PostalAddress", streetAddress: site.address, addressLocality: "Legetafo", addressCountry: "ET" },
+    ...(site.position && { geo: { "@type": "GeoCoordinates", ...site.position } }),
     ...(indexable && { telephone: site.phone }),
     makesOffer: services.map(({ name, description }) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name, description } })),
   };

@@ -13,5 +13,6 @@ export const servicePhotos: Record<string, PhotoName | undefined> = {
   "haircut-and-styling": "short",
 };
 
-/** The exact map position is not known yet, so this only searches for the area. */
-export const mapUrl = "https://www.google.com/maps/search/?api=1&query=Abakirose%2C%20Legetafo%2C%20Ethiopia";
+/** Until the exact position is in the settings, the map only searches for the area. */
+export const mapUrl = (position?: { latitude: number; longitude: number } | null) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(position ? `${position.latitude},${position.longitude}` : "Abakirose, Legetafo, Ethiopia")}`;

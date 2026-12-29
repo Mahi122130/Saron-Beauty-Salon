@@ -1,32 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import am from "../../messages/am.json" with { type: "json" };
 import en from "../../messages/en.json" with { type: "json" };
+import { linkFromEmail, signIn } from "./helpers";
 import { E2E_PASSWORD } from "./password";
-
-const MAIL = process.env.MAILPIT_URL ?? "http://localhost:18025";
-
-/** Reads the newest message for an address from the local mail catcher. */
-async function linkFromEmail(request: APIRequestContext, to: string, subject: string) {
-  let id = "";
-  await expect
-    .poll(async () => {
-      const query = encodeURIComponent(`to:"${to}" subject:"${subject}"`);
-      const { messages } = await (await request.get(`${MAIL}/api/v1/search?query=${query}`)).json();
-      id = messages[0]?.ID ?? "";
-      return id;
-    }, { timeout: 15_000 })
-    .not.toBe("");
-  const { Text } = await (await request.get(`${MAIL}/api/v1/message/${id}`)).json();
-  return /http\S+/.exec(Text)![0];
-}
-
-async function signIn(page: Page, email: string, password = E2E_PASSWORD, locale = "en") {
-  await page.goto(`/${locale}/sign-in`);
-  await page.locator("#email").fill(email);
-  await page.locator("#password").fill(password);
-  await page.locator("main form button").click();
-}
 
 test("register in Amharic, confirm, save details, reset the password and sign in again", async ({ page, request }) => {
   const email = `new-${randomUUID()}@example.com`;
@@ -78,8 +55,8 @@ test("visitors without an account are sent to sign in", async ({ page }) => {
 
 test("the Amharic schedule also shows the Ethiopian clock", async ({ page }) => {
   await signIn(page, "hanna@example.com", E2E_PASSWORD, "am");
-  await expect(page.locator("dd").first()).toContainText("8:30");
-  await expect(page.locator("dd").first()).toContainText("ከ2:30 እስከ 1:30");
+  await expect(page.locator("#working-hours dd").first()).toContainText("8:30");
+  await expect(page.locator("#working-hours dd").first()).toContainText("ከ2:30 እስከ 1:30");
 });
 
 const roles = [

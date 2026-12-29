@@ -43,7 +43,7 @@ export async function SiteFooter() {
               </a>
             </>
           )}
-          <a href={mapUrl} className={link}>
+          <a href={mapUrl(site?.position)} className={link}>
             {t("openMap")}
           </a>
           <Link href="/account" className={link}>

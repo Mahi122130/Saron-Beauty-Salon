@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { ClosingCall } from "@/components/closing-call";
-import { StylistArch } from "@/components/stylist-arch";
+import { Portrait } from "@/components/stored-photo";
 import { Link } from "@/i18n/navigation";
 import { getActiveStylists } from "@/server/content";
 import { pageMetadata } from "@/server/seo";
@@ -27,7 +27,7 @@ export default async function StylistsPage() {
         <div className="-mt-24 grid gap-8 md:grid-cols-3 md:items-start lg:-mt-40 lg:gap-10">
           {stylists.map((s, i) => (
             <article key={s.id} className={`rounded-4xl bg-blush p-6 shadow-soft lg:p-8 ${drop[i % drop.length]}`}>
-              <StylistArch name={s.name} index={i * 2} className="mx-auto aspect-4/5 w-3/5 rounded-b-3xl text-6xl" />
+              <Portrait stylist={s} index={i * 2} sizes="(min-width: 48rem) 14rem, 55vw" className="mx-auto aspect-4/5 w-3/5 rounded-b-3xl text-6xl" />
               <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-1">
                 <h2 className="text-title">{s.name}</h2>
                 {s.isSample && <span className="rounded-full bg-white px-3 py-0.5 text-sm font-semibold text-plum">{salon("sample")}</span>}
