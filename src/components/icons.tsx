@@ -49,6 +49,28 @@ export const ChevronIcon = () => (
   </svg>
 );
 
+export const ScissorsIcon = () => (
+  <svg {...base} width={26} height={26}>
+    <circle cx="6" cy="6.500" r="2.800" />
+    <circle cx="6" cy="17.500" r="2.800" />
+    <path d="M8.300 8.200 20 17.500M8.300 15.800 20 6.500" />
+  </svg>
+);
+
+export const EyeIcon = () => (
+  <svg {...base} width={22} height={22}>
+    <path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
+
+export const EyeOffIcon = () => (
+  <svg {...base} width={22} height={22}>
+    <path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z" />
+    <path d="M4.500 4.500l15 15" />
+  </svg>
+);
+
 export const ClockIcon = () => (
   <svg {...base}>
     <circle cx="12" cy="12" r="8.500" />

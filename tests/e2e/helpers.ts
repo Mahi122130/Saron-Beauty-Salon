@@ -41,7 +41,7 @@ export async function signIn(page: Page, email: string, password = E2E_PASSWORD,
   await page.goto(`/${locale}/sign-in`);
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(password);
-  await page.locator("main form button").click();
+  await page.locator("main form button[type=submit]").click();
 }
 
 /** Reads the newest message for an address from the local mail catcher. */

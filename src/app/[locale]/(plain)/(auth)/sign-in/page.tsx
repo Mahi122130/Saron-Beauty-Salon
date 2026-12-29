@@ -12,7 +12,8 @@ export default async function SignInPage() {
   const t = await getTranslations("Auth");
   return (
     <>
-      <h1 className="mb-8 text-title">{t("signIn")}</h1>
+      <h1 className="text-title">{t("signIn")}</h1>
+      <p className="mt-2 mb-8 text-lead">{t("welcomeBack")}</p>
       <ActionForm
         action={signInAction}
         submit={t("signIn")}
@@ -21,17 +22,17 @@ export default async function SignInPage() {
           { name: "password", label: t("password"), type: "password", autoComplete: "current-password" },
         ]}
       >
-        <p className="mt-6">
+        <p className="mt-4 text-center">
           <Link href="/forgot-password" className="link">
             {t("forgotPassword")}
           </Link>
         </p>
-        <p className="mt-2">
-          {t("noAccount")}{" "}
-          <Link href="/register" className="link">
+        <div className="mt-6 grid gap-3 border-t border-rose pt-6 text-center">
+          <p>{t("noAccount")}</p>
+          <Link href="/register" className="btn btn-line">
             {t("register")}
           </Link>
-        </p>
+        </div>
       </ActionForm>
     </>
   );

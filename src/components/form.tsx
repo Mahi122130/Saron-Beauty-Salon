@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import type { FormState } from "@/server/forms";
+import { PasswordInput } from "./password-input";
 
 type Action = (state: FormState, form: FormData) => Promise<FormState>;
 type FieldConfig = {
@@ -105,6 +106,8 @@ export function ActionForm({
                   </select>
                 ) : multiline ? (
                   <textarea {...shared} rows={3} required={!optional} defaultValue={value} />
+                ) : input.type === "password" ? (
+                  <PasswordInput {...shared} {...input} required={!optional} defaultValue={value} />
                 ) : (
                   <input {...shared} {...input} required={!optional} defaultValue={value} />
                 )}

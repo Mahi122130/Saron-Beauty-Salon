@@ -107,6 +107,12 @@
   }
 }
 
+/* The signature: an arched photo frame. The height of the curve follows from the 4:5 shape. */
+@utility arch {
+  aspect-ratio: 4 / 5;
+  border-radius: 50% 50% 1.75rem 1.75rem / 40% 40% 1.75rem 1.75rem;
+}
+
 @layer components {
   .page {
     @apply mx-auto w-full max-w-(--page) px-5 sm:px-10 lg:px-16;
@@ -133,11 +139,6 @@
     @apply min-h-13 w-full rounded-2xl border border-mauve bg-white px-4 py-2 aria-invalid:border-danger;
   }
 
-  /* The signature: an arched photo frame. The height of the curve follows from the 4:5 shape. */
-  .arch {
-    aspect-ratio: 4 / 5;
-    border-radius: 50% 50% 1.75rem 1.75rem / 40% 40% 1.75rem 1.75rem;
-  }
   .frame {
     @apply relative overflow-hidden bg-rose;
   }
