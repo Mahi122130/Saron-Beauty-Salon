@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 
-export type LegalSection = { id: string; title: string; body: string };
+export type LegalSection = { id: string; title: string; body: ReactNode };
 
 /** Privacy and Terms: a draft notice, a list of contents and short sections. */
 export async function LegalPage({ title, sections }: { title: string; sections: LegalSection[] }) {

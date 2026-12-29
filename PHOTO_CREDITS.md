@@ -5,7 +5,7 @@ website says so wherever they appear. Replace them with the salon's own photos b
 
 Checked on 27 December 2026, `interior.jpg` on 29 December 2026. The Pexels and Unsplash licenses allow free
 commercial use and editing without attribution. Pexels also forbids implying that people in a photo endorse the
-business. CC BY 2.0 allows the same, but only with the credit and links shown under `interior.jpg` on About.
+business. CC BY 2.0 allows the same, but only with the credit and links shown on the Terms page under Photos.
 
 | File | Photographer | Source | License |
 | --- | --- | --- | --- |

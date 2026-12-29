@@ -117,7 +117,7 @@ export const photos = {
     source: "https://www.pexels.com/photo/smiling-woman-with-curly-hair-in-soft-lighting-33202157/",
     license: PEXELS,
   },
-  /** This license asks for the credit that About shows under the photo. */
+  /** This license asks for the credit that Terms shows under Photos. */
   interior: {
     image: interior,
     photographer: "Shixart1985",

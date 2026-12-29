@@ -60,7 +60,8 @@ The app runs on port 3100, PostgreSQL on 5433, and the mail catcher inbox is htt
 - Prata for headings, Instrument Sans for the rest, matching Noto Ethiopic for Amharic. Body text is at least
   16px and small labels at least 14px.
 - Arched photo frames (`.arch`) are the signature: at most three on a page. Pill buttons, softly rounded cards,
-  very light shadows, fades on photos only. No zigzag or braid lines.
+  very light shadows, fades on photos only. About has pink card shadows and drawn flowers (`flowers.tsx`); movement
+  there follows scrolling or hover, and text never fades. No zigzag or braid lines.
 - Touch targets are at least 44px. Design for 360 and 390px first, then 768 and 1440px.
 - Stylists without a real photo get initials, never a stock photo of a person.
 - Amharic and Afaan Oromo have their own type sizes there. Do not set font sizes for headings elsewhere.

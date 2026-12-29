@@ -725,8 +725,8 @@
     "factServices": "services to choose from",
     "factDays": "days a week",
     "factLanguages": "languages",
+    "photoNote": "Stock photos, not our own work or salon.",
     "homeTitle": "Our home is in Legetafo",
-    "homeNote": "Example photo, not our own salon. Photo: <photo>Shixart1985</photo>, <license>CC BY 2.0</license>, cropped.",
     "planTitle": "Easy to plan",
     "point1Title": "Prices you can see",
     "point1Body": "Every service on this website shows its price in birr before you book.",
@@ -840,6 +840,7 @@
     "body6": "If you create an account, give your real contact details and keep your password to yourself.",
     "title7": "Photos",
     "body7": "The photos are stock pictures. They do not show the salon's work, team or clients, and a style may look different on your hair.",
+    "photoCredit": "The salon interior on the About page is by <photo>Shixart1985</photo>, <license>CC BY 2.0</license>, cropped.",
     "title8": "Law and complaints",
     "body8": "If something goes wrong, please talk to the salon first. The legal adviser will confirm the law and the court that apply before the website opens.",
     "body5Deposit": "You can pay everything at the salon, or pay a deposit when you book. The deposit is part of the price. Before you pay, the website shows when it is returned, and those terms stay the same for that visit."
