@@ -67,21 +67,23 @@ export default async function AboutPage() {
 
       <Facts />
 
-      <section className="page pt-14 lg:pt-20">
-        <div className="on-dark relative overflow-hidden rounded-4xl bg-deep text-white">
-          <div className="relative aspect-4/3 md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[68%]">
-            <Photo name="interior" sizes="(min-width: 48rem) 52rem, 100vw" />
+      <section>
+        <div className="on-dark relative overflow-hidden bg-deep text-white">
+          <div className="relative aspect-4/3 md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[72%]">
+            <Photo name="interior" sizes="(min-width: 48rem) 72vw, 100vw" />
             <div className="absolute inset-0 bg-linear-to-t from-deep to-transparent to-40% md:bg-linear-to-r md:to-55%" />
           </div>
-          <div className="relative px-6 pt-4 pb-8 sm:px-10 md:flex md:min-h-[30rem] md:w-[42%] md:flex-col md:items-start md:justify-center md:py-12 lg:pl-14">
-            <h2 className="text-title">{t("homeTitle")}</h2>
-            {site && <p className="mt-4 text-lead text-rose">{site.address}</p>}
-            <Link href="/contact" className="btn mt-7">
-              {common("visit")}
-            </Link>
+          <div className="page relative pt-4 pb-10 md:flex md:min-h-[36rem] md:items-center md:py-12">
+            <div className="md:w-[36%]">
+              <h2 className="text-title">{t("homeTitle")}</h2>
+              {site && <p className="mt-4 text-lead text-rose">{site.address}</p>}
+              <Link href="/contact" className="btn mt-7">
+                {common("visit")}
+              </Link>
+            </div>
           </div>
         </div>
-        <p className="mt-4 text-sm text-mauve">
+        <p className="page pt-4 text-sm text-mauve">
           {t.rich("homeNote", { photo: credit(photos.interior.source), license: credit(photos.interior.license) })}
         </p>
       </section>

@@ -24,7 +24,7 @@ business. CC BY 2.0 allows the same, but only with the credit and links shown un
 | `profile.jpg` | Mikhail Nilov | [Pexels 6932096](https://www.pexels.com/photo/close-up-photo-of-a-woman-with-afro-hair-6932096/) | [Pexels](https://www.pexels.com/license/) |
 | `colour.jpg` | Gabriela Brasiliano | [Pexels 33202157](https://www.pexels.com/photo/smiling-woman-with-curly-hair-in-soft-lighting-33202157/) | [Pexels](https://www.pexels.com/license/) |
 | `colour-cutout.webp` | Gabriela Brasiliano | [Pexels 33202157](https://www.pexels.com/photo/smiling-woman-with-curly-hair-in-soft-lighting-33202157/) | [Pexels](https://www.pexels.com/license/) |
-| `interior.jpg` | Anna Tesar | [Flickr 6846513858](https://www.flickr.com/photos/41894140117@N01/6846513858) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| `interior.jpg` | Shixart1985 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Interior_view_of_modern_beauty_salon.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 
 Files are in `src/assets/photos/`, resized and compressed, otherwise unedited, except that the background
 of `colour-cutout.webp` was removed and `interior.jpg` was cropped. Where the source page names a

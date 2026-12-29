@@ -120,8 +120,8 @@ export const photos = {
   /** This license asks for the credit that About shows under the photo. */
   interior: {
     image: interior,
-    photographer: "Anna Tesar",
-    source: "https://www.flickr.com/photos/41894140117@N01/6846513858",
+    photographer: "Shixart1985",
+    source: "https://commons.wikimedia.org/wiki/File:Interior_view_of_modern_beauty_salon.jpg",
     license: "https://creativecommons.org/licenses/by/2.0/",
   },
 } satisfies Record<string, Photo>;
