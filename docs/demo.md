@@ -6,7 +6,7 @@ For showing the website to people. It is not the live website: that is in [deplo
 
 1. Open <https://render.com/deploy?repo=https://github.com/Mahi122130/Saron-Beauty-Salon> and sign in with GitHub.
 2. Give the blueprint any name and press the button that applies it. The first build takes about ten minutes.
-3. The address is at the top of the page of the `saron-hair-salon` service.
+3. The website is at <https://saron-hair-salon.onrender.com>.
 
 To sign in to the admin, use `admin@example.com`. The password is `SEED_USER_PASSWORD` in the service, under Environment.
 
