@@ -43,9 +43,6 @@ export default async function LocaleLayout({ children, params }: Props) {
         <a href="#content" className="on-dark sr-only focus:not-sr-only focus:bg-deep focus:p-3 focus:text-white">
           {t("skipToContent")}
         </a>
-        {getEnv().APP_ENV === "demo" && (
-          <p className="bg-rose px-5 py-2 text-center font-semibold">{t("demoLabel")}</p>
-        )}
         <NextIntlClientProvider messages={{ Common, Auth, FormErrors, FormStatus, Errors }}>
           <SiteHeader colour={colour} />
           <main id="content" tabIndex={-1} className="flex-1 outline-none">

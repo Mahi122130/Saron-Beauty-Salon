@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
+import { DemoNote } from "@/components/booking/demo-note";
 import { DepositDue } from "@/components/booking/deposit-due";
 import { CopyLink } from "@/components/booking/copy-link";
 import { VisitDetails, whenText } from "@/components/booking/visit-details";
@@ -38,6 +39,7 @@ export default async function ConfirmationPage({ params, searchParams }: Props) 
   return (
     <div id="visit-page" className="mx-auto max-w-[40rem]">
       <h1 className="mb-7 text-title">{visit.status === "CONFIRMED" ? t("confirmedTitle") : visit.status === "HELD" ? deposit("waitingTitle") : t("title")}</h1>
+      <DemoNote className="-mt-4 mb-7" />
       <DepositDue visit={visit} token={token} failed={query.notice === "payment"} />
       {visit.status === "EXPIRED" && <p className="mb-8">{deposit("lapsed")}</p>}
       <VisitDetails visit={visit} />
