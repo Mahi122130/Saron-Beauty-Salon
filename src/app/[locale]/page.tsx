@@ -93,7 +93,7 @@ export default async function HomePage() {
                 href={`/book?service=${featured.slug}`}
                 className="group flex items-center gap-4 rounded-[4rem] bg-blush p-3 pr-8 shadow-soft nav:absolute nav:bottom-14 nav:left-10 nav:max-w-[19rem]"
               >
-                <span className="frame size-20 shrink-0 rounded-full">
+                <span className="relative size-20 shrink-0 overflow-hidden rounded-full bg-rose">
                   <ServicePhoto service={featured} sizes="5rem" />
                 </span>
                 <span>
